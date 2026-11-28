@@ -1358,3 +1358,82 @@ I just learned how a printf statement can fix code accidentally, and I also patc
 I would go straight to writing them VM, but I want to stop using malloc and realloc so much and I want to clean up the code, especially while it's fresh in my head. So, before the VM development (as much as I want to do it), I'm going to be cleaning up my code and improving the memory.
 
 Continuing development.
+
+### 13:42
+I went and ate lunch and had a lecture. Technically I do have another in less than an hour. I'm not sure whether I'm even going to go. My goodness, it was so incredibly boring. Nonetheless, I'm going to begin the improvements to memory management and clean up some code in my parser and compiler.
+
+Continuing development.
+
+## 28/11/26
+### 20:26
+Look at that, it's the year 2026 in time!
+
+I haven't really coded today, but I have been at it for the past 1-2 hours or so. Anyways, I've been reading up on arenas and ways of managing memory. A far better and very simple way to do that is with areanas. 
+
+There are other ways and it's quite fun playing around with memory and trying to optimise it! Anyways, I wrote a little wrapper for malloc/calloc and I'll be changing all the little mallocs and reallocs in code!
+
+I was also curious on the time difference, as arenas are supposed to be faster than constantly calling malloc and realloc all the time. So, here's the time for running my code WITHOUT arenas: 
+
+Days              : 0
+Hours             : 0
+Minutes           : 0
+Seconds           : 0
+Milliseconds      : 54
+Ticks             : 542587
+TotalDays         : 6.27994212962963E-07
+TotalHours        : 1.50718611111111E-05
+TotalMinutes      : 0.000904311666666667
+TotalSeconds      : 0.0542587
+TotalMilliseconds : 54.2587
+
+That's the time taken to convert the .mcr code:
+
+cls InheritedClass
+{
+    @ _init
+    {
+        this.pigeon = "PIJOHN";
+    };
+    
+    fn ic_function()
+        {
+            this.pigeon = "PIJOHNS RULE";
+        };
+};
+
+cls Something :: InheritedClass
+{
+    @ _init
+    {
+        this.obj1 = "hello";
+        this.obj2 = 10;
+    };
+    
+    fn something_func()
+        {
+            b = 6;
+            
+            this.ic_function();
+            
+            a = 5;
+        };
+};
+
+a := Something;
+
+fn ohyeah(a)
+{
+    i = 0;
+    until (i == 10)
+        {
+            a.pigeon += "N";
+            
+            i += 1;
+        };
+};
+
+ohyeah(a);
+
+Into bytecode.
+
+Okidokie. I'm going to implement the stuff now!

@@ -62,6 +62,24 @@ int main(int argc, char **argv)
           
     // ============COMPILER STAGES============
     
+    // we first allocate all the memory that we need
+    /*Bucket bucket;
+    reserve(&bucket);
+    
+    char *my_string = (char *)alloc(&bucket, 5);
+    my_string = "john\0";
+    printf("string: %s\n", my_string);
+    
+    ByteStream *idkman = (ByteStream *)alloc(&bucket, sizeof(ByteStream) * 10);
+    ByteStream stream1;
+    stream1.streamln = 1;
+    ByteStream stream2;
+    stream2.streamln = 6;
+    
+    idkman[0] = stream1;
+    idkman[7] = stream2;*/
+    
+    
     List token_list = tokenize(file);
     Token *token = (Token *)(token_list.element);
     

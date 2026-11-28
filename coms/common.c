@@ -3,6 +3,13 @@
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
+#include <stdint.h>
+
+// each heap will be 1Kb in size
+#define HEAP_INCRIMENTS 1024
+// there can only be 10 buckets, so in total
+// there is a hard limit of 10Kb of memory
+#define HEAP_BUCKETS 10
 
 char *ALPHA = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_\"!=+-/*^&|@~<>";
 char *TERM = "(){}[],.:;+-*/=^><!?";
@@ -22,7 +29,7 @@ enum _FLAG_
     
     __CONSUME__,
      
-    __ADDEQ__, __SUBEQ__, __MULEQ__, __DIVEQ__,
+    __ADDEQ__, __SUBzEQ__, __MULEQ__, __DIVEQ__,
     
     __IFELSE__,
     
@@ -337,8 +344,106 @@ typedef struct
     
 } Genmem;
 
-// ==============================
-// ==============================
+// ================================
+// ================================
+// ============ MEMORY ============
+
+typedef struct
+{
+    uint8_t *heap;
+    size_t size;
+    int offset;
+    
+} Heap;
+
+typedef struct
+{
+    Heap *buckets;
+    int boffset;
+    
+} Bucket;
+
+void hfree(Heap *heap);
+
+void reserve(Bucket *bucket)
+{
+    Heap heap;
+    heap.size = sizeof(uint8_t) * HEAP_INCRIMENTS;
+    heap.heap = malloc(heap.size);
+    heap.offset = 0;
+    
+    bucket->boffset = 0;
+    bucket->buckets = calloc(HEAP_BUCKETS, sizeof(Heap));
+    bucket->buckets[bucket->boffset] = heap;
+}
+
+uint8_t *alloc(Bucket *bucket, size_t size)
+{   
+    Heap heap = bucket->buckets[bucket->boffset];
+    
+    // check if its been initalised
+    if (heap.heap == NULL) return NULL;
+
+    // we check 'pad' the alloc_size
+    size_t alloc_size = (size + 7) - ((size + 7) % 8);
+
+    uint8_t *ptr;
+    // check if there's enough room
+    if (heap.offset + alloc_size > heap.size)
+        {
+            // we create a new bucket
+            Heap new_heap;
+            new_heap.size = sizeof(uint8_t) * HEAP_INCRIMENTS;
+            new_heap.heap = malloc(new_heap.size);
+            new_heap.offset = alloc_size;
+    
+            bucket->boffset++;
+            // we quickly check if there are too many buckets.
+            // if so, we start overwriting the first bucket
+            //             -- wrap around --
+            if (bucket->boffset + 1 > HEAP_BUCKETS) bucket->boffset = 0;
+            if (bucket->buckets[bucket->boffset].heap != NULL) hfree(&bucket->buckets[bucket->boffset]);    
+            
+            bucket->buckets[bucket->boffset] = new_heap;
+            
+            ptr = new_heap.heap;
+            return ptr;
+        }
+        
+    ptr = &heap.heap[heap.offset];
+    bucket->buckets[bucket->boffset].offset += alloc_size;
+    
+    return ptr;
+}
+
+void hfree(Heap *heap)
+{
+    free(heap->heap);
+    heap->heap = NULL;
+    heap->offset = 0;
+    heap->size = 0;
+}
+
+void bfree(Bucket *bucket)
+{
+    free(bucket->buckets);
+    bucket->boffset = 0;
+}
+
+void bafree(Bucket *bucket)
+{
+    for (int i = 0; i < HEAP_BUCKETS; ++i)
+        {
+            if (bucket->buckets[i].heap != NULL) hfree(&bucket->buckets[i]);
+        }
+    bfree(bucket);
+    bucket->boffset = 0;
+}
+
+
+// ================================
+// ================================
+// ================================
 
 void debugp(char *s)
 {

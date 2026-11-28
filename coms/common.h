@@ -2,6 +2,7 @@
 #define TOKEN_H
 
 #include <stdbool.h>
+#include <stdint.h>
 
 extern char *ALPHA;
 extern char *TERM;
@@ -220,6 +221,27 @@ typedef struct
     } data;
     
 } Casted;
+
+typedef struct
+{
+    void *heap;
+    size_t size;
+    int offset;
+    
+} Heap;
+
+typedef struct
+{
+    Heap *buckets;
+    int boffset;
+    
+} Bucket;
+
+void reserve(Bucket *bucket);
+void hfree(Heap *heap);
+uint8_t *alloc(Bucket *bucket, size_t size);
+void bfree(Bucket *bucket);
+void bafree(Bucket *bucket);
 
 void debugp(char *s);
 bool is_in(char *string, char c, int string_length);
