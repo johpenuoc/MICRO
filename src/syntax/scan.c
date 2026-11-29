@@ -113,24 +113,26 @@ void is_float(Token *tokens, int *token_cnt)
             
             if (prevt == NUMBER && currt == DECIMAL && nextt == NUMBER)
                 {
-                    int len = strlen(tokens[i - 1].stor);
+                    char **tstor = &(tokens[i - 1].stor);
+                    int len = strlen(*tstor);
                     number = alloc(len);
                 
-                    for (int j = 0; j < strlen(tokens[i - 1].stor); ++j) number[j] = tokens[i - 1].stor[j];
+                    for (int j = 0; j < len; ++j) number[j] = (*tstor)[j];
                     
                     len++;
-                    number = ralloc(number, len);
+                    number = alloc(len);
                     number[len - 1] = '.';
                     
-                    int str2_len = strlen(tokens[i + 1].stor);
+                    char **tstor2 = &(tokens[i + 1].stor);
+                    int str2_len = strlen(*tstor2);
                     number = ralloc(number, (len + str2_len));
                     
-                    for (int j = 0; j < str2_len; ++j) number[len + j] = tokens[i + 1].stor[j];
+                    for (int j = 0; j < str2_len; ++j) number[len + j] = *tstor2[j];
                     len += str2_len;
                     number[len] = '\0';
                     
-                    tokens[i - 1].stor = realloc(tokens[i - 1].stor, sizeof(char) * len);
-                    strcpy(tokens[i - 1].stor, number);
+                    *tstor = ralloc(*tstor, sizeof(char) * len);
+                    strcpy(*tstor, number);
                     shift_down(tokens, i + 1, 2, (*token_cnt));
                     (*token_cnt) -= 2;
                     
@@ -152,22 +154,24 @@ void combine_tokens(Token *tokens, int *token_cnt, enum _TYPE_ T1, enum _TYPE_ T
             
             if (prevt == T1 && currt == T2)
                 {
-                    int len = strlen(tokens[i - 1].stor);
+                    char **tstor = &(tokens[i - 1].stor);
+                    int len = strlen(*tstor);
                     number = alloc(len);
                 
-                    for (int j = 0; j < strlen(tokens[i - 1].stor); ++j) number[j] = tokens[i - 1].stor[j];
+                    for (int j = 0; j < len; ++j) number[j] = (*tstor)[j];
                     
                     //len++;
                     
-                    int str2_len = strlen(tokens[i].stor);
+                    char **tstor2 = &(tokens[i].stor);
+                    int str2_len = strlen(*tstor2);
                     number = ralloc(number, (len + str2_len));
                     
-                    for (int j = 0; j < str2_len; ++j) number[len + j] = tokens[i].stor[j];
+                    for (int j = 0; j < str2_len; ++j) number[len + j] = (*tstor2)[j];
                     len += str2_len;
                     number[len] = '\0';
                     
-                    tokens[i - 1].stor = ralloc(tokens[i - 1].stor, len);
-                    strcpy(tokens[i - 1].stor, number);
+                    *tstor = ralloc(*tstor, len);
+                    strcpy(*tstor, number);
                     shift_down(tokens, i + 1, 1, (*token_cnt));
                     (*token_cnt) -= 1;
                     

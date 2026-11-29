@@ -541,7 +541,7 @@ bool only_numbers(char *string, int string_length)
 {
     // forgot why i even put this here...
     // i should comment wayyyy more often
-    //if (string[string_length - 1] == '.') return false;
+    if (string[string_length - 1] == '.') return false;
     
     // this wont stop floats because '.' isnt included in ALPHA
     for (int i = 0; i < string_length; ++i)

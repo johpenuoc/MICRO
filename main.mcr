@@ -21,7 +21,7 @@ cls Something :: InheritedClass
     
     fn something_func()
         {
-            b = 6;
+            b = 0.5;
             
             this.ic_function();
             

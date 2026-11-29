@@ -1483,3 +1483,6 @@ I'm going to do the same thing with the 'mem' variable now. Oh, and I'll also ch
 
 ### 21:24
 Didn't quite do much with the strcpy, but I have updated the mem and whether it's a copy of a NodeMaster or a pointer passed into a each function. Overally, pretty decent improvements! Mainly because there's much less bloat... about 200-300 lines less xD
+
+### 21:54
+Patched a tiny bug. For some odd reason, my scanner wasn't understanding what floats were? Anyways, I accidentally left a realloc rather than a ralloc in my code... I probably should've named it something other than ralloc... they're basically identical...
