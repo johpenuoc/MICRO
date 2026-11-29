@@ -746,7 +746,7 @@ Casted convert(char *string, enum _DATATYPE_ type)
 // int to string
 char *its(int num)
 {
-    char *string = malloc(16);
+    char *string = alloc(16);
     snprintf(string, 16, "%d", num);
     
     return string;

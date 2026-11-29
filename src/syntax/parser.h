@@ -4,8 +4,9 @@
 #include "coms/common.h"
 
 
-static inline void sto_mstack(NodeMaster *mstack, size_t *mstacksz, NodeMaster node_s);
-void umem(NodeMaster *mem, NodeMaster x, size_t *memsz);
+static inline void sto_mstack(NodeMaster *mstack, size_t *mstacksz, NodeMaster *node_s);
+static inline void umem(NodeMaster *mem, NodeMaster *node_s, size_t *memsz);
+static inline void _strcpy(NodeMaster *node, char *stor);
 void amem(NodeMaster *mem, size_t *memsz, Token *tokens, int *token_cnt);
 
 NodeMaster parse_expr(Token *tokens, int *token_cnt, NodeMaster *mem, size_t *memsz);
