@@ -7,7 +7,7 @@
 
 
 // each heap will be 1Kb in size
-#define HEAP_INCRIMENTS 1024 * 64
+#define HEAP_INCRIMENTS 1024 * 128
 // there can only be 10 buckets, so in total
 // there is a hard limit of 10Kb of memory
 #define HEAP_BUCKETS 128

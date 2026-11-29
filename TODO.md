@@ -1464,3 +1464,17 @@ TotalMilliseconds : 7.2267
 It appears that it's now more than 7 as fast! Pretty cool to actually see. Though, maybe I accidentally did something that had effected the timing. I left in all the same print statements.. I'm not sure, but those are the numbers that I got. Nonetheless, it is certainly an improvement! Of course, though, there is more to do. But I think making sure memory is all good is important. Memory bugs are annoying... SO ANNOYING!
 
 Anyways, I'm logging off now, for real xD
+
+## 29/11/26
+### 19:59
+Been busy with doing a whole lot of nothing, cleaning, and church! So I've gotten zero coding done. Anyways, I'm just going to run through my poorly written C code and optimise it... or at least try to xD
+
+Continuing development now.
+
+### 20:07
+I'm going to be making sto_mstack a stack inline function (I've just learnt about them!). It should help clean up my code while keeping function call overhead down (eventually my interpreter will expand more and more, until I'm probably calling that function thousands of times, hence the regard for function call overhead).
+
+I've also noticed my constant ralloc call. Perhaps I should give each UNION.Nodes.nodes a certain size? So that I'm not constantly pushing memory? It may help.
+
+### 21:00
+I've changed xthe constant rallocs and whatnot (and the massive bloat if code) into an inline function. It also reserves a certain amount of memory for each mstack and geometrically increases for every ralloc, which for really large files of code, hopefully that hepls optimises the speed of the parser! 

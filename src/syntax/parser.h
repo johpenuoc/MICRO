@@ -4,7 +4,7 @@
 #include "coms/common.h"
 
 
-void sto_mstack(NodeMaster *mstack, size_t *mstacksz, NodeMaster node_s);
+static inline void sto_mstack(NodeMaster *mstack, size_t *mstacksz, NodeMaster node_s);
 void umem(NodeMaster *mem, NodeMaster x, size_t *memsz);
 void amem(NodeMaster *mem, size_t *memsz, Token *tokens, int *token_cnt);
 
