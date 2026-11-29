@@ -1442,3 +1442,25 @@ Okidokie. I'm going to implement the stuff now!
 Actually, even though it's not hard (if anything, you could be brain-dead and do it) to change each realloc and malloc into the arenas, it's fairly elngthly considering there's about 3000 lines of code-ish? I'm just going to wake up tomorrow and get it done. I think that's best. I need an early night. Not because I'm tired, but beacuse I need to stop sleeping in xD.
 
 Logging off.
+
+### 00:23
+Ended up not logging off. Anyways, it's fully implemented in everything but the compiler. It's also much more robust now!
+
+### 00:35
+Okidokie. It's 100% implemented now. No more calling realloc 100 times per function! Now I'm going to time it. The code as been left 100% the same besides adding in alloc and ralloc... LETS TEST!
+
+Days              : 0
+Hours             : 0
+Minutes           : 0
+Seconds           : 0
+Milliseconds      : 7
+Ticks             : 72267
+TotalDays         : 8.36423611111111E-08
+TotalHours        : 2.00741666666667E-06
+TotalMinutes      : 0.000120445
+TotalSeconds      : 0.0072267
+TotalMilliseconds : 7.2267
+
+It appears that it's now more than 7 as fast! Pretty cool to actually see. Though, maybe I accidentally did something that had effected the timing. I left in all the same print statements.. I'm not sure, but those are the numbers that I got. Nonetheless, it is certainly an improvement! Of course, though, there is more to do. But I think making sure memory is all good is important. Memory bugs are annoying... SO ANNOYING!
+
+Anyways, I'm logging off now, for real xD

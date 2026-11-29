@@ -451,7 +451,6 @@ void *ralloc(void *ptr, size_t size)
     
     ptr = (uint8_t *)ptr - sizeof(size_t);
     
-    printf("size alloc: %d\n", size);
     Heap *heap = &bucket.buckets[bucket.boffset];
     size_t prev_size = *(size_t *)ptr;
     size_t copy_size = (prev_size < size) ? prev_size : size;
@@ -470,7 +469,7 @@ void *ralloc(void *ptr, size_t size)
                     
                     //size_t alloc_size = (size + 7) - ((size + 7) % 8);
                     memcpy(new_ptr, (uint8_t *)ptr + sizeof(size_t), copy_size);
-                    
+                    // idk
                 }
             
             // the memory is already copied over because

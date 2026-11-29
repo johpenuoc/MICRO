@@ -69,7 +69,8 @@ Instruction CONcreate_isn(enum _DATATYPE_ datatype, void *data)
 void ai_stream(ByteStream *bs, Instruction ins)
 {
     bs->streamsz += sizeof(ins);
-    bs->stream = realloc(bs->stream, bs->streamsz);
+    //bs->stream = realloc(bs->stream, bs->streamsz);
+    bs->stream = ralloc(bs->stream, bs->streamsz);
     bs->stream[bs->streamln] = ins;
     bs->streamln++;
     
@@ -97,13 +98,15 @@ STACK: [ASSIGNMENT]
 void agem(enum _TYPE_ atype, Genmem *gem)
 {
     gem->size += sizeof(atype);
-    gem->types = realloc(gem->types, gem->size);
+    //gem->types = realloc(gem->types, gem->size);
+    gem->types = ralloc(gem->types, gem->size);
     gem->types[gem->ln] = atype;
     gem->ln++;
 }
 void agenm(NodeMaster node, NodeMaster *genm)
 {
-    genm->UNION.Nodes.nodes = realloc(genm->UNION.Nodes.nodes, sizeof(node));
+    //genm->UNION.Nodes.nodes = realloc(genm->UNION.Nodes.nodes, sizeof(node));
+    genm->UNION.Nodes.nodes = ralloc(genm->UNION.Nodes.nodes, sizeof(node));
     genm->UNION.Nodes.nodes[genm->UNION.Nodes.nodeln] = node;
     genm->UNION.Nodes.nodeln++;
 }
@@ -192,17 +195,20 @@ void bytecode_literal(NodeMaster *node, ByteStream *bs, Genmem *gem, NodeMaster 
     switch (implicit_cast.type)
         {
             case _INT_:
-                int *p = malloc(sizeof(implicit_cast.data.inum));
+                //int *p = malloc(sizeof(implicit_cast.data.inum));
+                int *p = alloc(sizeof(implicit_cast.data.inum));
                 *p = implicit_cast.data.inum;
                 literal = CONcreate_isn(_INT_, (void *)p);
                 break;
             case _FLOAT_:
-                float *fp = malloc(sizeof(implicit_cast.data.fnum));
+                //float *fp = malloc(sizeof(implicit_cast.data.fnum));
+                float *fp = alloc(sizeof(implicit_cast.data.fnum));
                 *fp = implicit_cast.data.fnum;
                 literal = CONcreate_isn(_FLOAT_, (void *)fp);
                 break;
             case _STRING_:
-                char *sp = malloc(sizeof(char) * strlen(implicit_cast.data.string));
+                //char *sp = malloc(sizeof(char) * strlen(implicit_cast.data.string));
+                char *sp = alloc(sizeof(char) * strlen(implicit_cast.data.string));
                 strcpy(sp, implicit_cast.data.string);
                 literal = CONcreate_isn(_STRING_, (void *)sp);
                 break;
@@ -277,7 +283,8 @@ void bytecode_args(NodeMaster *node_s, ByteStream *bs, Genmem *gem, NodeMaster *
                             case LIST:
                                 bytecode_args(&subnode, bs, gem, genm, bsi);
                                 
-                                char *_seq = malloc(sizeof(char)*(int)log10(subnode.UNION.Nodes.nodeln));
+                                //char *_seq = malloc(sizeof(char)*(int)log10(subnode.UNION.Nodes.nodeln));
+                                char *_seq = alloc(sizeof(char)*(int)log10(subnode.UNION.Nodes.nodeln));
                                 sprintf(_seq, "%d", subnode.UNION.Nodes.nodeln);
                                 Instruction _loadseq = CMDcreate_isn(_LOAD_SEQ, _seq, __NOFLAG__);
                                 ai_stream(bs, _loadseq);
@@ -1379,9 +1386,11 @@ void bytecode_fndef(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMaster 
     
     // allocate room in the bsi for the fn-bytestream
     bsi->size += sizeof(fnbs);
-    bsi->bytestream = realloc(bsi->bytestream, bsi->size);
+    //bsi->bytestream = realloc(bsi->bytestream, bsi->size);
+    bsi->bytestream = ralloc(bsi->bytestream, bsi->size);
     // setting the name inside of the table
-    bsi->table = realloc(bsi->table, bsi->size);
+    //bsi->table = realloc(bsi->table, bsi->size);
+    bsi->table = ralloc(bsi->table, bsi->size);
     bsi->table[bsi->len] = NULL;
     bsi->table[bsi->len] = realloc(bsi->table[bsi->len], sizeof(namefn));
     bsi->table[bsi->len] = namefn;
@@ -1506,11 +1515,14 @@ void bytecode_classdef(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMast
         
     // allocate room in the bsi for the fn-cls-bytestream
     bsi->size += sizeof(classbs);
-    bsi->bytestream = realloc(bsi->bytestream, bsi->size);
+    //bsi->bytestream = realloc(bsi->bytestream, bsi->size);
+    bsi->bytestream = ralloc(bsi->bytestream, bsi->size);
     // setting the name inside of the table
-    bsi->table = realloc(bsi->table, bsi->size);
+    //bsi->table = realloc(bsi->table, bsi->size);
+    bsi->table = ralloc(bsi->table, bsi->size);
     bsi->table[bsi->len] = NULL;
-    bsi->table[bsi->len] = realloc(bsi->table[bsi->len], sizeof(class_name));
+    //bsi->table[bsi->len] = realloc(bsi->table[bsi->len], sizeof(class_name));
+    bsi->table[bsi->len] = ralloc(bsi->table[bsi->len], sizeof(class_name));
     printf("class name being saved: %s\n", class_name);
     bsi->table[bsi->len] = class_name;
     // actually appending the fnbs into the bytestream array

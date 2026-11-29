@@ -21,7 +21,6 @@ List preprocessor(FILE *file)
             if (cnt >= char_max - 1)
                 {
                     char_max += 2;
-                    printf("char max: %d\n", char_max);
                     char *checker = ralloc(buf, char_max);
                     
                     if (checker == NULL)
