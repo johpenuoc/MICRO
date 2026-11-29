@@ -9,7 +9,7 @@
 List preprocessor(FILE *file)
 {
     int char_max = 2;
-    char *buf = malloc(sizeof(char) * char_max);
+    char *buf = alloc(char_max);
     int cnt = 0;
     
     bool in_mode = false;
@@ -21,7 +21,8 @@ List preprocessor(FILE *file)
             if (cnt >= char_max - 1)
                 {
                     char_max += 2;
-                    char *checker = realloc(buf, char_max);
+                    printf("char max: %d\n", char_max);
+                    char *checker = ralloc(buf, char_max);
                     
                     if (checker == NULL)
                         {
@@ -83,7 +84,7 @@ char *incr(char *curr, int *len, char indv)
 {
     curr[(*len) - 1] = indv;
     (*len)++;
-    curr = realloc(curr, sizeof(char) * (*len));
+    curr = ralloc(curr, *len);
     
     return curr;
 }
@@ -97,7 +98,7 @@ void shift_down(Token *tokens, int start, int jump, int tokens_length)
             tokens[i] = tokens[i + jump];
         }
     
-    tokens = realloc(tokens, sizeof(Token) * tokens_length - jump);
+    tokens = ralloc(tokens, sizeof(Token) * tokens_length - jump);
 }
 
 void is_float(Token *tokens, int *token_cnt)
@@ -114,16 +115,16 @@ void is_float(Token *tokens, int *token_cnt)
             if (prevt == NUMBER && currt == DECIMAL && nextt == NUMBER)
                 {
                     int len = strlen(tokens[i - 1].stor);
-                    number = malloc(sizeof(char) * len);
+                    number = alloc(len);
                 
                     for (int j = 0; j < strlen(tokens[i - 1].stor); ++j) number[j] = tokens[i - 1].stor[j];
                     
                     len++;
-                    number = realloc(number, sizeof(char) * len);
+                    number = ralloc(number, len);
                     number[len - 1] = '.';
                     
                     int str2_len = strlen(tokens[i + 1].stor);
-                    number = realloc(number, sizeof(char) * (len + str2_len));
+                    number = ralloc(number, (len + str2_len));
                     
                     for (int j = 0; j < str2_len; ++j) number[len + j] = tokens[i + 1].stor[j];
                     len += str2_len;
@@ -134,7 +135,7 @@ void is_float(Token *tokens, int *token_cnt)
                     shift_down(tokens, i + 1, 2, (*token_cnt));
                     (*token_cnt) -= 2;
                     
-                    free(number);
+                    //free(number);
                     
                 }  
         }
@@ -153,27 +154,27 @@ void combine_tokens(Token *tokens, int *token_cnt, enum _TYPE_ T1, enum _TYPE_ T
             if (prevt == T1 && currt == T2)
                 {
                     int len = strlen(tokens[i - 1].stor);
-                    number = malloc(sizeof(char) * len);
+                    number = alloc(len);
                 
                     for (int j = 0; j < strlen(tokens[i - 1].stor); ++j) number[j] = tokens[i - 1].stor[j];
                     
                     //len++;
                     
                     int str2_len = strlen(tokens[i].stor);
-                    number = realloc(number, sizeof(char) * (len + str2_len));
+                    number = ralloc(number, (len + str2_len));
                     
                     for (int j = 0; j < str2_len; ++j) number[len + j] = tokens[i].stor[j];
                     len += str2_len;
                     number[len] = '\0';
                     
-                    tokens[i - 1].stor = realloc(tokens[i - 1].stor, sizeof(char) * len);
+                    tokens[i - 1].stor = ralloc(tokens[i - 1].stor, len);
                     strcpy(tokens[i - 1].stor, number);
                     shift_down(tokens, i + 1, 1, (*token_cnt));
                     (*token_cnt) -= 1;
                     
                     tokens[i - 1].type = MT;
                     
-                    free(number);
+                    //free(number);
                     
                 }  
         }
@@ -183,10 +184,10 @@ List tokenize(FILE *file)
 {
     List l = preprocessor(file);
     
-    Token *tokens = malloc(sizeof(Token) * 1);
+    Token *tokens = alloc(sizeof(Token));
     int token_cnt = 1;
     
-    char *curr = malloc(sizeof(char) * 1);
+    char *curr = alloc(1);
     int len = 1;
     int *len_ptr = &len;
     
@@ -268,11 +269,11 @@ List tokenize(FILE *file)
                                 }
                         }
                         
-                    curr = malloc(sizeof(char) * 1);
+                    curr = alloc(1);
                     *len_ptr = 1;
                     
                     token_cnt++;
-                    tokens = realloc(tokens, sizeof(Token) * token_cnt);
+                    tokens = ralloc(tokens, sizeof(Token) * token_cnt);
                 }
             else
                 {
@@ -283,8 +284,8 @@ List tokenize(FILE *file)
                 }
         }
         
-    free(curr);
-    free(l.element);
+    //free(curr);
+    //free(l.element);
     
     // after tokenizing, there are still some things to clear up
     // we firstly need to combine 'DECIMAL's with 'NUMBER's. 

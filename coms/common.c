@@ -5,11 +5,12 @@
 #include <math.h>
 #include <stdint.h>
 
+
 // each heap will be 1Kb in size
-#define HEAP_INCRIMENTS 1024
+#define HEAP_INCRIMENTS 1024 * 64
 // there can only be 10 buckets, so in total
 // there is a hard limit of 10Kb of memory
-#define HEAP_BUCKETS 10
+#define HEAP_BUCKETS 128
 
 char *ALPHA = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_\"!=+-/*^&|@~<>";
 char *TERM = "(){}[],.:;+-*/=^><!?";
@@ -26,7 +27,7 @@ const char *utypes[] = {
 enum _FLAG_
 {
     __NOFLAG__,
-    
+ 
     __CONSUME__,
      
     __ADDEQ__, __SUBzEQ__, __MULEQ__, __DIVEQ__,
@@ -350,9 +351,11 @@ typedef struct
 
 typedef struct
 {
-    uint8_t *heap;
+    void *heap;
     size_t size;
-    int offset;
+    size_t offset;
+    
+    size_t roffset;
     
 } Heap;
 
@@ -363,81 +366,153 @@ typedef struct
     
 } Bucket;
 
+Bucket bucket;
+
 void hfree(Heap *heap);
 
-void reserve(Bucket *bucket)
+void reserve()
 {
     Heap heap;
-    heap.size = sizeof(uint8_t) * HEAP_INCRIMENTS;
+    heap.size = HEAP_INCRIMENTS;
     heap.heap = malloc(heap.size);
     heap.offset = 0;
+    heap.roffset = 0;
     
-    bucket->boffset = 0;
-    bucket->buckets = calloc(HEAP_BUCKETS, sizeof(Heap));
-    bucket->buckets[bucket->boffset] = heap;
+    bucket.boffset = 0;
+    bucket.buckets = calloc(HEAP_BUCKETS, sizeof(Heap));
+    bucket.buckets[bucket.boffset] = heap;
 }
 
-uint8_t *alloc(Bucket *bucket, size_t size)
+void *alloc(size_t size)
 {   
-    Heap heap = bucket->buckets[bucket->boffset];
+    // check if its been initalised
+    if (bucket.buckets == NULL) return NULL;
+
+    Heap *heap = &bucket.buckets[bucket.boffset];
     
     // check if its been initalised
-    if (heap.heap == NULL) return NULL;
+    if (heap->heap == NULL) return NULL;
 
     // we check 'pad' the alloc_size
-    size_t alloc_size = (size + 7) - ((size + 7) % 8);
+    //            the extra one is a 'header' that stores the size of the data
+    size_t alloc_size = (size + 7) - ((size + 7) % 8) + 8;
 
-    uint8_t *ptr;
+    void *ptr;
     // check if there's enough room
-    if (heap.offset + alloc_size > heap.size)
+    if (heap->offset + alloc_size > heap->size)
         {
             // we create a new bucket
-            Heap new_heap;
-            new_heap.size = sizeof(uint8_t) * HEAP_INCRIMENTS;
+            /*Heap new_heap;
+            new_heap.size = HEAP_INCRIMENTS;
             new_heap.heap = malloc(new_heap.size);
             new_heap.offset = alloc_size;
-    
-            bucket->boffset++;
+            new_heap.roffset = alloc_size;*/
+            bucket.boffset++;
             // we quickly check if there are too many buckets.
             // if so, we start overwriting the first bucket
             //             -- wrap around --
-            if (bucket->boffset + 1 > HEAP_BUCKETS) bucket->boffset = 0;
-            if (bucket->buckets[bucket->boffset].heap != NULL) hfree(&bucket->buckets[bucket->boffset]);    
+            if (bucket.boffset + 1 > HEAP_BUCKETS) bucket.boffset = 0;
             
-            bucket->buckets[bucket->boffset] = new_heap;
+            Heap *next_heap = &bucket.buckets[bucket.boffset];
+            if (next_heap->heap == NULL) //if (next_heap->heap != NULL) hfree(&bucket.buckets[bucket.boffset]);    
+                {
+                    next_heap->size = HEAP_INCRIMENTS;
+                    next_heap->heap = malloc(next_heap->size);
+                    next_heap->offset = 0;
+                    next_heap->roffset = 0;
+                    
+                    bucket.buckets[bucket.boffset] = *next_heap;
+                }
+            else
+                {
+                    next_heap->offset = 0;
+                    next_heap->roffset = 0;
+                }
             
-            ptr = new_heap.heap;
-            return ptr;
+            heap = next_heap;
         }
         
-    ptr = &heap.heap[heap.offset];
-    bucket->buckets[bucket->boffset].offset += alloc_size;
     
-    return ptr;
+    ptr = (void *)&((uint8_t *)heap->heap)[heap->offset];
+    
+    // we store the size of the data
+    *(size_t *)ptr = size;
+    ptr = (uint8_t *)ptr + sizeof(size_t);
+    
+    heap->offset += alloc_size;
+    heap->roffset = alloc_size;
+    
+    return (void *)ptr;
+}
+
+void *ralloc(void *ptr, size_t size)
+{
+    if (ptr == NULL) return alloc(size);
+    
+    ptr = (uint8_t *)ptr - sizeof(size_t);
+    
+    printf("size alloc: %d\n", size);
+    Heap *heap = &bucket.buckets[bucket.boffset];
+    size_t prev_size = *(size_t *)ptr;
+    size_t copy_size = (prev_size < size) ? prev_size : size;
+    
+    // the pointer is at the end of the memory, so
+    // we simply just increase its space
+    if ((void *)ptr == (void *)&((uint8_t *)heap->heap)[heap->offset - heap->roffset])
+        {
+            int tmp = bucket.boffset;
+            heap->offset -= heap->roffset;
+            void *new_ptr = alloc(size);
+            
+            if (tmp != bucket.boffset) 
+                {
+                    heap->offset += heap->roffset;
+                    
+                    //size_t alloc_size = (size + 7) - ((size + 7) % 8);
+                    memcpy(new_ptr, (uint8_t *)ptr + sizeof(size_t), copy_size);
+                    
+                }
+            
+            // the memory is already copied over because
+            // we're using the same space
+            return new_ptr;
+        }
+    
+    void *new_ptr = alloc(size);
+    
+    //size_t alloc_size = (size + 7) - ((size + 7) % 8);
+    // we get the header which contains the previous size
+    memcpy(new_ptr, (uint8_t *)ptr + sizeof(size_t), copy_size);
+    
+    return new_ptr;
 }
 
 void hfree(Heap *heap)
 {
     free(heap->heap);
+    
     heap->heap = NULL;
     heap->offset = 0;
     heap->size = 0;
+    
+    heap->roffset = 0;
 }
 
-void bfree(Bucket *bucket)
+void bfree()
 {
-    free(bucket->buckets);
-    bucket->boffset = 0;
+    free(bucket.buckets);
+    bucket.buckets = NULL;
+    bucket.boffset = 0;
 }
 
-void bafree(Bucket *bucket)
+void bafree()
 {
     for (int i = 0; i < HEAP_BUCKETS; ++i)
         {
-            if (bucket->buckets[i].heap != NULL) hfree(&bucket->buckets[i]);
+            if (bucket.buckets[i].heap != NULL) hfree(&bucket.buckets[i]);
         }
-    bfree(bucket);
-    bucket->boffset = 0;
+    bfree();
+    bucket.boffset = 0;
 }
 
 

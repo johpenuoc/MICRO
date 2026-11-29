@@ -1437,3 +1437,8 @@ ohyeah(a);
 Into bytecode.
 
 Okidokie. I'm going to implement the stuff now!
+
+### 20:32
+Actually, even though it's not hard (if anything, you could be brain-dead and do it) to change each realloc and malloc into the arenas, it's fairly elngthly considering there's about 3000 lines of code-ish? I'm just going to wake up tomorrow and get it done. I think that's best. I need an early night. Not because I'm tired, but beacuse I need to stop sleeping in xD.
+
+Logging off.

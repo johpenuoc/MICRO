@@ -226,7 +226,9 @@ typedef struct
 {
     void *heap;
     size_t size;
-    int offset;
+    size_t offset;
+    
+    size_t roffset;
     
 } Heap;
 
@@ -237,11 +239,14 @@ typedef struct
     
 } Bucket;
 
-void reserve(Bucket *bucket);
+extern Bucket bucket;
+
+void reserve();
+void *alloc(size_t size);
+void *ralloc(void *ptr, size_t size);
 void hfree(Heap *heap);
-uint8_t *alloc(Bucket *bucket, size_t size);
-void bfree(Bucket *bucket);
-void bafree(Bucket *bucket);
+void bfree();
+void bafree();
 
 void debugp(char *s);
 bool is_in(char *string, char c, int string_length);

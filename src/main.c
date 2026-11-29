@@ -8,6 +8,10 @@
 #include "src/syntax/parser.h"
 #include "src/syntax/compiler.h"
 
+// this is the global variable for memory
+//Bucket bucket;
+// ======================================
+
 void printn(NodeMaster *stack, int *depth, char *s)
 {
     for (int j = 0; j < *depth; ++j) printf("\t");
@@ -50,7 +54,6 @@ int main(int argc, char **argv)
             printf("No file to execute.\n");
             return 1;
         }
-        
     
     FILE *file = fopen(argv[1], "r");
     
@@ -59,26 +62,11 @@ int main(int argc, char **argv)
             printf("Unable to open file '%s'\n", argv[1]);
             return 1;
         }
+        
+    // we reserve memory at the beginning of the program
+    reserve();
           
     // ============COMPILER STAGES============
-    
-    // we first allocate all the memory that we need
-    /*Bucket bucket;
-    reserve(&bucket);
-    
-    char *my_string = (char *)alloc(&bucket, 5);
-    my_string = "john\0";
-    printf("string: %s\n", my_string);
-    
-    ByteStream *idkman = (ByteStream *)alloc(&bucket, sizeof(ByteStream) * 10);
-    ByteStream stream1;
-    stream1.streamln = 1;
-    ByteStream stream2;
-    stream2.streamln = 6;
-    
-    idkman[0] = stream1;
-    idkman[7] = stream2;*/
-    
     
     List token_list = tokenize(file);
     Token *token = (Token *)(token_list.element);
@@ -89,7 +77,7 @@ int main(int argc, char **argv)
         }
     
     NodeMaster _stack = stack(&token_list);
-    free(token_list.element);
+    //free(token_list.element);
     
     
     int depth;
@@ -97,7 +85,7 @@ int main(int argc, char **argv)
     char *s;
     printn(&_stack, &depth, s);
     
-    ByteStream ir = compile(&_stack);
+    /*ByteStream ir = compile(&_stack);
     
     // =======================================
     
