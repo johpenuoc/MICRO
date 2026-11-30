@@ -6,6 +6,9 @@
 
 typedef uint64_t Item;
 
+// thank you internet for teaching me
+// about bitwise operations!
+// more power to the keys c and v!
 static inline Item create_item(enum _DATATYPE_ dtype, void *ptr)
 {
     return ((uint64_t)dtype << 56ULL) | ((uintptr_t)ptr & 0x0000FFFFFFFFFFFFULL);

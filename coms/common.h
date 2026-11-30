@@ -1,21 +1,22 @@
 #ifndef TOKEN_H
 #define TOKEN_H
 
+#include <stddef.h>
 #include <stdbool.h>
 #include <stdint.h>
 
-extern char *ALPHA;
-extern char *TERM;
-extern char *MODE;
+extern const char *ALPHA;
+extern const char *TERM;
+extern const char *MODE;
 
-extern char *type_names[];
-extern char *flags[];
-extern char *stack_type_names[];
-extern char *utypes[];
-extern char *cmdt_types[];
-extern char *isn_types[];
-extern char *data_types[];
-extern char *mem_types[];
+extern const char *type_names[];
+extern const char *flags[];
+extern const char *stack_type_names[];
+extern const char *utypes[];
+extern const char *cmdt_types[];
+extern const char *isn_types[];
+extern const char *data_types[];
+extern const char *mem_types[];
 
 enum _UTYPE_
 {
@@ -25,7 +26,7 @@ enum _UTYPE_
 enum _FLAG_
 {
     __NOFLAG__,
-    
+ 
     __CONSUME__,
      
     __ADDEQ__, __SUBEQ__, __MULEQ__, __DIVEQ__,
@@ -56,7 +57,7 @@ enum _COMMAND_
     
     _CLASS_INIT,
     
-    _IMPORT
+    _IMPORT,
 };
 
 
@@ -89,14 +90,16 @@ enum _TYPE_
     META_SCOPE
 };
 
+// this is for bytestream defining functions and classes
+// =====================================================
+
+// =====================================================
+// =====================================================
+
+
 enum _DATATYPE_
 {
     _INT_, _STRING_, _FLOAT_
-};
-
-enum _MEMTYPE_
-{
-    STACK, HASH, KEYL
 };
 
 typedef struct Token
@@ -107,14 +110,18 @@ typedef struct Token
     int line;
     
 } Token;
-
-
 typedef struct List
 {
     void *element;
     int length;
     
 } List;
+
+// ==============================
+// ==============================
+
+// a nodemaster can either be a single node --> [Node] at index one
+// or it can hold multiple nodes --> [[Node][[Node_1][Node_2]][Node2]]
 
 typedef struct TAG
 {
@@ -137,6 +144,14 @@ typedef struct TAG
     } UNION;
     
 } NodeMaster;
+
+// ===================================
+
+enum _MEMTYPE_
+{
+    STACK, HASH, KEYL
+};
+
 
 typedef struct
 {
@@ -166,6 +181,10 @@ typedef struct
     
 } CON;
 
+
+// CON means 'context'
+// like giving a number, 5,
+// and saying 'INT' after
 enum _ISNTYPE_
 {
     __CMD, __MEM, __CON
@@ -190,8 +209,6 @@ typedef struct
     int streamln;
     size_t streamsz;
     
-    int bsi_index;
-    
 } ByteStream;
 
 typedef struct
@@ -202,16 +219,7 @@ typedef struct
     int len;
     size_t size;
      
-} ByteStreamIndex;;
-
-typedef struct
-{
-    enum _TYPE_ *types;
-    int ln;
-    size_t size;
-    
-} Genmem;
-
+} ByteStreamIndex;
 
 typedef struct
 {
@@ -225,6 +233,46 @@ typedef struct
     } data;
     
 } Casted;
+
+/*typedef struct __TAG
+{
+    bool is_master;
+    union
+        {
+            struct
+                {
+                    struct __TAG *stream;
+                    int streamln;
+                    size_t streamsz;
+                } ms;
+                
+            struct
+                {
+                    Instruction *stream;
+                    int streamln;
+                    size_t streamsz;
+                } is;
+        } UNION;
+    
+} ByteStream;*/
+
+// ===================================
+
+// this is a general memory stack
+// its going to be used to simply 
+// hold certain variables and 'stors'
+// from different nodes
+typedef struct
+{
+    enum _TYPE_ *types;
+    int ln;
+    size_t size;
+    
+} Genmem;
+
+// ================================
+// ================================
+// ============ MEMORY ============
 
 typedef struct
 {
@@ -253,7 +301,7 @@ void bfree();
 void bafree();
 
 void debugp(char *s);
-bool is_in(char *string, char c, int string_length);
+bool is_in(const char *string, char c, int string_length);
 bool only_numbers(char *string, int string_length);
 enum _DATATYPE_ is_int_float(char *string);
 enum _DATATYPE_ type(char *s);

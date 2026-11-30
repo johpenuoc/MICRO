@@ -90,10 +90,13 @@ int main(int argc, char **argv)
     char *s;
     printn(&_stack, &depth, s);
     
-    ByteStream bytestream = compile(&_stack);
+    void *bs_bsi = compile(&_stack);
+    
+    //bytestream* is bs_bsi[0];
+    // bytestreamindex* is bs_bsi[1];
     
     // now we actually run the code!
-    pipeline(&bytestream);
+    pipeline(bs_bsi);
     
     // =======================================
     

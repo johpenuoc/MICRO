@@ -32,16 +32,4 @@ cls Something :: InheritedClass
 };
 
 a := Something;
-
-fn ohyeah(a)
-{
-    i = 0;
-    until (i == 10)
-        {
-            a.pigeon += "N";
-            
-            i += 1;
-        };
-};
-
 a.ic_function();

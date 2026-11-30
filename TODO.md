@@ -1533,3 +1533,11 @@ Now I'll work in the VM??
 
 ### 14:53
 I only have 5% battery so I'm being fast but I've set up the VM and laid the foundations blah blah blah.
+
+### 16:58
+I've been more or less doing nothing for the past hour-ish. I've cleaned up a little code in the common.c and common.h files. I was unaware that structs specfically went in the .h file only. Anyways, I cleaned that up. 
+
+### 17:23
+Cleaned some things up, ordered some things around and got the bytestream and bytestreamindex into the pipeline.
+
+Gonna go eat dinner then hit the gym!

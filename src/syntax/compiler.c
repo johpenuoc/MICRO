@@ -1560,7 +1560,7 @@ void bytecode_class_init(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMa
     ai_stream(bs, &assig);
 }
 
-ByteStream compile(NodeMaster *stack)
+void *compile(NodeMaster *stack)
 {
     Genmem gem;
     gem.types = NULL;
@@ -1573,12 +1573,14 @@ ByteStream compile(NodeMaster *stack)
     genm.UNION.Nodes.nodeln = 0;
     
     // functions and classes share the same dedicated bytestream
+    ByteStreamIndex *_bsi = alloc(sizeof(ByteStreamIndex));
     ByteStreamIndex bsi;
     bsi.bytestream = NULL;
     bsi.len = 0;
     bsi.size = 0;
     bsi.table = NULL;
     
+    ByteStream *_bs = alloc(sizeof(ByteStream));
     ByteStream bs;
     bs.stream = alloc(BYTESTREAM_ALLOC_SIZE);
     bs.streamln = 0;
@@ -1586,6 +1588,10 @@ ByteStream compile(NodeMaster *stack)
     
     debugp("Starting bytecode translation...");
     traverse(stack, &bs, &gem, &genm, &bsi);
+    
+    void *bs_bsi = alloc(sizeof(bs) + sizeof(bsi));
+    ((ByteStream *)bs_bsi)[0] = bs;
+    ((ByteStreamIndex *)bs_bsi)[1] = bsi;
     
     printf("\n\n======== COMPLETED BYTECODE TRANSLATION ========\n\n");
     
@@ -1670,5 +1676,5 @@ ByteStream compile(NodeMaster *stack)
             printf("\n=============================\n");
         }
         
-    return bs;
+    return bs_bsi;
 }

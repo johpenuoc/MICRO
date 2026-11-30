@@ -4,7 +4,9 @@
 #include <string.h>
 #include <math.h>
 #include <stdint.h>
+#include <stddef.h>
 
+#include "coms/common.h"
 
 // this should be changed depending on the size of the file
 #define HEAP_INCRIMENTS 1024 * 64
@@ -12,35 +14,16 @@
 // there is a hard limit of 10Kb of memory
 #define HEAP_BUCKETS 10
 
-long int heap_incr;
+static long int heap_incr;
 
-char *ALPHA = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_\"!=+-/*^&|@~<>";
-char *TERM = "(){}[],.:;+-*/=^><!?";
-char *MODE = "\"#";
+const char *ALPHA = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_\"!=+-/*^&|@~<>";
+const char *TERM = "(){}[],.:;+-*/=^><!?";
+const char *MODE = "\"#";
 
-enum _UTYPE_
-{
-    NODE, NODES
-};
 const char *utypes[] = {
     "NODE", "NODES"
 };
 
-enum _FLAG_
-{
-    __NOFLAG__,
- 
-    __CONSUME__,
-     
-    __ADDEQ__, __SUBzEQ__, __MULEQ__, __DIVEQ__,
-    
-    __IFELSE__,
-    
-    __FNCALL__, __CLCALL__, __CLFNCALL__, __INHERITS__,
-    
-    __GIVETOCLASS__, __CLASSASSIGN__
-    
-};
 const char *flags[] = 
 {
     "__NOFLAG__",
@@ -56,27 +39,6 @@ const char *flags[] =
     "__GIVETOCLASS__", "__CLASSASSIGN__"
 };
 
-
-enum _COMMAND_
-{
-    _ADD, _SUB, _MUL, _DIV,
-    
-    _PUSH, _CALL, 
-    
-    _STO, _STO_SEQ, _PROVIDE, _STO_SEQUEL,
-    
-    _LOAD, _LOAD_SEQ,
-    
-    _SCOPE_START, _SCOPE_END,
-    
-    _INVERSE, _GT, _LT, _GTET, _LTET, _EQUIV,
-    
-    _JUMP_IF_TRUE, _JUMP_IF_FALSE, _JUMP,
-    
-    _CLASS_INIT,
-    
-    _IMPORT,
-};
 const char *cmdt_types[] = 
 {
     "ADD", "SUB", "MUL", "DIV",
@@ -98,35 +60,6 @@ const char *cmdt_types[] =
     "IMPORT"
 };
 
-
-enum _TYPE_ 
-{
-    LPAREN, RPAREN, LBRACE, RBRACE,
-    LBRACKET, RBRACKET, COMMA, DECIMAL, 
-    COLON, SCOLON, ADD, SUB, STAR, DIV, 
-    EQUAL, POWER, GTHAN, LTHAN,
-    
-    AND, OR, NOT, GOTO, UNTIL, IF, ELSE,
-    RETURN,
-    
-    NUMBER, STRING, DEF_FN, DEF_CLS,
-    
-    EQUIVALENT, GTHAN_OR_EQUAL_TO,
-    LTHAN_OR_EQUAL_TO, NOT_EQUAL_TO,
-    INHERIT, METADATA, INIT,
-    
-    PACKAGE, PACKAGE_CALL,
-    
-    ADD_EQ, SUB_EQ, STAR_EQ, DIV_EQ,
-    
-    IDENTIFIER, COMMENT,
-    
-    PROGRAM, MEMORY, EXPRESSION, ASSIGNMENT, 
-    FUNCTION_CALL, ARGUMENTS, ID_LINKER, FRACTIONAL,
-    SCOPE, STATEMENT, CONDITION, GTOET, LTOET,
-    LOOP, LIST, LIST_ACC, OPERATION, CLASS, INHERITS,
-    META_SCOPE
-};
 const char *type_names[] = {
     "LPAREN", "RPAREN", "LBRACE", "RBRACE",
     "LBRACKET", "RBRACKET", "COMMA", "DECIMAL", 
@@ -156,225 +89,18 @@ const char *type_names[] = {
 
 };
 
-// this is for bytestream defining functions and classes
-// =====================================================
-
-// =====================================================
-// =====================================================
-
-
-enum _DATATYPE_
-{
-    _INT_, _STRING_, _FLOAT_
-};
 const char *data_types[] = {
     "INT", "STRING", "FLOAT"
 };
 
-
-typedef struct Token
-{
-    enum _TYPE_ type;
-    char *stor;
-    int len;
-    int line;
-    
-} Token;
-typedef struct List
-{
-    void *element;
-    int length;
-    
-} List;
-
-// ==============================
-// ==============================
-
-// a nodemaster can either be a single node --> [Node] at index one
-// or it can hold multiple nodes --> [[Node][[Node_1][Node_2]][Node2]]
-
-typedef struct TAG
-{
-    enum _UTYPE_ utype;
-    union
-    {
-        struct
-        {
-            enum _TYPE_ type;
-            char *stor;
-        } Node;
-        
-        struct
-        {
-            enum _TYPE_ type;
-            struct TAG *nodes;
-            int nodeln;
-        } Nodes;
-        
-    } UNION;
-    
-} NodeMaster;
-
-/*typedef struct
-{
-    enum _DATATYPE_ dtype;
-    union
-    {
-        char *string;
-        int *inum;
-        double *fnum;
-    } val;
-    
-} ARG;
-
-typedef struct 
-{
-    enum _COMMAND_ cmdtype;
-    Arg *args;
-    int argln;
-    size_t argsz;
-} CMD;*/
-
-
-// ===================================
-
-enum _MEMTYPE_
-{
-    STACK, HASH, KEYL
-};
 const char *mem_types[] = {
     "STACK", "HASH", "KEYL"
 };
 
-
-
-typedef struct
-{
-    enum _MEMTYPE_ memt;
-    union
-    {
-        int index;
-        char *key;
-        int keylistid;
-        
-    } loc;
-    
-} MEM;
-
-typedef struct 
-{
-    enum _COMMAND_ cmdt;
-    char *val;
-    enum _FLAG_ flag;
-    
-} CMD;
-
-typedef struct
-{
-    enum _DATATYPE_ datat;
-    void *val;
-    
-} CON;
-
-
-// CON means 'context'
-// like giving a number, 5,
-// and saying 'INT' after
-enum _ISNTYPE_
-{
-    __CMD, __MEM, __CON
-};
 const char *isn_types[] = {
     "__CMD", "__MEM", "__CON"
 };
 
-typedef struct
-{
-    enum _ISNTYPE_ isnt;
-    union
-    {
-        CMD cmd;
-        MEM mem;
-        CON con;
-        
-    } data;
-    
-} Instruction;
-
-typedef struct
-{
-    Instruction *stream;
-    int streamln;
-    size_t streamsz;
-    
-} ByteStream;
-
-typedef struct
-{
-    ByteStream *bytestream;
-    char **table;
-    
-    int len;
-    size_t size;
-     
-} ByteStreamIndex;
-
-/*typedef struct __TAG
-{
-    bool is_master;
-    union
-        {
-            struct
-                {
-                    struct __TAG *stream;
-                    int streamln;
-                    size_t streamsz;
-                } ms;
-                
-            struct
-                {
-                    Instruction *stream;
-                    int streamln;
-                    size_t streamsz;
-                } is;
-        } UNION;
-    
-} ByteStream;*/
-
-// ===================================
-
-// this is a general memory stack
-// its going to be used to simply 
-// hold certain variables and 'stors'
-// from different nodes
-typedef struct
-{
-    enum _TYPE_ *types;
-    int ln;
-    size_t size;
-    
-} Genmem;
-
-// ================================
-// ================================
-// ============ MEMORY ============
-
-typedef struct
-{
-    void *heap;
-    size_t size;
-    size_t offset;
-    
-    size_t roffset;
-    
-} Heap;
-
-typedef struct
-{
-    Heap *buckets;
-    int boffset;
-    
-} Bucket;
 
 Bucket bucket;
 
@@ -537,7 +263,7 @@ void debugp(char *s)
     printf("DEBUG [%s]\n", s);
 }
 
-bool is_in(char *string, char c, int string_length)
+bool is_in(const char *string, char c, int string_length)
 {
     for (int i = 0; i < string_length; ++i)
         {
@@ -724,19 +450,6 @@ float cast_to_float(char *string)
     
     return __num + _num;
 }
-
-typedef struct
-{
-    enum _DATATYPE_ type;
-    union
-    {
-        char *string;
-        int inum;
-        float fnum;
-        
-    } data;
-    
-} Casted;
 
 Casted convert(char *string, enum _DATATYPE_ type)
 {
