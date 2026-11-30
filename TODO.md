@@ -1530,3 +1530,6 @@ Fixed it. In the bytecode_condition function, when hitting an expression, it's b
 I also apparently couldn't get sanitizers and stuff to work. I'll have to figure that out in the future because print statements sometimes aren't helpful at all!
 
 Now I'll work in the VM??
+
+### 14:53
+I only have 5% battery so I'm being fast but I've set up the VM and laid the foundations blah blah blah.

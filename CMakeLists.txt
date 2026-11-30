@@ -23,7 +23,10 @@ PRIVATE
     src/syntax/compiler.c
     vpu/vpu.c
     src/err/rerr.c
-    src/vm/vm.c
+    src/vm/driver.c
+    src/vm/core/arena.c
+    src/vm/core/register.c
+    src/vm/vmcoms/vmcommon.c
 )
 
 target_include_directories(main PRIVATE
@@ -34,4 +37,6 @@ target_include_directories(main PRIVATE
     src/syntax
     src/err
     src/vm
+    src/vm/core
+    src/vm/vmcoms
 )

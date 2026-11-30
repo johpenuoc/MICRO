@@ -8,6 +8,7 @@
 #include "src/syntax/scan.h"
 #include "src/syntax/parser.h"
 #include "src/syntax/compiler.h"
+#include "src/vm/driver.h"
 
 // this is the global variable for memory
 //Bucket bucket;
@@ -84,13 +85,15 @@ int main(int argc, char **argv)
     NodeMaster _stack = stack(&token_list);
     //free(token_list.element);
     
-    
     int depth;
     depth = 0;
     char *s;
     printn(&_stack, &depth, s);
     
-    ByteStream ir = compile(&_stack);
+    ByteStream bytestream = compile(&_stack);
+    
+    // now we actually run the code!
+    pipeline(&bytestream);
     
     // =======================================
     
