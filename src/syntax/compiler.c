@@ -127,7 +127,6 @@ int search_func(ByteStreamIndex *bsi, char *func_name)
             
             if (strcmp(bsi->table[i], func_name) == 0)
                 {
-                    debugp("found function in memory");
                     return i;
                 }
         }
@@ -315,7 +314,6 @@ void bytecode_args(NodeMaster *node_s, ByteStream *bs, Genmem *gem, NodeMaster *
                                 bytecode_literal(&subnode, bs, gem, genm, bsi);
                                 break;
                             default:
-                                debugp("HERE??");
                                 break;
                         }
                 }
@@ -338,7 +336,6 @@ void bytecode_func(NodeMaster *node_s, ByteStream *bs, Genmem *gem, NodeMaster *
     // we fetch the address of the function in the bsi so it
     // can be quickly called later on
     int namefn_index = search_func(bsi, func_name);
-    printf("function name is: %s %d\n", func_name, namefn_index);
     // - 1 means we weren't able to find the function in the array
     if (namefn_index < 0)
         {
@@ -1006,8 +1003,8 @@ void bytecode_condition(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMas
                         bytecode_not(node.UNION.Nodes.nodes, bs, gem, genm, bsi);
                         break;
                     case EXPRESSION:
-                        bytecode_condition(&node, bs,  gem, genm, bsi);
-                        break;
+                        //bytecode_condition(&node, bs,  gem, genm, bsi);
+                        continue;
                     case OPERATION:
                         bytecode_subcondition(&node, bs, gem, genm, bsi);
                         break;
@@ -1017,14 +1014,14 @@ void bytecode_condition(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMas
         }
 }
 
+// PROBELM HERE (also just burped super loud)
 void bytecode_loop(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMaster *genm, ByteStreamIndex *bsi)
 {
     // a condition always has two EXPRESSION child nodes,
     // so we'll just skip over the first one to reach the
     // general outside condition
     //Instruction jump_cmd_condition;
-    debugp("here");
-    NodeMaster condition_nodes = stack->UNION.Nodes.nodes[0];   
+    NodeMaster condition_nodes = stack->UNION.Nodes.nodes[0];
     bytecode_condition(&condition_nodes, bs, gem, genm, bsi);//, &jump_cmd_condition);
     //debugp("here");
     // if the condition is true, we jump to the next line,
@@ -1152,7 +1149,6 @@ void traverse(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMaster *genm,
                         bytecode_return(&node_s, bs,  gem, genm, bsi);
                         break;
                     case DEF_CLS:
-                        debugp("hit a class defintion");
                         bytecode_classdef(&node_s, bs,  gem, genm, bsi);
                         break;
                     case CLASS:
@@ -1489,11 +1485,9 @@ void bytecode_classdef(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMast
                          // we basically call the other class and store
                          // it in this class' hashmap
                          char *inherit_classes_name = strdup(curr_node.UNION.Nodes.nodes[0].UNION.Node.stor);
-                         printf("inherit_classes_name: %s\n", inherit_classes_name);
                          
                          // btw, i know it says func... leave me alone, i'm stupid, i get it
                          int namecls_index = search_func(bsi, inherit_classes_name);
-                         printf("inherited class name is: %s %d\n", inherit_classes_name, namecls_index);
                          // - 1 means we weren't able to find the function in the array
                          if (namecls_index < 0)
                              {

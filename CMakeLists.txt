@@ -3,6 +3,17 @@ project(main C CXX)
 
 add_executable(main)
 
+#option(ENABLE_SANITIZERS "Enable ASan and UBSAN" ON)
+#if(ENABLE_SANITIZERS)
+#    if(MSVC)
+#        target_compile_options(main PRIVATE 
+#        /W4          # High warning level (catches many uninitialized vars)
+#        /RTC1        # Runtime checks for uninitialized stack variables & stack corruption
+#        /analyze     # Microsoft's deep static code analyzer
+#    )
+#    endif()
+#endif()
+
 target_sources(main
 PRIVATE
     src/main.c

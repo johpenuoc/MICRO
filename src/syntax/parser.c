@@ -47,51 +47,36 @@ static inline void sto_mstack(NodeMaster *mstack, size_t *mstacksz, NodeMaster *
 
 static inline void _strcpy(NodeMaster *node, char *stor)
 {
-    debugp("strcpy");
-    printf(">>>> %s\n", stor);
     int strln = strlen(stor) + 1;
-    debugp("strcpy");
     node->UNION.Node.stor = alloc(strln);
-    debugp("strcpy");
     strcpy(node->UNION.Node.stor, stor);
-    debugp("strcpy");
 }
 
 static inline void umem(NodeMaster *mem, NodeMaster *node_s, size_t *memsz)
 {    
-    debugp("gottaaa be here____w");
     int *nodeln = &mem->UNION.Nodes.nodeln;
     NodeMaster **nodes = &mem->UNION.Nodes.nodes;
-    debugp("gottaaa be here____w");
+    
     if (*nodeln >= *memsz / NODEMASTER_SIZE)
         {
-            debugp("gottaaa be hersadfasdfsdfe____w");
             *memsz *= 2;
             *nodes = ralloc(*nodes, *memsz);
-            debugp("gottaaa be here____wwwwwwwwwwwwwwwwwwww");
         }
-    debugp("gottaaa be here____qw");
+        
     (*nodes)[*nodeln] = *node_s;
     (*nodeln)++;
 }
 
 void amem(NodeMaster *mem, size_t *memsz, Token *tokens, int *token_cnt)
 {
-    debugp("gottaaa be here____qqqqqqqqqqqqq");
     Token token = tokens[*token_cnt];
-    debugp("gottaaa be here____w");
     
     NodeMaster tnode;
-    debugp("gottaaa be  before umem");
     tnode.utype = NODE;
-    debugp("gottaaa be  before umem");
     _strcpy(&tnode, token.stor);
-    debugp("gottaaa be  before umem");
     tnode.UNION.Node.type = token.type;
-    debugp("gottaaa be  before umem");
     
     umem(mem, &tnode, memsz);
-    debugp("gottaaa be here____s");
 }
 
 NodeMaster parse_expr(Token *tokens, int *token_cnt, NodeMaster *mem, size_t *memsz)
@@ -214,7 +199,6 @@ NodeMaster parse_expr(Token *tokens, int *token_cnt, NodeMaster *mem, size_t *me
                     term.utype = NODE;
                     term.UNION.Node.type = token.type;
                     _strcpy(&term, token.stor);
-                    printf("token: %s\n", tokens[(*token_cnt)].stor);
                     
                     // copy it into mini-mini stack
                     sto_mstack(&mmstack, &mmstacksz, &term);
@@ -266,12 +250,6 @@ NodeMaster parse_expr(Token *tokens, int *token_cnt, NodeMaster *mem, size_t *me
                             (*token_cnt)++;
                         }
                     
-                    /*mmstacksz += sizeof(next_token);
-                    //mmstack.UNION.Nodes.nodes = realloc(mmstack.UNION.Nodes.nodes, mmstacksz);
-                    mmstack.UNION.Nodes.nodes = ralloc(mmstack.UNION.Nodes.nodes, mmstacksz);
-                    mmstack.UNION.Nodes.nodes[mmstack.UNION.Nodes.nodeln] = next_token;
-
-                    mmstack.UNION.Nodes.nodeln++;*/
                     sto_mstack(&mmstack, &mmstacksz, &next_token);
                     
                     // update the memory
@@ -485,7 +463,6 @@ NodeMaster parse_IDlinker(Token *tokens, int *token_cnt, NodeMaster *mem, size_t
                     else if (tokens[(*token_cnt) + 2].type == LBRACKET)
                         {
                             (*token_cnt)++;
-                            debugp("aksjdfhkjasdhfkjlasdhfkljahsdfkljs");
                             next_token = parse_list_acc(tokens, token_cnt, mem, memsz);
                             
                             (*token_cnt)--;
@@ -534,11 +511,6 @@ NodeMaster parse_if(Token *tokens, int *token_cnt, NodeMaster *mem, size_t *mems
     _strcpy(&if_token, tokens[*token_cnt].stor);
     
     // append if_token into mstack 
-    /*mstacksz += sizeof(if_token);
-    //mstack.UNION.Nodes.nodes = realloc(mstack.UNION.Nodes.nodes, mstacksz);
-    mstack.UNION.Nodes.nodes = ralloc(mstack.UNION.Nodes.nodes, mstacksz);
-    mstack.UNION.Nodes.nodes[mstack.UNION.Nodes.nodeln] = if_token;
-    mstack.UNION.Nodes.nodeln++;*/
     sto_mstack(&mstack, &mstacksz, &if_token);
     
     // parse the conditional statement
@@ -553,11 +525,6 @@ NodeMaster parse_if(Token *tokens, int *token_cnt, NodeMaster *mem, size_t *mems
     NodeMaster cond = _parse_condition(tokens, token_cnt, mem, memsz);
     
     // append cond into mstack
-    /*mstacksz += sizeof(cond);
-    //mstack.UNION.Nodes.nodes = realloc(mstack.UNION.Nodes.nodes, mstacksz);
-    mstack.UNION.Nodes.nodes = ralloc(mstack.UNION.Nodes.nodes, mstacksz);
-    mstack.UNION.Nodes.nodes[mstack.UNION.Nodes.nodeln] = cond;
-    mstack.UNION.Nodes.nodeln++;*/
     sto_mstack(&mstack, &mstacksz, &cond);
     
     // parse scope
@@ -565,11 +532,6 @@ NodeMaster parse_if(Token *tokens, int *token_cnt, NodeMaster *mem, size_t *mems
     NodeMaster scope = parse_scope(tokens, token_cnt, mem, memsz);
     
     // append scope into mstack
-    /*mstacksz += sizeof(scope);
-    //mstack.UNION.Nodes.nodes = realloc(mstack.UNION.Nodes.nodes, mstacksz);
-    mstack.UNION.Nodes.nodes = ralloc(mstack.UNION.Nodes.nodes, mstacksz);
-    mstack.UNION.Nodes.nodes[mstack.UNION.Nodes.nodeln] = scope;
-    mstack.UNION.Nodes.nodeln++;*/
     sto_mstack(&mstack, &mstacksz, &scope);
     
     // =============== ELSE ===============
@@ -599,11 +561,6 @@ NodeMaster parse_if(Token *tokens, int *token_cnt, NodeMaster *mem, size_t *mems
         {
             NodeMaster _if_token = parse_if(tokens, token_cnt, mem, memsz);
             
-            /*else_tokensz += sizeof(_if_token);
-            //else_token.UNION.Nodes.nodes = realloc(else_token.UNION.Nodes.nodes, else_tokensz);
-            else_token.UNION.Nodes.nodes = ralloc(else_token.UNION.Nodes.nodes, else_tokensz);
-            else_token.UNION.Nodes.nodes[else_token.UNION.Nodes.nodeln] = _if_token;
-            else_token.UNION.Nodes.nodeln++;*/
             sto_mstack(&else_token, &else_tokensz, &_if_token);
         }
     else
@@ -613,19 +570,9 @@ NodeMaster parse_if(Token *tokens, int *token_cnt, NodeMaster *mem, size_t *mems
             NodeMaster _scope = parse_scope(tokens, token_cnt, mem, memsz);
             
             // append scope into mstack
-            /*else_tokensz += sizeof(_scope);
-            //else_token.UNION.Nodes.nodes = realloc(else_token.UNION.Nodes.nodes, else_tokensz);
-            else_token.UNION.Nodes.nodes = ralloc(else_token.UNION.Nodes.nodes, else_tokensz);
-            else_token.UNION.Nodes.nodes[else_token.UNION.Nodes.nodeln] = _scope;
-            else_token.UNION.Nodes.nodeln++;*/
             sto_mstack(&else_token, &else_tokensz, &_scope);
         }
     
-    /*mstacksz += sizeof(else_token);
-    //mstack.UNION.Nodes.nodes = realloc(mstack.UNION.Nodes.nodes, mstacksz);
-    mstack.UNION.Nodes.nodes = ralloc(mstack.UNION.Nodes.nodes, mstacksz);
-    mstack.UNION.Nodes.nodes[mstack.UNION.Nodes.nodeln] = else_token;
-    mstack.UNION.Nodes.nodeln++;*/
     sto_mstack(&mstack, &mstacksz, &else_token);
     
     return mstack;
@@ -734,11 +681,6 @@ NodeMaster parse_meta_scope(Token *tokens, int *token_cnt, NodeMaster *mem, size
                             NodeMaster mmstack = parse_func(tokens, token_cnt, mem, memsz);
                             
                             // append it to the stack       
-                            /*mstacksz += sizeof(mmstack);
-                            //mstack.UNION.Nodes.nodes = realloc(mstack.UNION.Nodes.nodes, mstacksz);
-                            mstack.UNION.Nodes.nodes = ralloc(mstack.UNION.Nodes.nodes, mstacksz);
-                            mstack.UNION.Nodes.nodes[mstack.UNION.Nodes.nodeln] = mmstack;
-                            mstack.UNION.Nodes.nodeln++;*/
                             sto_mstack(&mstack, &mstacksz, &mmstack);
                             
                         }
@@ -1042,7 +984,7 @@ NodeMaster parse_scope(Token *tokens, int *token_cnt, NodeMaster *mem, size_t *m
                      amem(mem, memsz, tokens, token_cnt);
                      break;
             }
-        
+            
         /*//amem(mem, memsz, tokens, token_cnt);
         (*token_cnt)++;
         */
@@ -1285,22 +1227,13 @@ NodeMaster parse_class_init(Token *tokens, int *token_cnt, NodeMaster *mem, size
     mstack.UNION.Nodes.nodeln = 0;
     mstack.UNION.Nodes.type = CLASS;
     
-    printf("curr token: %s\n", type_names[tokens[*token_cnt].type]);
-    
-    debugp("here");
     NodeMaster idname;
     idname.utype = NODE;
-    debugp("here");
     idname.UNION.Node.type = tokens[*token_cnt].type;
-    debugp("here");
-    printf(">> %s\n", tokens[*token_cnt].stor);
     _strcpy(&idname, tokens[*token_cnt].stor);
-    debugp("here");
     sto_mstack(&mstack, &mstacksz, &idname);
-    debugp("here");
     // its 2 cus we're skipping over ':='
     (*token_cnt) += 2;
-    debugp("here");
     // class name
     char *class_name = tokens[*token_cnt].stor;
     NodeMaster class;
@@ -1308,7 +1241,6 @@ NodeMaster parse_class_init(Token *tokens, int *token_cnt, NodeMaster *mem, size
     class.UNION.Node.type = tokens[*token_cnt].type;
     _strcpy(&class, tokens[*token_cnt].stor);
     sto_mstack(&mstack, &mstacksz, &class);
-    debugp("here");
     (*token_cnt)++;
     
     return mstack;
@@ -1325,9 +1257,7 @@ NodeMaster stack(List *tokens)
     NodeMaster _stack;
     _stack.utype = NODES;
     _stack.UNION.Nodes.type = PROGRAM;
-    debugp("gottaaa be here");
     _stack.UNION.Nodes.nodes = alloc(MSTACK_SIZE);
-    debugp("gottaaa be here");
     _stack.UNION.Nodes.nodeln = 0;
     
     // initialize the entire memory stack
@@ -1335,17 +1265,13 @@ NodeMaster stack(List *tokens)
     NodeMaster mem;
     mem.utype = NODES;
     mem.UNION.Nodes.type = MEMORY;
-    debugp("gottaaa be here");
     mem.UNION.Nodes.nodes = alloc(MSTACK_SIZE);
-    debugp("gottaaa be here");
     mem.UNION.Nodes.nodeln = 0;
     
     bool memupdated = false;
     
     //amem(&mem, &memsz, _tokens, ptoken_cnt);
-    debugp("gottaaa be hesssre");
     amem(&mem, &memsz, _tokens, ptoken_cnt);
-    debugp("gottaaa be hersdfsdfe");
     while (token_cnt < tokens->length - 2)
         {
             Token token = _tokens[token_cnt];
@@ -1360,7 +1286,6 @@ NodeMaster stack(List *tokens)
             //if (!memupdated) amem(&mem, &memsz, _tokens, ptoken_cnt);
             //else memupdated = false;
             
-            printf("going in token: %s %d\n", _tokens[token_cnt].stor, token_cnt);
             switch (TOKEN_TYPE)
             {
                 case IDENTIFIER:
@@ -1421,8 +1346,6 @@ NodeMaster stack(List *tokens)
                             sto_mstack(&_stack, &stacksz, &mstack);
                             
                             //token_cnt++;
-                            
-                            printf("curr token: %s\n", _tokens[token_cnt].stor);
                         }
                     break;
                 case PACKAGE:
@@ -1432,8 +1355,6 @@ NodeMaster stack(List *tokens)
                         sto_mstack(&_stack, &stacksz, &mstack);
                             
                         //token_cnt++;
-                            
-                        printf("package token hopefully: %s\n", _tokens[token_cnt].stor);
                     }
                     break;
                 case UNTIL:

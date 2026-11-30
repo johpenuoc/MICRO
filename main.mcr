@@ -44,4 +44,4 @@ fn ohyeah(a)
         };
 };
 
-ohyeah(a);
+a.ic_function();

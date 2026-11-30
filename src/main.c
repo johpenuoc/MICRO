@@ -77,20 +77,11 @@ int main(int argc, char **argv)
     // ============COMPILER STAGES============
     
     //debugp("before everything");
-    debugp("here");
     List token_list = tokenize(file);
     Token *token = (Token *)(token_list.element);
     //fclose(file);
-    debugp("here");
     
-    for (int i = 0; i < token_list.length - 1; ++i)
-        {
-            printf("[%s] \t %s\n", type_names[token[i].type], token[i].stor);
-        }
-    
-    debugp("here");
     NodeMaster _stack = stack(&token_list);
-    debugp("here");
     //free(token_list.element);
     
     

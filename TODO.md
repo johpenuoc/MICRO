@@ -1515,3 +1515,18 @@ I'm going to continue some optimisations.
 I've optimised a few things, however I think the most important thing I've done is scale up the reserve size of memory with the size of the file and the size of a few main structs. Of course, though, this may have to be scaled to other imported file. Or, perhaps, after compiling, I save the data in some kind of file? Even just a txt file? I'm not sure. Might be an idea. It would mean that compilation reserves x amount of memory, while actual runtime can be a little different? I'll have a think on this.
 
 Going to go grab lunch and come back in a little bit.
+
+### 12:09
+Okidokie. I'm back. I ate a pretty nice burrito. Is that how you spell 'burrito'? Idk. Anyways, Lets continue programming.
+
+I believe the next thing to implement will be... perhaps begin the VM??
+
+### 12:25
+Nevermind. As I was deleting unecessary printf and debugp statements, I broke my code! Looks like another memory bug in the compiler... Yippe!
+
+### 12:45
+Fixed it. In the bytecode_condition function, when hitting an expression, it's better to say 'continue;' rather than calling the bytecode_condition again. 
+
+I also apparently couldn't get sanitizers and stuff to work. I'll have to figure that out in the future because print statements sometimes aren't helpful at all!
+
+Now I'll work in the VM??
