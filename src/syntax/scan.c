@@ -265,6 +265,7 @@ List tokenize(FILE *file)
                                     else if (strcmp(curr, "ret") == 0) tokens[token_cnt - 1].type = RETURN;
                                     else if (strcmp(curr, "cls") == 0) tokens[token_cnt - 1].type = DEF_CLS;
                                     else if (strcmp(curr, "_init") == 0) tokens[token_cnt - 1].type = INIT;
+                                    else if (strcmp(curr, "package") == 0) tokens[token_cnt - 1].type = PACKAGE;
                                     else
                                         {
                                             tokens[token_cnt - 1].type = IDENTIFIER;

@@ -54,7 +54,9 @@ enum _COMMAND_
     
     _JUMP_IF_TRUE, _JUMP_IF_FALSE, _JUMP,
     
-    _CLASS_INIT
+    _CLASS_INIT,
+    
+    _IMPORT
 };
 
 
@@ -73,6 +75,8 @@ enum _TYPE_
     EQUIVALENT, GTHAN_OR_EQUAL_TO,
     LTHAN_OR_EQUAL_TO, NOT_EQUAL_TO,
     INHERIT, METADATA, INIT,
+    
+    PACKAGE, PACKAGE_CALL,
     
     ADD_EQ, SUB_EQ, STAR_EQ, DIV_EQ,
     
@@ -241,7 +245,7 @@ typedef struct
 
 extern Bucket bucket;
 
-void reserve();
+void reserve(long int *HEAP_SIZE);
 void *alloc(size_t size);
 void *ralloc(void *ptr, size_t size);
 void hfree(Heap *heap);

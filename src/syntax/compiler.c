@@ -6,6 +6,10 @@
 
 #include "coms/common.h"
 
+#define BYTESTREAM_INIT_SIZE 15
+#define INSTRUCTION_SIZE sizeof(Instruction)
+#define BYTESTREAM_ALLOC_SIZE (BYTESTREAM_INIT_SIZE * INSTRUCTION_SIZE)
+
 // this is used purely for tracking commands.
 // it is used in the JUMP commands to tell it
 // where to jump to (relative) based on a 
@@ -66,15 +70,19 @@ Instruction CONcreate_isn(enum _DATATYPE_ datatype, void *data)
     return isn;
 }
 
-void ai_stream(ByteStream *bs, Instruction ins)
+static inline void ai_stream(ByteStream *bs, Instruction *ins)
 {
-    bs->streamsz += sizeof(ins);
-    //bs->stream = realloc(bs->stream, bs->streamsz);
-    bs->stream = ralloc(bs->stream, bs->streamsz);
-    bs->stream[bs->streamln] = ins;
-    bs->streamln++;
+    Instruction **stream = &bs->stream;
+    int *ln = &bs->streamln;
+    size_t *streamsz = &bs->streamsz;
     
-    //printf("cmd: %s\n", cmdt_types[ins.data.cmd.cmdt]);
+    if (*ln >= *streamsz / INSTRUCTION_SIZE)
+        {
+            (*streamsz) *= 2;
+            *stream = ralloc(*stream, *streamsz);
+        }
+    (*stream)[*ln] = *ins;
+    (*ln)++;
 }
 /*
 STACK: [ASSIGNMENT]
@@ -169,20 +177,20 @@ void bytecode_listacc(NodeMaster *node, ByteStream *bs, Genmem *gem, NodeMaster 
     //Instruction load = CMDcreate_isn(_LOAD, idname);
     //ai_stream(bs, load);
     Instruction string = CONcreate_isn(_STRING_, idname);
-    ai_stream(bs, string);
+    ai_stream(bs, &string);
     
     Instruction push = CMDcreate_isn(_PUSH, "", __NOFLAG__);
-    ai_stream(bs, push);
+    ai_stream(bs, &push);
 }
 
 void bytecode_identifier(NodeMaster *node, ByteStream *bs, Genmem *gem, NodeMaster *genm, ByteStreamIndex *bsi)
 {   
     char *id = node->UNION.Node.stor;
     Instruction load = CMDcreate_isn(_LOAD, id, __NOFLAG__);
-    ai_stream(bs, load);
+    ai_stream(bs, &load);
     
     Instruction push = CMDcreate_isn(_PUSH, "", __NOFLAG__);
-    ai_stream(bs, push);
+    ai_stream(bs, &push);
 }
 
 void bytecode_literal(NodeMaster *node, ByteStream *bs, Genmem *gem, NodeMaster *genm, ByteStreamIndex *bsi)
@@ -217,10 +225,10 @@ void bytecode_literal(NodeMaster *node, ByteStream *bs, Genmem *gem, NodeMaster 
                 exit(EXIT_FAILURE);
         }
         
-    ai_stream(bs, literal);
+    ai_stream(bs, &literal);
     
     Instruction push = CMDcreate_isn(_PUSH, "", __NOFLAG__);
-    ai_stream(bs, push);
+    ai_stream(bs, &push);
 }
 
 void bytecode_args(NodeMaster *node_s, ByteStream *bs, Genmem *gem, NodeMaster *genm, ByteStreamIndex *bsi)
@@ -261,23 +269,23 @@ void bytecode_args(NodeMaster *node_s, ByteStream *bs, Genmem *gem, NodeMaster *
                                 bytecode_IDlinker(&subnode.UNION.Nodes.nodes[0], bs, gem, genm, bsi, &linker_cnt);
                                 
                                 Instruction loadseq = CMDcreate_isn(_LOAD_SEQ, its(linker_cnt), __NOFLAG__);
-                                ai_stream(bs, loadseq);
+                                ai_stream(bs, &loadseq);
                                 
                                 Instruction push = CMDcreate_isn(_PUSH, "", __NOFLAG__);
-                                ai_stream(bs, push);
+                                ai_stream(bs, &push);
                                 
                                 Instruction call = CMDcreate_isn(_CALL, "", __NOFLAG__);
-                                ai_stream(bs, call);
+                                ai_stream(bs, &call);
                                 break;
                             case LIST_ACC:
                                 int counter = 0;
                                 bytecode_listacc(&subnode, bs, gem, genm, bsi, &counter);
 
                                 Instruction __loadseq = CMDcreate_isn(_LOAD_SEQ, its(counter), __NOFLAG__);
-                                ai_stream(bs, __loadseq);
+                                ai_stream(bs, &__loadseq);
 
                                 Instruction __push = CMDcreate_isn(_PUSH, "", __NOFLAG__);
-                                ai_stream(bs, __push);
+                                ai_stream(bs, &__push);
                                 
                                 break;
                             case LIST:
@@ -287,10 +295,10 @@ void bytecode_args(NodeMaster *node_s, ByteStream *bs, Genmem *gem, NodeMaster *
                                 char *_seq = alloc(sizeof(char)*(int)log10(subnode.UNION.Nodes.nodeln));
                                 sprintf(_seq, "%d", subnode.UNION.Nodes.nodeln);
                                 Instruction _loadseq = CMDcreate_isn(_LOAD_SEQ, _seq, __NOFLAG__);
-                                ai_stream(bs, _loadseq);
+                                ai_stream(bs, &_loadseq);
                                 
                                 Instruction _push = CMDcreate_isn(_PUSH, "", __NOFLAG__);
-                                ai_stream(bs, _push);
+                                ai_stream(bs, &_push);
                                 
                                 break;
                         }
@@ -341,7 +349,7 @@ void bytecode_func(NodeMaster *node_s, ByteStream *bs, Genmem *gem, NodeMaster *
     //char *string = malloc(sizeof(char)*(int)log10(namefn_index + 1));
     //sprintf(string, "%d", namefn_index);
     Instruction call = CMDcreate_isn(_CALL, its(namefn_index), __FNCALL__);
-    ai_stream(bs, call);
+    ai_stream(bs, &call);
 }
 
 void bytecode_IDlinker_func(NodeMaster *node_s, ByteStream *bs, Genmem *gem, NodeMaster *genm, ByteStreamIndex *bsi)
@@ -364,17 +372,17 @@ void bytecode_IDlinker_func(NodeMaster *node_s, ByteStream *bs, Genmem *gem, Nod
                     // of the linker, such as: player.box.move();
                     
                     Instruction loadseq = CMDcreate_isn(_LOAD_SEQ, its(links), __NOFLAG__);
-                    ai_stream(bs, loadseq);
+                    ai_stream(bs, &loadseq);
                     
                     // after loading the hashmap keys, we push whats loaded onto the stack
                     Instruction push = CMDcreate_isn(_PUSH, "", __NOFLAG__);
-                    ai_stream(bs, push);
+                    ai_stream(bs, &push);
                     // we then call it because it is a function
 
                     //                                 flags may take over this position if you
                     //                                 need more than one of them
                     Instruction call = CMDcreate_isn(_CALL, "__CONSUME__", __FNCALL__);
-                    ai_stream(bs, call);
+                    ai_stream(bs, &call);
                     
                     non_regular = true;
                 }
@@ -382,10 +390,10 @@ void bytecode_IDlinker_func(NodeMaster *node_s, ByteStream *bs, Genmem *gem, Nod
     if (!non_regular)
         {
             Instruction loadseq = CMDcreate_isn(_LOAD_SEQ, its(links), __NOFLAG__);
-            ai_stream(bs, loadseq);
+            ai_stream(bs, &loadseq);
             
             Instruction push = CMDcreate_isn(_PUSH, "", __NOFLAG__);
-            ai_stream(bs, push);
+            ai_stream(bs, &push);
         }
 }
 
@@ -403,10 +411,10 @@ void bytecode_IDlinker(NodeMaster *node_s, ByteStream *bs, Genmem *gem, NodeMast
     if (subsublink.utype == NODE)
         {        
             Instruction literal = CONcreate_isn(_STRING_, (void *)subsublink.UNION.Node.stor);
-            ai_stream(bs, literal);
+            ai_stream(bs, &literal);
             
             Instruction push = CMDcreate_isn(_PUSH, "", __NOFLAG__);
-            ai_stream(bs, push);
+            ai_stream(bs, &push);
             (*linker_cnt)++;
         }
     else
@@ -431,10 +439,10 @@ void bytecode_IDlinker(NodeMaster *node_s, ByteStream *bs, Genmem *gem, NodeMast
                     NodeMaster node = subsublink.UNION.Nodes.nodes[0];
 
                     Instruction literal = CONcreate_isn(_STRING_, (void *)node.UNION.Node.stor);
-                    ai_stream(bs, literal);
+                    ai_stream(bs, &literal);
                     
                     Instruction push = CMDcreate_isn(_PUSH, "", __NOFLAG__);
-                    ai_stream(bs, push); 
+                    ai_stream(bs, &push); 
                     (*linker_cnt)++;
                     // =====================================================
                     
@@ -463,10 +471,10 @@ void bytecode_IDlinker(NodeMaster *node_s, ByteStream *bs, Genmem *gem, NodeMast
         {             
             // this means that there is also a third node which
             Instruction _literal = CONcreate_isn(_STRING_, (void *)sublink.UNION.Node.stor);
-            ai_stream(bs, _literal);
+            ai_stream(bs, &_literal);
             
             Instruction push = CMDcreate_isn(_PUSH, "", __NOFLAG__);
-            ai_stream(bs, push);
+            ai_stream(bs, &push);
             (*linker_cnt)++;
         }
 }
@@ -500,10 +508,10 @@ void bytecode_operation(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMas
                 bytecode_listacc(&condition1, bs, gem, genm, bsi, &accesses);
                         
                 Instruction loadseq = CMDcreate_isn(_LOAD_SEQ, its(accesses), __NOFLAG__);
-                ai_stream(bs, loadseq);
+                ai_stream(bs, &loadseq);
                 
                 Instruction push = CMDcreate_isn(_PUSH, "", __NOFLAG__);
-                ai_stream(bs, push);
+                ai_stream(bs, &push);
                 break;
             case FUNCTION_CALL:
                 break;  
@@ -528,10 +536,10 @@ void bytecode_operation(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMas
                 bytecode_listacc(&condition2, bs, gem, genm, bsi, &accesses);
                         
                 Instruction loadseq = CMDcreate_isn(_LOAD_SEQ, its(accesses), __NOFLAG__);
-                ai_stream(bs, loadseq);
+                ai_stream(bs, &loadseq);
                 
                 Instruction push = CMDcreate_isn(_PUSH, "", __NOFLAG__);
-                ai_stream(bs, push);
+                ai_stream(bs, &push);
                 break;
             case FUNCTION_CALL:
                 break; 
@@ -541,34 +549,34 @@ void bytecode_operation(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMas
         {
             case ADD:
                 Instruction add = CMDcreate_isn(_ADD, "", __NOFLAG__);
-                ai_stream(bs, add);
+                ai_stream(bs, &add);
                 {
                     Instruction push = CMDcreate_isn(_PUSH, "", __NOFLAG__);
-                    ai_stream(bs, push);
+                    ai_stream(bs, &push);
                 }
                 break;
             case SUB:
                 Instruction sub = CMDcreate_isn(_SUB, "", __NOFLAG__);
-                ai_stream(bs, sub);
+                ai_stream(bs, &sub);
                 {
                     Instruction push = CMDcreate_isn(_PUSH, "", __NOFLAG__);
-                    ai_stream(bs, push);
+                    ai_stream(bs, &push);
                 }
                 break;
             case STAR:
                 Instruction mul = CMDcreate_isn(_MUL, "", __NOFLAG__);
-                ai_stream(bs, mul);
+                ai_stream(bs, &mul);
                 {
                     Instruction push = CMDcreate_isn(_PUSH, "", __NOFLAG__);
-                    ai_stream(bs, push);
+                    ai_stream(bs, &push);
                 }
                 break;
             case DIV:
                 Instruction div = CMDcreate_isn(_DIV, "", __NOFLAG__);
-                ai_stream(bs, div);
+                ai_stream(bs, &div);
                 {
                     Instruction push = CMDcreate_isn(_PUSH, "", __NOFLAG__);
-                    ai_stream(bs, push);
+                    ai_stream(bs, &push);
                 }
                 break;
         }
@@ -686,10 +694,10 @@ void bytecode_assignment(NodeMaster *node_s, ByteStream *bs, Genmem *gem, NodeMa
                                         bytecode_listacc(&subnode, bs, gem, genm, bsi, &accesses);
                                                 
                                         Instruction loadseq = CMDcreate_isn(_LOAD_SEQ, its(accesses), __NOFLAG__);
-                                        ai_stream(bs, loadseq);
+                                        ai_stream(bs, &loadseq);
                                         
                                         Instruction push = CMDcreate_isn(_PUSH, "", __NOFLAG__);
-                                        ai_stream(bs, push);
+                                        ai_stream(bs, &push);
                                         break;
                                     case LIST:
                                         bytecode_args(&subnode, bs, gem, genm, bsi);
@@ -759,7 +767,7 @@ void bytecode_assignment(NodeMaster *node_s, ByteStream *bs, Genmem *gem, NodeMa
                         Instruction variable = CMDcreate_isn(sto_type, "", sto_flag);
                         
                         // append the literal to the stream
-                        ai_stream(bs, variable);
+                        ai_stream(bs, &variable);
                         
                         // we always check what kind of STO type it is, because if it
                         // is a _STO_SEQ type, then we also need to specify the sequence
@@ -773,7 +781,7 @@ void bytecode_assignment(NodeMaster *node_s, ByteStream *bs, Genmem *gem, NodeMa
                                     // with some data.
                                     // i know... it's a very messy work-around
                                     Instruction seq = CMDcreate_isn(_PROVIDE, its(sto_data), __NOFLAG__);
-                                    ai_stream(bs, seq);
+                                    ai_stream(bs, &seq);
                                     break;
                             }
                         
@@ -783,13 +791,13 @@ void bytecode_assignment(NodeMaster *node_s, ByteStream *bs, Genmem *gem, NodeMa
                         bytecode_listacc(&assig_n, bs, gem, genm, bsi, &sto_data);
                         
                         Instruction loadseq = CMDcreate_isn(_LOAD_SEQ, its(sto_data), __NOFLAG__);
-                        ai_stream(bs, loadseq);
+                        ai_stream(bs, &loadseq);
                         
                         Instruction push = CMDcreate_isn(_PUSH, "", __NOFLAG__);
-                        ai_stream(bs, push);
+                        ai_stream(bs, &push);
                         
                         Instruction _variable = CMDcreate_isn(sto_type, "", sto_flag);
-                        ai_stream(bs, _variable);
+                        ai_stream(bs, &_variable);
                         
                         switch (sto_type)
                             {
@@ -800,7 +808,7 @@ void bytecode_assignment(NodeMaster *node_s, ByteStream *bs, Genmem *gem, NodeMa
                                     // with some data.
                                     // i know... it's a very messy work-around
                                     Instruction seq = CMDcreate_isn(_PROVIDE, its(sto_data), __NOFLAG__);
-                                    ai_stream(bs, seq);
+                                    ai_stream(bs, &seq);
                                     break;
                             }
                         break;
@@ -833,7 +841,7 @@ void bytecode_assignment(NodeMaster *node_s, ByteStream *bs, Genmem *gem, NodeMa
             Instruction variable = CMDcreate_isn(sto_type, var, sto_flag);
             
             // append the literal to the stream
-            ai_stream(bs, variable);
+            ai_stream(bs, &variable);
             
             // we always check what kind of STO type it is, because if it
             // is a _STO_SEQ type, then we also need to specify the sequence
@@ -848,7 +856,7 @@ void bytecode_assignment(NodeMaster *node_s, ByteStream *bs, Genmem *gem, NodeMa
                         // i know... it's a very messy work-around
                         
                         Instruction seq = CMDcreate_isn(_PROVIDE, its(sto_data), __NOFLAG__);
-                        ai_stream(bs, seq);
+                        ai_stream(bs, &seq);
                         break;
                 }
                             
@@ -881,10 +889,10 @@ void bytecode_not(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMaster *g
     // we inverse whatever was calculated before it
     // ========= may not need '__CONSUME__' =========  
     Instruction inverse = CMDcreate_isn(_INVERSE, "", __NOFLAG__);//, "__CONSUME__");
-    ai_stream(bs, inverse);
+    ai_stream(bs, &inverse);
     
     Instruction push = CMDcreate_isn(_PUSH, "", __NOFLAG__);
-    ai_stream(bs, push);
+    ai_stream(bs, &push);
 }
 
 void bytecode_subcondition(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMaster *genm, ByteStreamIndex *bsi)
@@ -916,10 +924,10 @@ void bytecode_subcondition(NodeMaster *stack, ByteStream *bs,  Genmem *gem, Node
                 bytecode_listacc(&condition1, bs, gem, genm, bsi, &accesses);
                 
                 Instruction loadseq = CMDcreate_isn(_LOAD_SEQ, its(accesses), __NOFLAG__);
-                ai_stream(bs, loadseq);
+                ai_stream(bs, &loadseq);
                 
                 Instruction push = CMDcreate_isn(_PUSH, "", __NOFLAG__);
-                ai_stream(bs, push);
+                ai_stream(bs, &push);
                 break;
             case FUNCTION_CALL:
                 break;  
@@ -943,10 +951,10 @@ void bytecode_subcondition(NodeMaster *stack, ByteStream *bs,  Genmem *gem, Node
                 bytecode_listacc(&condition2, bs, gem, genm, bsi, &accesses);
                 
                 Instruction loadseq = CMDcreate_isn(_LOAD_SEQ, its(accesses), __NOFLAG__);
-                ai_stream(bs, loadseq);
+                ai_stream(bs, &loadseq);
                 
                 Instruction push = CMDcreate_isn(_PUSH, "", __NOFLAG__);
-                ai_stream(bs, push);
+                ai_stream(bs, &push);
                 break;
             case FUNCTION_CALL:
                 break; 
@@ -972,9 +980,9 @@ void bytecode_subcondition(NodeMaster *stack, ByteStream *bs,  Genmem *gem, Node
         }
     
     Instruction oper_cmd = CMDcreate_isn(cmd_type, "", __NOFLAG__);
-    ai_stream(bs, oper_cmd);   
+    ai_stream(bs, &oper_cmd);   
     Instruction push = CMDcreate_isn(_PUSH, "", __NOFLAG__);
-    ai_stream(bs, push);
+    ai_stream(bs, &push);
 }
 
 void bytecode_condition(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMaster *genm, ByteStreamIndex *bsi)
@@ -1033,7 +1041,7 @@ void bytecode_loop(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMaster *
     // on the condition
     
     Instruction jump_forward = CMDcreate_isn(_JUMP_IF_FALSE, "", __NOFLAG__);
-    ai_stream(bs, jump_forward);
+    ai_stream(bs, &jump_forward);
     //debugp("here");
     
     int buf = bs->streamln;
@@ -1048,7 +1056,7 @@ void bytecode_loop(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMaster *
     //debugp("here");
 
     Instruction jump_backward = CMDcreate_isn(_JUMP_IF_TRUE, its(address - 3), __NOFLAG__);
-    ai_stream(bs, jump_backward);
+    ai_stream(bs, &jump_backward);
     //debugp("here");
     
     // we need to retrospecively go back and alter _JMP_IF_FALSE so
@@ -1079,12 +1087,23 @@ void bytecode_return(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMaster
     bytecode_args(&retval, bs, gem, genm, bsi);
 }
 
+void bytecode_packagecall(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMaster *genm, ByteStreamIndex *bsi)
+{
+    // the package calls only take one argument which is the file name
+    // so we can very easily grab that
+    NodeMaster import_file = stack->UNION.Nodes.nodes[0];
+    
+    Instruction import = CMDcreate_isn(_IMPORT, import_file.UNION.Node.stor, __NOFLAG__);
+    
+    ai_stream(bs, &import);
+}
+
 void traverse(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMaster *genm, ByteStreamIndex *bsi)
 {
     Instruction scope_start = CMDcreate_isn(_SCOPE_START, "", __NOFLAG__);
     Instruction scope_end = CMDcreate_isn(_SCOPE_END, "", __NOFLAG__);
     
-    ai_stream(bs, scope_start);
+    ai_stream(bs, &scope_start);
     for (int i = 0; i < stack->UNION.Nodes.nodeln; ++i)
         {
             NodeMaster node_s = stack->UNION.Nodes.nodes[i];
@@ -1139,6 +1158,9 @@ void traverse(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMaster *genm,
                     case CLASS:
                         bytecode_class_init(&node_s, bs,  gem, genm, bsi);
                         break;
+                    case PACKAGE_CALL:
+                        bytecode_packagecall(&node_s, bs, gem, genm, bsi);
+                        break;
                     //case EXPRESSION:
                      //   traverse(node_s.UNION.Nodes.nodes, bs,  gem, genm, bsi);
                     default:
@@ -1148,7 +1170,7 @@ void traverse(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMaster *genm,
                         break;
                 }
         }
-    ai_stream(bs, scope_end);
+    ai_stream(bs, &scope_end);
 }
 /* if stack reference
 
@@ -1190,7 +1212,7 @@ void bytecode_if(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMaster *ge
     
     // this one jumps to the next else-if statement
     Instruction jump_forward = CMDcreate_isn(_JUMP_IF_FALSE, "", __NOFLAG__);
-    ai_stream(bs, jump_forward);
+    ai_stream(bs, &jump_forward);
     int jiff_address = bs->streamln - 1;
     
     int buf = bs->streamln;
@@ -1209,7 +1231,7 @@ void bytecode_if(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMaster *ge
     
     // this one jumps to either the else statement or after the if statement
     Instruction jump_to_end = CMDcreate_isn(_JUMP, "0", __NOFLAG__);
-    ai_stream(bs, jump_to_end);
+    ai_stream(bs, &jump_to_end);
     int jift_address = bs->streamln - 1; 
     
     // we check if there's a possible else or else-if statement
@@ -1305,33 +1327,33 @@ void bytecode_fndef_args(NodeMaster *node_s, ByteStream *bs, Genmem *gem, NodeMa
                                 bytecode_IDlinker(&subnode.UNION.Nodes.nodes[0], bs, gem, genm, bsi, &linker_cnt);
                                 
                                 Instruction loadseq = CMDcreate_isn(_LOAD_SEQ, its(linker_cnt), __NOFLAG__);
-                                ai_stream(bs, loadseq);
+                                ai_stream(bs, &loadseq);
                                 
                                 Instruction push = CMDcreate_isn(_PUSH, "", __NOFLAG__);
-                                ai_stream(bs, push);
+                                ai_stream(bs, &push);
                                 
                                 Instruction call = CMDcreate_isn(_CALL, "", __NOFLAG__);
-                                ai_stream(bs, call);
+                                ai_stream(bs, &call);
                                 break;
                             case LIST_ACC:
                                 int counter = 0;
                                 bytecode_listacc(&subnode, bs, gem, genm, bsi, &counter);
 
                                 Instruction __loadseq = CMDcreate_isn(_LOAD_SEQ, its(counter), __NOFLAG__);
-                                ai_stream(bs, __loadseq);
+                                ai_stream(bs, &__loadseq);
 
                                 Instruction __push = CMDcreate_isn(_PUSH, "", __NOFLAG__);
-                                ai_stream(bs, __push);
+                                ai_stream(bs, &__push);
                                 
                                 break;
                             case LIST:
                                 bytecode_args(&subnode, bs, gem, genm, bsi);
                                 
                                 Instruction _loadseq = CMDcreate_isn(_LOAD_SEQ, its(subnode.UNION.Nodes.nodeln), __NOFLAG__);
-                                ai_stream(bs, _loadseq);
+                                ai_stream(bs, &_loadseq);
                                 
                                 Instruction _push = CMDcreate_isn(_PUSH, "", __NOFLAG__);
-                                ai_stream(bs, _push);
+                                ai_stream(bs, &_push);
                                 
                                 break;
                         }
@@ -1373,9 +1395,9 @@ void bytecode_fndef(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMaster 
     // we want to copy whats into the stack into the
     // arguments, as they have been renamed
     ByteStream fnbs; 
-    fnbs.stream = NULL;
+    fnbs.stream = alloc(BYTESTREAM_ALLOC_SIZE);
     fnbs.streamln = 0;
-    fnbs.streamsz = 0;
+    fnbs.streamsz = BYTESTREAM_ALLOC_SIZE;
     
     // load in the arguments (or rather copy from the stack)
     bytecode_fndef_args(&fndef, &fnbs, gem, genm, bsi);
@@ -1439,9 +1461,9 @@ STACK: [DEF_CLS]
 void bytecode_classdef(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMaster *genm, ByteStreamIndex *bsi)
 {
     ByteStream classbs; 
-    classbs.stream = NULL;
+    classbs.stream = alloc(BYTESTREAM_ALLOC_SIZE);
     classbs.streamln = 0;
-    classbs.streamsz = 0;
+    classbs.streamsz = BYTESTREAM_ALLOC_SIZE;
     
     // we loop through and check.
     // this means that the meta function doesn't have to be
@@ -1453,7 +1475,7 @@ void bytecode_classdef(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMast
     // this will always be the name
     class_name = strdup(stack->UNION.Nodes.nodes[0].UNION.Node.stor);
     Instruction init = CMDcreate_isn(_CLASS_INIT, class_name, __NOFLAG__);
-    ai_stream(&classbs, init);
+    ai_stream(&classbs, &init);
     
     for (int i = 0; i < stack->UNION.Nodes.nodeln; ++i)
         {
@@ -1482,7 +1504,7 @@ void bytecode_classdef(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMast
                          //char *string = malloc(sizeof(char)*(int)log10(namecls_index + 1));
                          //sprintf(string, "%d", namecls_index);
                          Instruction call = CMDcreate_isn(_CALL, its(namecls_index), __INHERITS__);
-                         ai_stream(&classbs, call);
+                         ai_stream(&classbs, &call);
                          break;
                      case METADATA:
                          enum _TYPE_ metatype = curr_node.UNION.Nodes.nodes[0].UNION.Node.type;
@@ -1492,7 +1514,7 @@ void bytecode_classdef(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMast
                                  case INIT:
                                      // _STO_SEQUEL stores any proceeding scope into something
                                      Instruction create_objs = CMDcreate_isn(_STO_SEQUEL, class_name, __GIVETOCLASS__);
-                                     ai_stream(&classbs, create_objs);
+                                     ai_stream(&classbs, &create_objs);
                                      traverse(&meta_scope, &classbs, gem, genm, bsi);
                                      break;
                                      
@@ -1503,7 +1525,7 @@ void bytecode_classdef(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMast
                          break;
                      case SCOPE:
                          Instruction create_objs = CMDcreate_isn(_STO_SEQUEL, class_name, __GIVETOCLASS__);
-                         ai_stream(&classbs, create_objs);
+                         ai_stream(&classbs, &create_objs);
                          traverse(&curr_node, &classbs, gem, genm, bsi);
                          break;
                      
@@ -1536,12 +1558,12 @@ void bytecode_class_init(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMa
     char *class_name;
     class_name = strdup(stack->UNION.Nodes.nodes[1].UNION.Node.stor);
     Instruction init = CMDcreate_isn(_CLASS_INIT, class_name, __NOFLAG__);
-    ai_stream(bs, init);
+    ai_stream(bs, &init);
     
     char *id_name;
     id_name = strdup(stack->UNION.Nodes.nodes[0].UNION.Node.stor);
     Instruction assig = CMDcreate_isn(_STO, id_name, __CLASSASSIGN__);
-    ai_stream(bs, assig);
+    ai_stream(bs, &assig);
 }
 
 ByteStream compile(NodeMaster *stack)
@@ -1564,9 +1586,9 @@ ByteStream compile(NodeMaster *stack)
     bsi.table = NULL;
     
     ByteStream bs;
-    bs.stream = NULL;
+    bs.stream = alloc(BYTESTREAM_ALLOC_SIZE);
     bs.streamln = 0;
-    bs.streamsz = 0;
+    bs.streamsz = BYTESTREAM_ALLOC_SIZE;
     
     debugp("Starting bytecode translation...");
     traverse(stack, &bs, &gem, &genm, &bsi);

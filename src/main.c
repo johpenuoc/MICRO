@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <stdbool.h>
 #include <string.h>
+#include <sys/stat.h>
 
 #include "coms/common.h"
 #include "src/syntax/scan.h"
@@ -63,8 +64,15 @@ int main(int argc, char **argv)
             return 1;
         }
         
+    // we find the size of the file so that
+    // we can reserve enough memory to at least
+    // read it (its the minimum amount of memory
+    // to compile, not the total amount needed to
+    // also run it)
+    struct stat file_status;
+    long int fsize = file_status.st_size;
     // we reserve memory at the beginning of the program
-    reserve();
+    reserve(&fsize);
           
     // ============COMPILER STAGES============
     
@@ -72,6 +80,7 @@ int main(int argc, char **argv)
     debugp("here");
     List token_list = tokenize(file);
     Token *token = (Token *)(token_list.element);
+    //fclose(file);
     debugp("here");
     
     for (int i = 0; i < token_list.length - 1; ++i)

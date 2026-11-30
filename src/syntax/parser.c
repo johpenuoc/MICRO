@@ -47,36 +47,51 @@ static inline void sto_mstack(NodeMaster *mstack, size_t *mstacksz, NodeMaster *
 
 static inline void _strcpy(NodeMaster *node, char *stor)
 {
+    debugp("strcpy");
+    printf(">>>> %s\n", stor);
     int strln = strlen(stor) + 1;
-    
+    debugp("strcpy");
     node->UNION.Node.stor = alloc(strln);
+    debugp("strcpy");
     strcpy(node->UNION.Node.stor, stor);
+    debugp("strcpy");
 }
 
 static inline void umem(NodeMaster *mem, NodeMaster *node_s, size_t *memsz)
 {    
+    debugp("gottaaa be here____w");
     int *nodeln = &mem->UNION.Nodes.nodeln;
     NodeMaster **nodes = &mem->UNION.Nodes.nodes;
-    
+    debugp("gottaaa be here____w");
     if (*nodeln >= *memsz / NODEMASTER_SIZE)
         {
+            debugp("gottaaa be hersadfasdfsdfe____w");
             *memsz *= 2;
             *nodes = ralloc(*nodes, *memsz);
+            debugp("gottaaa be here____wwwwwwwwwwwwwwwwwwww");
         }
+    debugp("gottaaa be here____qw");
     (*nodes)[*nodeln] = *node_s;
     (*nodeln)++;
 }
 
 void amem(NodeMaster *mem, size_t *memsz, Token *tokens, int *token_cnt)
 {
+    debugp("gottaaa be here____qqqqqqqqqqqqq");
     Token token = tokens[*token_cnt];
+    debugp("gottaaa be here____w");
     
     NodeMaster tnode;
+    debugp("gottaaa be  before umem");
     tnode.utype = NODE;
+    debugp("gottaaa be  before umem");
     _strcpy(&tnode, token.stor);
+    debugp("gottaaa be  before umem");
     tnode.UNION.Node.type = token.type;
+    debugp("gottaaa be  before umem");
     
     umem(mem, &tnode, memsz);
+    debugp("gottaaa be here____s");
 }
 
 NodeMaster parse_expr(Token *tokens, int *token_cnt, NodeMaster *mem, size_t *memsz)
@@ -1171,6 +1186,34 @@ NodeMaster parse_return(Token *tokens, int *token_cnt, NodeMaster *mem, size_t *
     return mstack;
 }
 
+NodeMaster parse_package(Token *tokens, int *token_cnt, NodeMaster *mem, size_t *memsz)
+{
+    // =================================================
+    // THIS FUNCTION EXPECTS TO BE ON [PACKAGE_CALL]
+    // =================================================
+    
+    size_t mstacksz = MSTACK_SIZE;
+    NodeMaster mstack;
+    mstack.utype = NODES;
+    mstack.UNION.Nodes.nodes = alloc(MSTACK_SIZE);
+    mstack.UNION.Nodes.nodeln = 0;
+    mstack.UNION.Nodes.type = PACKAGE_CALL;
+    
+    // there is only one argument it takes after it, which
+    // is the name of the file being imported
+    (*token_cnt)++;
+    NodeMaster package_file;
+    package_file.utype = NODE;
+    package_file.UNION.Node.type = tokens[*token_cnt].type;
+    _strcpy(&package_file, tokens[*token_cnt].stor);
+    sto_mstack(&mstack, &mstacksz, &package_file);
+    
+    // this puts us on an semicolon
+    (*token_cnt)++;
+    
+    return mstack;
+}
+
 NodeMaster parse_class(Token *tokens, int *token_cnt, NodeMaster *mem, size_t *memsz)
 {
     // =================================================
@@ -1228,7 +1271,7 @@ NodeMaster parse_class(Token *tokens, int *token_cnt, NodeMaster *mem, size_t *m
     NodeMaster class_scope = parse_scope(tokens, token_cnt, mem, memsz);
     sto_mstack(&mstack, &mstacksz, &class_scope);
     
-    (*token_cnt)++;
+    (*token_cnt) += 2;
     
     return mstack;
 }
@@ -1282,7 +1325,9 @@ NodeMaster stack(List *tokens)
     NodeMaster _stack;
     _stack.utype = NODES;
     _stack.UNION.Nodes.type = PROGRAM;
+    debugp("gottaaa be here");
     _stack.UNION.Nodes.nodes = alloc(MSTACK_SIZE);
+    debugp("gottaaa be here");
     _stack.UNION.Nodes.nodeln = 0;
     
     // initialize the entire memory stack
@@ -1290,13 +1335,17 @@ NodeMaster stack(List *tokens)
     NodeMaster mem;
     mem.utype = NODES;
     mem.UNION.Nodes.type = MEMORY;
+    debugp("gottaaa be here");
     mem.UNION.Nodes.nodes = alloc(MSTACK_SIZE);
+    debugp("gottaaa be here");
     mem.UNION.Nodes.nodeln = 0;
     
     bool memupdated = false;
     
     //amem(&mem, &memsz, _tokens, ptoken_cnt);
+    debugp("gottaaa be hesssre");
     amem(&mem, &memsz, _tokens, ptoken_cnt);
+    debugp("gottaaa be hersdfsdfe");
     while (token_cnt < tokens->length - 2)
         {
             Token token = _tokens[token_cnt];
@@ -1375,6 +1424,17 @@ NodeMaster stack(List *tokens)
                             
                             printf("curr token: %s\n", _tokens[token_cnt].stor);
                         }
+                    break;
+                case PACKAGE:
+                    {
+                        NodeMaster mstack = parse_package(_tokens, ptoken_cnt, &mem, &memsz);
+                        
+                        sto_mstack(&_stack, &stacksz, &mstack);
+                            
+                        //token_cnt++;
+                            
+                        printf("package token hopefully: %s\n", _tokens[token_cnt].stor);
+                    }
                     break;
                 case UNTIL:
                     {

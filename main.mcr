@@ -1,3 +1,5 @@
+package other_file;
+
 cls InheritedClass
 {
     @ _init

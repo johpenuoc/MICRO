@@ -1486,3 +1486,32 @@ Didn't quite do much with the strcpy, but I have updated the mem and whether it'
 
 ### 21:54
 Patched a tiny bug. For some odd reason, my scanner wasn't understanding what floats were? Anyways, I accidentally left a realloc rather than a ralloc in my code... I probably should've named it something other than ralloc... they're basically identical...
+
+## 30/11/26
+### 8:52
+I'm going to be implementing packages today, in the form of:
+
+packge [package name];
+
+It's very simple when the package is another micro file; when you include a package inside your program, it'll compile the other file into bytecode and stick it at the top of your program file where it's called. I thought it the simplest way.
+
+When the file is a C file, the VM will have to handle that. But that will come later!
+
+Beginning development.
+
+### 9:06
+That was, as expected, incredibly easy! Time to compile it into bytecode now.
+
+### 9:11
+Bad time. Anyways, the bytecode very simply translates it into
+
+IMPORT :file name:
+
+As I said, it will simple compile the other file and add it to the top of the file's bytecode (the file that's calling the other one).
+
+I'm going to continue some optimisations.
+
+### 10:49
+I've optimised a few things, however I think the most important thing I've done is scale up the reserve size of memory with the size of the file and the size of a few main structs. Of course, though, this may have to be scaled to other imported file. Or, perhaps, after compiling, I save the data in some kind of file? Even just a txt file? I'm not sure. Might be an idea. It would mean that compilation reserves x amount of memory, while actual runtime can be a little different? I'll have a think on this.
+
+Going to go grab lunch and come back in a little bit.

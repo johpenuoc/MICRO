@@ -6,11 +6,13 @@
 #include <stdint.h>
 
 
-// each heap will be 1Kb in size
-#define HEAP_INCRIMENTS 1024 * 128
+// this should be changed depending on the size of the file
+#define HEAP_INCRIMENTS 1024 * 64
 // there can only be 10 buckets, so in total
 // there is a hard limit of 10Kb of memory
-#define HEAP_BUCKETS 128
+#define HEAP_BUCKETS 10
+
+long int heap_incr;
 
 char *ALPHA = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_\"!=+-/*^&|@~<>";
 char *TERM = "(){}[],.:;+-*/=^><!?";
@@ -71,7 +73,9 @@ enum _COMMAND_
     
     _JUMP_IF_TRUE, _JUMP_IF_FALSE, _JUMP,
     
-    _CLASS_INIT
+    _CLASS_INIT,
+    
+    _IMPORT,
 };
 const char *cmdt_types[] = 
 {
@@ -89,7 +93,9 @@ const char *cmdt_types[] =
     
     "JUMP_IF_TRUE", "JUMP_IF_FALSE", "JUMP",
     
-    "CLASS_INIT"
+    "CLASS_INIT",
+    
+    "IMPORT"
 };
 
 
@@ -108,6 +114,8 @@ enum _TYPE_
     EQUIVALENT, GTHAN_OR_EQUAL_TO,
     LTHAN_OR_EQUAL_TO, NOT_EQUAL_TO,
     INHERIT, METADATA, INIT,
+    
+    PACKAGE, PACKAGE_CALL,
     
     ADD_EQ, SUB_EQ, STAR_EQ, DIV_EQ,
     
@@ -133,6 +141,8 @@ const char *type_names[] = {
     "EQUIVALENT", "GTHAN_OR_EQUAL_TO",
     "LTHAN_OR_EQUAL_TO", "NOT_EQUAL_TO",
     "INHERIT", "METADATA", "INIT",
+    
+    "PACKAGE", "PACKAGE_CALL",
     
     "ADD_EQ", "SUB_EQ", "STAR_EQ", "DIV_EQ",
     
@@ -370,10 +380,13 @@ Bucket bucket;
 
 void hfree(Heap *heap);
 
-void reserve()
+void reserve(long int *HEAP_SIZE)
 {
+    heap_incr = *HEAP_SIZE * sizeof(Token) * sizeof(NodeMaster) * sizeof(Instruction);
+    printf("%lu, %d, %d, %d\n", heap_incr, sizeof(Token), sizeof(NodeMaster), sizeof(ByteStream));
+    
     Heap heap;
-    heap.size = HEAP_INCRIMENTS;
+    heap.size = heap_incr;
     heap.heap = malloc(heap.size);
     heap.offset = 0;
     heap.roffset = 0;
@@ -403,7 +416,7 @@ void *alloc(size_t size)
         {
             // we create a new bucket
             /*Heap new_heap;
-            new_heap.size = HEAP_INCRIMENTS;
+            new_heap.size = heap_incr;
             new_heap.heap = malloc(new_heap.size);
             new_heap.offset = alloc_size;
             new_heap.roffset = alloc_size;*/
@@ -416,7 +429,7 @@ void *alloc(size_t size)
             Heap *next_heap = &bucket.buckets[bucket.boffset];
             if (next_heap->heap == NULL) //if (next_heap->heap != NULL) hfree(&bucket.buckets[bucket.boffset]);    
                 {
-                    next_heap->size = HEAP_INCRIMENTS;
+                    next_heap->size = heap_incr;
                     next_heap->heap = malloc(next_heap->size);
                     next_heap->offset = 0;
                     next_heap->roffset = 0;
