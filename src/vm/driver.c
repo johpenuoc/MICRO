@@ -13,11 +13,15 @@
 #define M_REG_RES (1024l * 10l) 
 #define S_REG_RES 1024l
 
-static inline __attribute__((always_inline)) void cmd_proc(REG *m_reg, REG *s_reg, CMD *cmd)
-{
+//static inline __attribute__((always_inline)) void cmd_proc(Hashmap *HM, REG *m_reg, REG *s_reg, CMD *cmd)
+void cmd_proc(Hashmap *global, Hashmap *local, REG *m_reg, REG *s_reg, ByteStreamIndex *bs, int id)
+{   
+    CMD *cmd = bs->stream[i].data.cmd;
+    
+    enum _COMMAND_ cmdt = cmd->cmdt;
     char *id = cmd->val;
     enum _FLAG_ flag = cmd->flag;
-    switch (cmd->cmdt) 
+    switch (cmdt) 
         {
             case _ADD:
                 break;
@@ -48,6 +52,7 @@ static inline __attribute__((always_inline)) void cmd_proc(REG *m_reg, REG *s_re
                 break;
             
             case _SCOPE_START:
+                loop_through(global, m_reg, s_reg, bs, i + 1)
                 break;
             case _SCOPE_END:
                 break;
@@ -79,8 +84,11 @@ static inline __attribute__((always_inline)) void cmd_proc(REG *m_reg, REG *s_re
         }
 }
 
-static inline __attribute__((always_inline)) void con_proc(REG *m_reg, REG *s_reg, CON *con)
+//static inline __attribute__((always_inline)) 
+void con_proc(Hashmap *global, Hashmap *local, REG *m_reg, REG *s_reg, ByteStreamIndex *bs, int id)
 {
+    CMD *con = stream[i].data.con;
+    
     char *value = con->val;
     switch (con->datat) 
         {
@@ -90,6 +98,37 @@ static inline __attribute__((always_inline)) void con_proc(REG *m_reg, REG *s_re
                 break;
             case _FLOAT_:
                 break;
+        }
+}
+
+void loop_through(Hashmap *global, Hashmap *local, REG *m_reg, REG *s_reg, ByteStream *bs, ByteStreamIndex *bsi,  int id)
+{
+    // at each one, we create a new hashmap.
+    // that's because each 'loop_through' is 
+    // basically (execute SCOPE_START)
+    Hashmap local;
+    create_hashmap(&local);
+    
+    for (int i = id; i < bs->streamln; ++i)
+        {   
+            Instruction ins = stream[i];
+            
+            switch (ins.isnt)
+                {
+                    case __CMD:
+                        cmd_proc(global, &local, &m_reg, &s_reg, bs, bsi, i);
+                        break;
+                    case __CON:
+                        con_proc(global, &local, &m_reg, &s_reg, bs, bsi, i);
+                        break;
+                    case __MEM:
+                        printf("\n-->Hit MEM<--\n");
+                        exit(EXIT_FAILURE);
+                        break;
+                        
+                    default:
+                        __builtin_unreachable();
+                }
         }
 }
 
@@ -108,37 +147,14 @@ void pipeline(void *bytestream_bytestreamindex)
     REG s_reg;
     set_reg(&s_reg, S_REG_RES);
     
-    // we set the hashmap and reserve space on it
-    Hashmap HM;
-    create_hashmap(&HM);
+    // we set up the global variables hashmap
+    Hashmap global;
+    create_hashmap(&global);
+    
+    Hashmap local;
+    create_hashmap(&local);
     
     
     // main loop here
-    Instruction *stream = bs->stream;
-    for (int i = 0; i < bs->streamln; ++i)
-        {
-            // we will process the commands
-            // in here!
-            
-            Instruction ins = stream[i];
-            
-            switch (ins.isnt)
-                {
-                    case __CMD:
-                        CMD *cmd = &ins.data.cmd;
-                        cmd_proc(&m_reg, &s_reg, cmd);
-                        break;
-                    case __CON:
-                        CON *con = &ins.data.con;
-                        con_proc(&m_reg, &s_reg, con);
-                        break;
-                    case __MEM:
-                        printf("\n-->Hit MEM<--\n");
-                        exit(EXIT_FAILURE);
-                        break;
-                        
-                    default:
-                        __builtin_unreachable();
-                }
-        }
+    loop_through(&global, &local, &m_reg, &s_reg, bs, bsi, 0);
 }

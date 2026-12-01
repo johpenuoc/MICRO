@@ -1560,3 +1560,22 @@ I did happen to go out on a little walk and grab a ice-cold coke in the middle o
 I've managed to get a small start on the hashmap. There are many ways to create them; some slow some fast. Anyways, I went with an apparently decent one. 
 
 I might take a bit of a break;
+
+### 19:41
+I ate dinner and whatnot. I have been doing a little programming since then, but I also had a few other things to attend to. Nonetheless, now I'm locking in.
+
+Continuing development.
+
+### 20:26
+It's the year again! Anyways, I've implemented a 'store' and 'delete' function for the hashmap now.
+
+### 20:34
+Just added a 'fetch' function too, now. Pretty important.
+
+### 20:53
+I can't really think on how to create the main loop (where the big switch statements are). When SCOPE_START is called, we create a hashmap for those local variables, but then it runs onto the next command. I would needs those local-hashmaps to persists, but that can either be done by allocating memory for them or by running them in the same scope as everything else...
+
+### 21:33
+Honestly, haven't been in the mood for coding. My mind just hasn't been thinking properly... not too sure how to describe it. 
+
+I will continue tomorrow.

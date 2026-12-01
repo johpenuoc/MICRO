@@ -16,7 +16,8 @@
 void create_hashmap(Hashmap *hm)
 {
     hm->table = (ID *)alloc(HASHMAP_INIT_SIZE);
-    hm->size = HASMPA_INIT_SIZE_SCALE;
+    hm->size = HASMPA_INIT_SIZE;
+    hm->len = 0;
 }
 
 uint64_t fnv1a_hash(const char *s, size_t len)
@@ -29,4 +30,89 @@ uint64_t fnv1a_hash(const char *s, size_t len)
         }
         
     return hash;
+}
+
+void store(Hashmap *hm, char *key, size_t len, void *value, enum _DATATYPE_ dtype)
+{
+    const char *s = key;
+    uint64_t hash_value = hash(fnv1a_hash(s, len), hm->size);
+    ID *item = &hm->table[hash_value];
+    hm->len++;
+    
+    if (hm->len > HASHMAP_INIT_SIZE_SCALE)
+        {
+            hm->size *= HASHMAP_SIZE_INCREASE;
+            hm->table = ralloc(hm->table, hm->size);
+        }
+    
+    if (item->key == NULL)
+        {
+            item->key = key;
+            item->value = value;
+            item->dtype = dtype;
+            item->next = NULL;
+            return;
+        }
+    
+    while (item->next != NULL)
+        {
+            item = item->next;
+        }
+        
+    item->next = alloc(ID_SIZE);
+    item = item->next;
+    
+    item->key = key;
+    item->value = value;
+    item->dtype = dtype;
+    item->next = NULL;
+}
+
+ID *fetch(Hashmap *hm, char *key, size_t len)
+{
+    const char *s = key;
+    uint64_t hash_value = hash(hm, fnv1a_hash(s, len));
+    ID *item = &hm->table[hash_value];
+    
+    while (item != NULL && item->key != NULL)
+        {
+            if (strcmp(item->key, key) == 0) return item;
+            
+            item = item->next;
+        }
+    
+    exit(EXIT_FAILURE);
+}
+
+void delete(Hashmap *hm, char *key, size_t len)
+{
+    const char *s = key;
+    uint64_t hash_value = hash(hm, fnv1a_hash(s, len));
+    ID *item = &hm->table[hash_value];
+    
+    ID *prev = NULL;
+    while (item != NULL && item->key != NULL && strcmp(item->key, key) != 0)
+        {
+            prev = item;
+            item = item->next;
+        }
+    
+    item->key = NULL;
+    item->value = NULL;
+    item->dtype = NULL;
+    
+    if (prev == NULL)
+        {
+            ID *next_item = item->next;
+            if (next_item != NULL)
+                {
+                    item->key = next_item->key;
+                    item->value = next_item->value;
+                    item->dtype = next_item->dtype;
+                    if (next_item->next != NULL) item->next = next_item->next;
+                    else item->next = NULL;
+                    return;
+                }
+        }
+    else prev->next = item->next;
 }

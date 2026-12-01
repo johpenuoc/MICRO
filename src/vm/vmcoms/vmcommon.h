@@ -29,6 +29,7 @@ typedef struct
 {
     char *key;
     void *value;
+    enum _DATATYPE_ dtype;
     ID *next;
     
 } ID;
@@ -36,7 +37,8 @@ typedef struct
 typedef struct
 {
      ID *table;
-     int size;
+     size_t size;
+     int len;
         
 } Hashmap;
 
@@ -44,10 +46,15 @@ void create_hashmap(Hashmap *hm);
 
 uint64_t fnv1a_hash(const char *s, size_t len);
 
-static inline size_t hash(uint64_t *hash_value)
+static inline size_t hash(uint64_t *hash_value, size_t capacity)
 {
     size_t index = hash_value & (capacity - 1);
 }
+
+void store(Hashmap *hm, char *key, size_t len, void *value, enum _DATATYPE_ dtype);
+ID *fetch(Hashmap *hm, char *key, size_t len);
+void delete(Hashmap *hm, char *key, size_t len);
+
 // =============
 
 
