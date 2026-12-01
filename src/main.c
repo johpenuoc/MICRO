@@ -57,7 +57,7 @@ int main(int argc, char **argv)
             return 1;
         }
     
-    FILE *file = fopen(argv[1], "r");
+    FILE *file = fopen(argv[1], "rb");
     
     if (file == NULL)
         {
@@ -70,30 +70,30 @@ int main(int argc, char **argv)
     // read it (its the minimum amount of memory
     // to compile, not the total amount needed to
     // also run it)
-    struct stat file_status;
-    long int fsize = file_status.st_size;
+    //struct stat file_status;
+    //long int fsize = file_status.st_size;
     // we reserve memory at the beginning of the program
+    long int fsize;
+    fseek(file, 0, SEEK_END);
+    fsize = ftell(file);
     reserve(&fsize);
+    rewind(file);
           
     // ============COMPILER STAGES============
     
-    //debugp("before everything");
     List token_list = tokenize(file);
     Token *token = (Token *)(token_list.element);
-    //fclose(file);
+    fclose(file);
     
     NodeMaster _stack = stack(&token_list);
-    //free(token_list.element);
     
-    int depth;
+    // this is just for printing
+    /*int depth;
     depth = 0;
     char *s;
-    printn(&_stack, &depth, s);
+    printn(&_stack, &depth, s);*/
     
     void *bs_bsi = compile(&_stack);
-    
-    //bytestream* is bs_bsi[0];
-    // bytestreamindex* is bs_bsi[1];
     
     // now we actually run the code!
     pipeline(bs_bsi);

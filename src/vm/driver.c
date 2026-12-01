@@ -79,9 +79,9 @@ static inline __attribute__((always_inline)) void cmd_proc(REG *m_reg, REG *s_re
         }
 }
 
-static inline __attribute__((always_inline)) void con_proc(REG *m_reg, REG *s_reg, CON *con
+static inline __attribute__((always_inline)) void con_proc(REG *m_reg, REG *s_reg, CON *con)
 {
-    char *value = con->value;
+    char *value = con->val;
     switch (con->datat) 
         {
             case _INT_:
@@ -108,9 +108,13 @@ void pipeline(void *bytestream_bytestreamindex)
     REG s_reg;
     set_reg(&s_reg, S_REG_RES);
     
+    // we set the hashmap and reserve space on it
+    Hashmap HM;
+    create_hashmap(&HM);
+    
     
     // main loop here
-    ByteStream *stream = bs->stream;
+    Instruction *stream = bs->stream;
     for (int i = 0; i < bs->streamln; ++i)
         {
             // we will process the commands
@@ -118,7 +122,7 @@ void pipeline(void *bytestream_bytestreamindex)
             
             Instruction ins = stream[i];
             
-            switch (ins._ISNTYPE_)
+            switch (ins.isnt)
                 {
                     case __CMD:
                         CMD *cmd = &ins.data.cmd;
@@ -134,7 +138,7 @@ void pipeline(void *bytestream_bytestreamindex)
                         break;
                         
                     default:
-                        _builtin_unreachable();
+                        __builtin_unreachable();
                 }
         }
 }

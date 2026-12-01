@@ -1552,3 +1552,11 @@ Time to continue developing the virtual machine. I'm not entirely sure where to 
 So, I've gotten the general structure for how it'll run through the bytecode: A MASSIVE SWITCH STATEMENT. I honestly didn't know what other way to do it. And, apparently, if you compile with -O2, switch statement become incredibly fast with O(1) time? Something with jumping directly to the case? So I'm going to stick with that as it appears to be pretty fast, though apprently there's faster ways like with goto... though I don't know enough C to truly implement it myself. And I have a rule: only look up something if you actually learn from it. Never look something up simply because you're stuck.
 
 Continuing development.
+
+### 16:03
+I did happen to go out on a little walk and grab a ice-cold coke in the middle of winter. Anyways, main.c properly finds the size of the file and can thus allocate the correct amount of memory upfront. So whether the program is large is small, the amount allocated will be scaled along with that size.
+
+### 16:56
+I've managed to get a small start on the hashmap. There are many ways to create them; some slow some fast. Anyways, I went with an apparently decent one. 
+
+I might take a bit of a break;

@@ -8,7 +8,7 @@
 
 List preprocessor(FILE *file)
 {
-    int char_max = 2;
+    int char_max = 3;
     char *buf = alloc(char_max);
     int cnt = 0;
     
@@ -20,7 +20,7 @@ List preprocessor(FILE *file)
         {
             if (cnt >= char_max - 1)
                 {
-                    char_max += 2;
+                    char_max += 3;
                     char *checker = ralloc(buf, char_max);
                     
                     if (checker == NULL)
@@ -198,7 +198,6 @@ List tokenize(FILE *file)
     char mode_type;
     
     char *indv = (char *)l.element;
-    
     for (int i = 0; i < l.length; ++i)
         {   
             if (!in_mode && (indv[i] == '"' || indv[i] == '#'))

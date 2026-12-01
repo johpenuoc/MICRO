@@ -1586,7 +1586,6 @@ void *compile(NodeMaster *stack)
     bs.streamln = 0;
     bs.streamsz = BYTESTREAM_ALLOC_SIZE;
     
-    debugp("Starting bytecode translation...");
     traverse(stack, &bs, &gem, &genm, &bsi);
     
     void *bs_bsi = alloc(sizeof(bs) + sizeof(bsi));
@@ -1602,7 +1601,7 @@ void *compile(NodeMaster *stack)
              if (isn.isnt == __CMD)
                  {
                      enum _COMMAND_ cmd = isn.data.cmd.cmdt;
-                     printf("%s", cmdt_types[cmd]);
+                     printf("       \t\t%s", cmdt_types[cmd]);
                      //printf(" %s, ", isn.data.cmd.val);
                      if (isn.data.cmd.val != "") printf(" %s, ", isn.data.cmd.val);
                      if (isn.data.cmd.flag != __NOFLAG__) printf(" %s, ", flags[isn.data.cmd.flag]);
@@ -1619,9 +1618,9 @@ void *compile(NodeMaster *stack)
              else 
                  {
                      void *p = isn.data.con.val;
-                     if (isn.data.con.datat == _INT_) printf("%d ", (*(int *)p)); 
-                     else if (isn.data.con.datat == _STRING_) printf("%s ", (char *)p);
-                     if (isn.data.con.datat == _FLOAT_) printf("%f ", (*(float *)p));
+                     if (isn.data.con.datat == _INT_) printf("       \t\t%d ", (*(int *)p)); 
+                     else if (isn.data.con.datat == _STRING_) printf("       \t\t%s ", (char *)p);
+                     if (isn.data.con.datat == _FLOAT_) printf("       \t\t%f ", (*(float *)p));
                      printf("%s, ", data_types[isn.data.con.datat]);
                      printf("\n");
                      
@@ -1630,8 +1629,8 @@ void *compile(NodeMaster *stack)
                  } 
              //printf("\n"); 
         }
-    printf("\n\n===============================================================\n\n");
-    printf("\n\n===============================================================\n\n");
+    printf("\n\n============= FUNCTIONS // CLASSES =============\n\n");
+    printf("\n\n================================================\n\n");
     for (int i = 0; i < bsi.len; ++i)
         {
             printf("Class/Func name: %s\n", bsi.table[i]);

@@ -23,7 +23,7 @@ void reg_space_init(Bucket *bucket, long int HEAP_SIZE)
 {   
     Heap heap;
     heap.size = HEAP_SIZE;
-    heap.heap = malloc(heap.size);
+    heap.heap = calloc(1, heap.size);
     heap.offset = 0;
     heap.roffset = 0;
     

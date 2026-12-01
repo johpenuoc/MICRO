@@ -108,12 +108,13 @@ void hfree(Heap *heap);
 
 void reserve(long int *HEAP_SIZE)
 {
-    heap_incr = *HEAP_SIZE * sizeof(Token) * sizeof(NodeMaster) * sizeof(Instruction);
-    printf("%lu, %d, %d, %d\n", heap_incr, sizeof(Token), sizeof(NodeMaster), sizeof(ByteStream));
+    heap_incr = *HEAP_SIZE * (sizeof(Token) + sizeof(NodeMaster) + sizeof(Instruction));
+    printf("\nCOMPILER RESERVING \t: \t%dKiB\n", (int)(heap_incr / 1024));
+    printf("POTENTIAL UPTAKE \t: \t%.2fMiB\n", (((float)heap_incr / (1024.0f * 1024.0f)) * 10.0f));
     
     Heap heap;
     heap.size = heap_incr;
-    heap.heap = malloc(heap.size);
+    heap.heap = calloc(1, heap.size);
     heap.offset = 0;
     heap.roffset = 0;
     
@@ -260,7 +261,9 @@ void bafree()
 
 void debugp(char *s)
 {
-    printf("DEBUG [%s]\n", s);
+    static int id = 0;
+    printf("DEBUG ID %d: [%s]\n", id, s);
+    id++;
 }
 
 bool is_in(const char *string, char c, int string_length)

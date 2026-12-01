@@ -22,4 +22,33 @@ static inline void* get_ptr(Item item) {
     return (void*)(uintptr_t)(item & 0x0000FFFFFFFFFFFFULL);
 }
 
+
+// HASHMAP STUFF
+
+typedef struct
+{
+    char *key;
+    void *value;
+    ID *next;
+    
+} ID;
+
+typedef struct
+{
+     ID *table;
+     int size;
+        
+} Hashmap;
+
+void create_hashmap(Hashmap *hm);
+
+uint64_t fnv1a_hash(const char *s, size_t len);
+
+static inline size_t hash(uint64_t *hash_value)
+{
+    size_t index = hash_value & (capacity - 1);
+}
+// =============
+
+
 #endif
