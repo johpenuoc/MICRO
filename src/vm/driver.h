@@ -3,6 +3,6 @@
 
 #include "coms/common.h"
 
-void pipeline(ByteStream *bytestream);
+void pipeline(void *bytestream_bytestreamindex);
 
 #endif

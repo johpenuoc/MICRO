@@ -13,6 +13,86 @@
 #define M_REG_RES (1024l * 10l) 
 #define S_REG_RES 1024l
 
+static inline __attribute__((always_inline)) void cmd_proc(REG *m_reg, REG *s_reg, CMD *cmd)
+{
+    char *id = cmd->val;
+    enum _FLAG_ flag = cmd->flag;
+    switch (cmd->cmdt) 
+        {
+            case _ADD:
+                break;
+            case _SUB:
+                break;
+            case _MUL:
+                break;
+            case _DIV:
+                break;
+            
+            case _PUSH:
+                break;
+            case _CALL:
+                break;
+            
+            case _STO:
+                break;
+            case _STO_SEQ:
+                break;
+            case _PROVIDE:
+                break;
+            case _STO_SEQUEL:
+                break;
+            
+            case _LOAD:
+                break;
+            case _LOAD_SEQ:
+                break;
+            
+            case _SCOPE_START:
+                break;
+            case _SCOPE_END:
+                break;
+            
+            case _INVERSE:
+                break;
+            case _GT:
+                break;
+            case _LT:
+                break;
+            case _GTET:
+                break;
+            case _LTET:
+                break;
+            case _EQUIV:
+                break;
+            
+            case _JUMP_IF_TRUE:
+                break;
+            case _JUMP_IF_FALSE:
+                break;
+            case _JUMP:
+                break;
+            
+            case _CLASS_INIT:
+                break;
+            case _IMPORT:
+                break;
+        }
+}
+
+static inline __attribute__((always_inline)) void con_proc(REG *m_reg, REG *s_reg, CON *con
+{
+    char *value = con->value;
+    switch (con->datat) 
+        {
+            case _INT_:
+                break;
+            case _STRING_:
+                break;
+            case _FLOAT_:
+                break;
+        }
+}
+
 void pipeline(void *bytestream_bytestreamindex)
 {
     // load in the main bytestream and 
@@ -30,9 +110,31 @@ void pipeline(void *bytestream_bytestreamindex)
     
     
     // main loop here
+    ByteStream *stream = bs->stream;
     for (int i = 0; i < bs->streamln; ++i)
         {
             // we will process the commands
             // in here!
+            
+            Instruction ins = stream[i];
+            
+            switch (ins._ISNTYPE_)
+                {
+                    case __CMD:
+                        CMD *cmd = &ins.data.cmd;
+                        cmd_proc(&m_reg, &s_reg, cmd);
+                        break;
+                    case __CON:
+                        CON *con = &ins.data.con;
+                        con_proc(&m_reg, &s_reg, con);
+                        break;
+                    case __MEM:
+                        printf("\n-->Hit MEM<--\n");
+                        exit(EXIT_FAILURE);
+                        break;
+                        
+                    default:
+                        _builtin_unreachable();
+                }
         }
 }

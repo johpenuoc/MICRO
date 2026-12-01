@@ -1541,3 +1541,14 @@ I've been more or less doing nothing for the past hour-ish. I've cleaned up a li
 Cleaned some things up, ordered some things around and got the bytestream and bytestreamindex into the pipeline.
 
 Gonna go eat dinner then hit the gym!
+
+## 01/12/26
+### 14:05
+Merry Christmas!
+
+Time to continue developing the virtual machine. I'm not entirely sure where to continue...
+
+### 14:57
+So, I've gotten the general structure for how it'll run through the bytecode: A MASSIVE SWITCH STATEMENT. I honestly didn't know what other way to do it. And, apparently, if you compile with -O2, switch statement become incredibly fast with O(1) time? Something with jumping directly to the case? So I'm going to stick with that as it appears to be pretty fast, though apprently there's faster ways like with goto... though I don't know enough C to truly implement it myself. And I have a rule: only look up something if you actually learn from it. Never look something up simply because you're stuck.
+
+Continuing development.

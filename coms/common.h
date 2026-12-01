@@ -90,13 +90,6 @@ enum _TYPE_
     META_SCOPE
 };
 
-// this is for bytestream defining functions and classes
-// =====================================================
-
-// =====================================================
-// =====================================================
-
-
 enum _DATATYPE_
 {
     _INT_, _STRING_, _FLOAT_
@@ -153,6 +146,7 @@ enum _MEMTYPE_
 };
 
 
+// ended up not really using this
 typedef struct
 {
     enum _MEMTYPE_ memt;
@@ -233,28 +227,6 @@ typedef struct
     } data;
     
 } Casted;
-
-/*typedef struct __TAG
-{
-    bool is_master;
-    union
-        {
-            struct
-                {
-                    struct __TAG *stream;
-                    int streamln;
-                    size_t streamsz;
-                } ms;
-                
-            struct
-                {
-                    Instruction *stream;
-                    int streamln;
-                    size_t streamsz;
-                } is;
-        } UNION;
-    
-} ByteStream;*/
 
 // ===================================
 

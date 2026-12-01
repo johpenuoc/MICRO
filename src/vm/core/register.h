@@ -14,6 +14,10 @@ typedef struct
     
 } REG;
 
-void set_reg(REG *reg, long int reserve_size);
+static inline void set_reg(REG *reg, long int reserve_size)
+{
+    reg_space_init(&reg->stack, reserve_size);
+    reg->pointer = 0;
+}
 
 #endif
