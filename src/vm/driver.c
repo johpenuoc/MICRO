@@ -40,55 +40,97 @@ void variable_conversion(ByteStream *bs, ByteStreamIndex *bsi)
         {
             Instruction *ins = &(bs->stream[i]);
             
-            if (ins->isnt != __CMD) continue;
-            
-            CMD *cmd = &(ins->data.cmd);
-            printf("::: %s\n", cmdt_types[cmd->cmdt]);
-            switch (cmd->cmdt)
+            if (ins->isnt == __CMD)
                 {
-                    case _STO:
+                     CMD *cmd = &(ins->data.cmd);
+                     printf("::: %s\n", cmdt_types[cmd->cmdt]);
+                     switch (cmd->cmdt)
                         {
-                            if (cmd->val == NULL) continue;
-                            if (cmd->flag == __CONSUME__) continue;
-                            if (fetch(&hm, cmd->val, strlen(cmd->val)) != NULL) continue;
-                        
-                            int *id = alloc(sizeof(int));
-                            *id = _id;
-                            store(&hm, cmd->val, strlen(cmd->val), (void *)id, _INT_);
-                            
-                            bs->stream[i].data.cmd.index = *id;
-                            if (_id >= vl_size) 
+                            case _STO:
                                 {
-                                    vl_size += 16;
-                                    varlist = ralloc(varlist, vl_size);  
+                                    if (cmd->val == NULL) continue;
+                                    if (cmd->flag == __CONSUME__) continue;
+                                    if (fetch(&hm, cmd->val, strlen(cmd->val)) != NULL) continue;
+                                
+                                    int *id = alloc(sizeof(int));
+                                    *id = _id;
+                                    store(&hm, cmd->val, strlen(cmd->val), (void *)id, _INT_, _id);
+                                    
+                                    const char *s = cmd->val;
+                                    uint64_t fnv1a_hashed = fnv1a_hash(s, strlen(cmd->val));
+                                    uint64_t hash_value = hash(&fnv1a_hashed, (size_t)hm.isize);
+                                    ID *item = &hm.table[hash_value];
+                                    
+                                    printf("ITEM STUFF: %s at %d\n", item->key, item->index);
+                                    
+                                    bs->stream[i].data.cmd.index = *id;
+                                    if (_id >= vl_size) 
+                                        {
+                                            vl_size += 16;
+                                            varlist = ralloc(varlist, vl_size);  
+                                        }
+                                    
+                                    _id++;
                                 }
+                                break;
+                            case _LOAD:
+                                {
+                                    if (cmd->val == NULL) continue;
+                                    if (cmd->flag == __CONSUME__) continue;
+                                    if (fetch(&hm, cmd->val, strlen(cmd->val)) != NULL) continue;
+                                    int *id = alloc(sizeof(int));
+                                    *id = _id;
+                                    store(&hm, cmd->val, strlen(cmd->val), (void *)id, _INT_, _id);
+                                    
+                                    const char *s = cmd->val;
+                                    uint64_t fnv1a_hashed = fnv1a_hash(s, strlen(cmd->val));
+                                    uint64_t hash_value = hash(&fnv1a_hashed, (size_t)hm.isize);
+                                    ID *item = &hm.table[hash_value];
+                                    
+                                    printf("ITEM STUFF: %s at %d\n", item->key, item->index);
+                                    
+                                    bs->stream[i].data.cmd.index = *id;
+                                    if (_id >= vl_size) 
+                                        {
+                                            vl_size += 16;
+                                            varlist = ralloc(varlist, vl_size);  
+                                        }
+                                    
+                                    _id++;
+                                }
+                                break;
                             
-                            _id++;
-                        }
-                        break;
-                    case _LOAD:
+                            default:
+                                continue;
+                        }                   
+                }
+            else
+                {
+                     CON *con = &(ins->data.con);
+                     printf("::: %s %s\n", data_types[con->datat], con->val);
+                     char *cval = con->val;
+                     switch (con->datat)
                         {
-                            if (cmd->val == NULL) continue;
-                            if (cmd->flag == __CONSUME__) continue;
-                            if (fetch(&hm, cmd->val, strlen(cmd->val)) != NULL) continue;
-                            int *id = alloc(sizeof(int));
-                            *id = _id;
-                            store(&hm, cmd->val, strlen(cmd->val), (void *)id, _INT_);
-                            
-                            bs->stream[i].data.cmd.index = *id;
-                            if (_id >= vl_size) 
+                            case _STRING_:
                                 {
-                                    vl_size += 16;
-                                    varlist = ralloc(varlist, vl_size);  
+                                    if (con->val == NULL) continue;
+                                    ID *table_value = fetch(&hm, cval, strlen(cval));
+                                    if (table_value != NULL)
+                                        {                                       
+                                            bs->stream[i].data.con.index = table_value->index;
+                                            if (_id >= vl_size) 
+                                                {
+                                                    vl_size += 16;
+                                                    varlist = ralloc(varlist, vl_size);  
+                                                }
+                                        }
                                 }
+                                break;
                             
-                            _id++;
-                        }
-                        break;
-                    
-                    default:
-                        continue;
-                }                
+                            default:
+                                continue;
+                        }                   
+                }
         }
         
     // total length = _id
@@ -118,7 +160,7 @@ void variable_conversion(ByteStream *bs, ByteStreamIndex *bsi)
                  {
                      void *p = isn->data.con.val;
                      if (isn->data.con.datat == _INT_) printf("       \t\t%d ", (*(int *)p)); 
-                     else if (isn->data.con.datat == _STRING_) printf("       \t\t%s ", (char *)p);
+                     else if (isn->data.con.datat == _STRING_) printf("       \t\t%s{%d} ", (char *)p, isn->data.con.index);
                      if (isn->data.con.datat == _FLOAT_) printf("       \t\t%f ", (*(float *)p));
                      printf("%s, ", data_types[isn->data.con.datat]);
                      printf("\n");

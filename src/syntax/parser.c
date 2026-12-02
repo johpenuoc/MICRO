@@ -1270,13 +1270,13 @@ NodeMaster stack(List *tokens)
     
     bool memupdated = false;
     
+    Token token = _tokens[token_cnt];
+    Token next_token = _tokens[token_cnt + 1];
+    
     //amem(&mem, &memsz, _tokens, ptoken_cnt);
     amem(&mem, &memsz, _tokens, ptoken_cnt);
     while (token_cnt < tokens->length - 2)
-        {
-            Token token = _tokens[token_cnt];
-            Token next_token = _tokens[token_cnt + 1];
-            
+        {       
             // checking if any are terminal
             const enum _TYPE_ TOKEN_TYPE = token.type;
             const enum _TYPE_ NEXT_TOKEN_TYPE = next_token.type;
@@ -1286,6 +1286,11 @@ NodeMaster stack(List *tokens)
             //if (!memupdated) amem(&mem, &memsz, _tokens, ptoken_cnt);
             //else memupdated = false;
             
+            // so far this 'amem' seems to have fixed a small bug,
+            // but if a new big appears, try removing this.
+            // it will introduce another bug, but idk, good luck
+            // future me 
+            amem(&mem, &memsz, _tokens, ptoken_cnt);
             switch (TOKEN_TYPE)
             {
                 case IDENTIFIER:
@@ -1427,6 +1432,9 @@ NodeMaster stack(List *tokens)
                     amem(&mem, &memsz, _tokens, ptoken_cnt);
                     break;
             }
+            
+        token = _tokens[token_cnt];
+        next_token = _tokens[token_cnt + 1];
         }
         
     return _stack;

@@ -1618,4 +1618,12 @@ YOU HAVE TO BE KIDDING ME. THIS ENTIRE TIME, THOUGH MY CODE IS NOT AND WAS NOT P
 
 Patched the bug :)
 
-Continuing development. Locking in. 
+Continuing development. Locking in.
+
+### 19:05
+Fixed a little bug, but I'm like 80% sure it may introduce another? I'm not too sure, but it's in the parser, specifically in the main 'stack' function; I've marked it.
+
+### 20:34
+Hello, again. It's me. I was trying to sound like Mr. Robot right there. Anyways, I've fixed it or whatever. In the bytecode, when you have variables which aren't linkers or from classes, they use a faster way to load, which is to take an index, go to a pointer-to-pointer list, retrieve that pointer, and then you have your value. This will just be a much faster way toaccess variables like a = 5; rather than using a hashmap for EVERYTHING.
+
+I'm tired. Goodbye.

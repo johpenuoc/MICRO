@@ -26,6 +26,7 @@ void create_hashmap(Hashmap *hm)
         }
     hm->size = HASHMAP_INIT_SIZE;
     hm->len = HASHMAP_INIT_SIZE_SCALE;
+    hm->isize = HASHMAP_INIT_SIZE_SCALE;
     
     printf("\nHASHMAP RESERVING \t: \t%.2fKiB\n", ((float)HASHMAP_INIT_SIZE / 1024.0f));
 }
@@ -56,42 +57,56 @@ uint64_t fnv1a_hash(const char *s, size_t len)
     return hash;
 }
 
-void store(Hashmap *hm, char *key, size_t len, void *value, enum _DATATYPE_ dtype)
+void store(Hashmap *hm, char *key, size_t len, void *value, enum _DATATYPE_ dtype, int id)
 {
     const char *s = key;
     uint64_t fnv1a_hashed = fnv1a_hash(s, len);
-    uint64_t hash_value = hash(&fnv1a_hashed, (size_t)hm->len);
+    uint64_t hash_value = hash(&fnv1a_hashed, (size_t)hm->isize);
     ID *item = &hm->table[hash_value];
-    hm->len++;
     
     // this needs fixing
-    if (hm->len > HASHMAP_INIT_SIZE_SCALE)
+    /*if (hm->len > HASHMAP_INIT_SIZE_SCALE)
         {
             hm->size *= HASHMAP_SIZE_INCREASE;
             hm->table = ralloc(hm->table, hm->size);
-        }
+        }*/
     
     if (item->key == NULL)
         {
-            item->key = key;
+            printf("saving: %s at pos %lu\n", key, hash_value); 
+            item->key = alloc(len + 1);
+            memcpy(item->key, key, len + 1);
             item->value = value;
             item->dtype = dtype;
+            item->index = id;
             item->next = NULL;
+            hm->len++;
             return;
         }
     
-    while (item->next != NULL)
+    while (1)
         {
+            if (strcmp(item->key, key) == 0)
+                {
+                    item->value = value;
+                    item->dtype = dtype;
+                    item->index = id;
+                    return;
+                }
+            if (item->next == NULL) break;
             item = item->next;
         }
         
     item->next = alloc(ID_SIZE);
     item = item->next;
     
-    item->key = key;
+    item->key = alloc(len + 1);
+    memcpy(item->key, key, len + 1);
     item->value = value;
     item->dtype = dtype;
+    item->index = id;
     item->next = NULL;
+    hm->len++;
 }
 
 ID *fetch(Hashmap *hm, char *key, size_t len)
@@ -99,16 +114,17 @@ ID *fetch(Hashmap *hm, char *key, size_t len)
     printf("inside fetch, key: %s\n", key);
     const char *s = key;
     uint64_t fnv1a_hashed = fnv1a_hash(s, len);
-    uint64_t hash_value = hash(&fnv1a_hashed, (size_t)hm->len);
+    uint64_t hash_value = hash(&fnv1a_hashed, (size_t)hm->isize);
     ID *item = &hm->table[hash_value];
     
-    while (item->key != NULL)
+    while (item != NULL && item->key != NULL)
         {
-            if (strcmp(item->key, key) == 0) return item ;
+            debugp("do we loop at all?");
+            if (strcmp(item->key, key) == 0) return item;
             
             item = item->next;
         }
-        
+    printf("returning NULL with %s at pos %lu\n", key, hash_value);
     return NULL;
 }
 
@@ -116,7 +132,7 @@ void delete(Hashmap *hm, char *key, size_t len)
 {
     const char *s = key;
     uint64_t fnv1a_hashed = fnv1a_hash(s, len);
-    uint64_t hash_value = hash(&fnv1a_hashed, (size_t)hm->len);
+    uint64_t hash_value = hash(&fnv1a_hashed, (size_t)hm->isize);
     ID *item = &hm->table[hash_value];
     
     ID *prev = NULL;
@@ -129,6 +145,7 @@ void delete(Hashmap *hm, char *key, size_t len)
     item->key = NULL;
     item->value = NULL;
     item->dtype = 0;
+    item->index = 0;
     
     if (prev == NULL)
         {

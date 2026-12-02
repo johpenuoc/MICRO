@@ -178,6 +178,11 @@ typedef struct
     enum _DATATYPE_ datat;
     void *val;
     
+    // this is an optional value which 
+    // sepcifices the index in a pointer
+    // array where the real value is stored
+    int index;
+    
 } CON;
 
 

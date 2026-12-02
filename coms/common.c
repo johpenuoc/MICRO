@@ -7,9 +7,10 @@
 #include <stddef.h>
 
 #include "coms/common.h"
+#include "src/vm/vmcoms/vmcommon.h"
 
 // this should be changed depending on the size of the file
-#define HEAP_INCRIMENTS 1024 * 512
+#define HEAP_INCRIMENTS 1
 // there can only be 10 buckets, so in total
 // there is a hard limit of 10Kb of memory
 #define HEAP_BUCKETS 25
@@ -108,9 +109,9 @@ void hfree(Heap *heap);
 
 void reserve(long int *HEAP_SIZE)
 {
-    heap_incr = *HEAP_SIZE * (sizeof(Token) + sizeof(NodeMaster) + sizeof(Instruction));
+    heap_incr = *HEAP_SIZE * (sizeof(Token) + sizeof(NodeMaster) + sizeof(ByteStream) + sizeof(Instruction) + sizeof(ID));
     printf("\nCOMPILER RESERVING \t: \t%.2fKiB\n", ((float)heap_incr / 1024.0f));
-    printf("POTENTIAL UPTAKE \t: \t%.2fMiB\n", ((((float)heap_incr) / (1024.0f * 1024.0f)) * 10.0f));
+    printf("POTENTIAL UPTAKE \t: \t%.2fMiB\n", ((((float)heap_incr) / (1024.0f * 1024.0f)) * (float)HEAP_BUCKETS));
     
     Heap heap;
     heap.size = heap_incr;

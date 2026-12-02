@@ -88,10 +88,10 @@ int main(int argc, char **argv)
     NodeMaster _stack = stack(&token_list);
     
     // this is just for printing
-    /*int depth;
+    int depth;
     depth = 0;
     char *s;
-    printn(&_stack, &depth, s);*/
+    printn(&_stack, &depth, s);
     
     void *bs_bsi = compile(&_stack);
     

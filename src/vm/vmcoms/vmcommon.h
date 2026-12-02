@@ -32,12 +32,15 @@ typedef struct ID_TAG
     enum _DATATYPE_ dtype;
     struct ID_TAG *next;
     
+    int index;
+    
 } ID;
 
 typedef struct
 {
      ID *table;
      size_t size;
+     int isize;
      int len;
         
 } Hashmap;
@@ -51,7 +54,7 @@ static inline size_t hash(uint64_t *hash_value, size_t capacity)
     size_t index = *hash_value & (capacity - 1);
 }
 
-void store(Hashmap *hm, char *key, size_t len, void *value, enum _DATATYPE_ dtype);
+void store(Hashmap *hm, char *key, size_t len, void *value, enum _DATATYPE_ dtype, int id);
 ID *fetch(Hashmap *hm, char *key, size_t len);
 void delete(Hashmap *hm, char *key, size_t len);
 
