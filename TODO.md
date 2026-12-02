@@ -1609,3 +1609,13 @@ I'm back and ready to continue developing!
 
 ### 17:04
 I'm trying to go into this head first, but I simply can't do that. I actually have to think it through, unlike the rest of my awful code xD. Going to go grab dinner.
+
+### 18:02
+I'm back, I just did a huge burp -- not on purpose. Anyways, now I'm going to continue development. 
+
+### 18:43
+YOU HAVE TO BE KIDDING ME. THIS ENTIRE TIME, THOUGH MY CODE IS NOT AND WAS NOT PERFECT, THE REASON FOR VARIABLES MESSING UP UNRELATEDVARIABLES, THE REASON FOR MY STUPID IF STATEMENT NOT WORKING EVEN THOUGH IT WAS PULLING A POINTER, WAS BECAUSE MY ARENA RAN OUT OF MEMORY... I SIMPLY HAD TO INCREASE A NUMBER. I SWEAR TO FAK.
+
+Patched the bug :)
+
+Continuing development. Locking in. 

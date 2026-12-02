@@ -9,10 +9,10 @@
 #include "coms/common.h"
 
 // this should be changed depending on the size of the file
-#define HEAP_INCRIMENTS 1024 * 64
+#define HEAP_INCRIMENTS 1024 * 512
 // there can only be 10 buckets, so in total
 // there is a hard limit of 10Kb of memory
-#define HEAP_BUCKETS 10
+#define HEAP_BUCKETS 25
 
 static long int heap_incr;
 
@@ -109,8 +109,8 @@ void hfree(Heap *heap);
 void reserve(long int *HEAP_SIZE)
 {
     heap_incr = *HEAP_SIZE * (sizeof(Token) + sizeof(NodeMaster) + sizeof(Instruction));
-    printf("\nCOMPILER RESERVING \t: \t%dKiB\n", (int)(heap_incr / 1024));
-    printf("POTENTIAL UPTAKE \t: \t%.2fMiB\n", (((float)heap_incr / (1024.0f * 1024.0f)) * 10.0f));
+    printf("\nCOMPILER RESERVING \t: \t%.2fKiB\n", ((float)heap_incr / 1024.0f));
+    printf("POTENTIAL UPTAKE \t: \t%.2fMiB\n", ((((float)heap_incr) / (1024.0f * 1024.0f)) * 10.0f));
     
     Heap heap;
     heap.size = heap_incr;

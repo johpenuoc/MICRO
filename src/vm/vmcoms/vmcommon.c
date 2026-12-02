@@ -20,12 +20,14 @@ void create_hashmap(Hashmap *hm)
     hm->table = (ID *)alloc(HASHMAP_INIT_SIZE);
     for (int i = 0; i < HASHMAP_INIT_SIZE_SCALE; ++i)
         {
-            ID item;
-            item.key = NULL;
-            hm->table[i] = item;
+            ID *item = alloc(ID_SIZE);
+            item->key = NULL;
+            hm->table[i] = *item;
         }
     hm->size = HASHMAP_INIT_SIZE;
     hm->len = HASHMAP_INIT_SIZE_SCALE;
+    
+    printf("\nHASHMAP RESERVING \t: \t%.2fKiB\n", ((float)HASHMAP_INIT_SIZE / 1024.0f));
 }
 
 /*
@@ -100,14 +102,13 @@ ID *fetch(Hashmap *hm, char *key, size_t len)
     uint64_t hash_value = hash(&fnv1a_hashed, (size_t)hm->len);
     ID *item = &hm->table[hash_value];
     
-    printf("ptr: %p item key: [%s]\n", item, item->key);
     while (item->key != NULL)
         {
-            if item
-            if (strcmp(item->key, key) == 0) return item;
+            if (strcmp(item->key, key) == 0) return item ;
             
             item = item->next;
         }
+        
     return NULL;
 }
 

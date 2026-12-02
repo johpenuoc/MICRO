@@ -25,20 +25,15 @@ void variable_conversion(ByteStream *bs, ByteStreamIndex *bsi)
     // array, which will contain a pointer to the
     // value of that variable.
     // its faster than using a hashmap for everything
-    debugp("helloooo");
     Bucket varlist_reserve;
     reg_space_init(&varlist_reserve, 32);
-    debugp("helloooo");
+    
     // must be empty to begin with
     void **varlist = alloc(sizeof(uintptr_t) * 16);
     int vl_size = 16;
-    debugp("helloooo");
     Hashmap hm;
     create_hashmap(&hm);
-    debugp("helloooo");
     int _id = 0;
-    debugp("helloooo");
-    debugp("helloooo");
     
     // do the main bytestream first
     for (int i = 0; i < bs->streamln; ++i)
@@ -48,6 +43,7 @@ void variable_conversion(ByteStream *bs, ByteStreamIndex *bsi)
             if (ins->isnt != __CMD) continue;
             
             CMD *cmd = &(ins->data.cmd);
+            printf("::: %s\n", cmdt_types[cmd->cmdt]);
             switch (cmd->cmdt)
                 {
                     case _STO:
@@ -72,12 +68,9 @@ void variable_conversion(ByteStream *bs, ByteStreamIndex *bsi)
                         break;
                     case _LOAD:
                         {
-                            printf("--> %s %d\n", cmd->val, _id);
                             if (cmd->val == NULL) continue;
                             if (cmd->flag == __CONSUME__) continue;
-                            debugp("heref");
                             if (fetch(&hm, cmd->val, strlen(cmd->val)) != NULL) continue;
-                            debugp("herh");
                             int *id = alloc(sizeof(int));
                             *id = _id;
                             store(&hm, cmd->val, strlen(cmd->val), (void *)id, _INT_);
@@ -90,7 +83,6 @@ void variable_conversion(ByteStream *bs, ByteStreamIndex *bsi)
                                 }
                             
                             _id++;
-                            debugp("here end");
                         }
                         break;
                     
