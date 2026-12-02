@@ -166,6 +166,20 @@ typedef struct
     char *val;
     enum _FLAG_ flag;
     
+    // this is an optional value which 
+    // sepcifices the index in a pointer
+    // array where the real value is stored
+    int index;
+    // similar for this, assuming it has an
+    // index
+    union
+        {
+            char *_val;
+            int ival;
+            float fval;
+            
+        } literal;
+    
 } CMD;
 
 typedef struct

@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdint.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "src/vm/driver.h"
 
@@ -12,6 +13,72 @@
 
 #define M_REG_RES (1024l * 10l) 
 #define S_REG_RES 1024l
+
+
+void variable_conversion(ByteStream *bs, ByteStreamIndex *bsi)
+{
+    // basically, the idea is that we allocate
+    // a pointer-to-pointer array and give each
+    // variable an index to the pointer-to-pointer
+    // array, which will contain a pointer to the
+    // value of that variable.
+    // its faster than using a hashmap for everything
+    
+    Bucket varlist_reserve;
+    reg_space_init(&varlist_reserve, 32);
+    
+    // must be empty to begin with
+    void **varlist = alloc(sizeof(uintptr_t) * 16);
+    int vl_size = 16;
+    
+    Hashmap *hm = alloc(sizeof(Hashmap));
+    create_hashmap(&hm);
+    
+    int _id = 0;
+    
+    // do the main bytestream first
+    for (int i = 0; i < bs->streamln; ++i)
+        {
+            Instruction *ins = &(bs->stream[i]);
+            
+            if (isn->isnt != __CMD) continue;
+            
+            Instruction *cmd = &(isn->data.cmd);
+            switch (cmd->cmdt)
+                {
+                    case _STO:
+                        {
+                            if (cmd->flag == __CONSUME__) continue;
+                            if (fetch(&hm, cmd->val) != NULL) continue;
+                        
+                            int *id = alloc(sizeof(int));
+                            *id = _id;
+                            store(&hm, cmd->val, strlen(cmd->val), (void *)id, _INT_);
+                            
+                            bs->stream[i].index = *id;
+                            if (_id >= vl_size) 
+                                {
+                                    vl_size += 16;
+                                    varlist = ralloc(*varlist, vl_size);  
+                                }
+                            
+                            _id++;
+                        }
+                        break;
+                    case _LOAD:
+                        {
+                            int *id = alloc(sizeof(int));
+                            *id = _id;
+                            _id++;
+                            store(&hm, cmd->val, strlen(cmd->val), (void *)id, _INT_);
+                        }
+                        break;
+                    
+                    default:
+                        continue;
+                }                
+        }
+}
 
 //static inline __attribute__((always_inline)) void cmd_proc(Hashmap *HM, REG *m_reg, REG *s_reg, CMD *cmd)
 void cmd_proc(Hashmap *global, Hashmap *local, REG *m_reg, REG *s_reg, ByteStreamIndex *bs, int id)

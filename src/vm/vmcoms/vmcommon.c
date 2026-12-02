@@ -81,7 +81,7 @@ ID *fetch(Hashmap *hm, char *key, size_t len)
             item = item->next;
         }
     
-    exit(EXIT_FAILURE);
+    return NULL;
 }
 
 void delete(Hashmap *hm, char *key, size_t len)

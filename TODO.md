@@ -1579,3 +1579,6 @@ I can't really think on how to create the main loop (where the big switch statem
 Honestly, haven't been in the mood for coding. My mind just hasn't been thinking properly... not too sure how to describe it. 
 
 I will continue tomorrow.
+
+### 00:01
+Did a little extra. Not much. Mostly just thinking and mapping stuff out.
