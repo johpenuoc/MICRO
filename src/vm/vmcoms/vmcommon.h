@@ -25,12 +25,12 @@ static inline void* get_ptr(Item item) {
 
 // HASHMAP STUFF
 
-typedef struct
+typedef struct ID_TAG
 {
     char *key;
     void *value;
     enum _DATATYPE_ dtype;
-    ID *next;
+    struct ID_TAG *next;
     
 } ID;
 
@@ -48,7 +48,7 @@ uint64_t fnv1a_hash(const char *s, size_t len);
 
 static inline size_t hash(uint64_t *hash_value, size_t capacity)
 {
-    size_t index = hash_value & (capacity - 1);
+    size_t index = *hash_value & (capacity - 1);
 }
 
 void store(Hashmap *hm, char *key, size_t len, void *value, enum _DATATYPE_ dtype);

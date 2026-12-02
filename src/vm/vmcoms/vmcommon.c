@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdint.h>
+#include <string.h>
 
 #include "src/vm/vmcoms/vmcommon.h"
 #include "coms/common.h"
@@ -16,7 +17,7 @@
 void create_hashmap(Hashmap *hm)
 {
     hm->table = (ID *)alloc(HASHMAP_INIT_SIZE);
-    hm->size = HASMPA_INIT_SIZE;
+    hm->size = HASHMAP_INIT_SIZE;
     hm->len = 0;
 }
 
@@ -35,7 +36,8 @@ uint64_t fnv1a_hash(const char *s, size_t len)
 void store(Hashmap *hm, char *key, size_t len, void *value, enum _DATATYPE_ dtype)
 {
     const char *s = key;
-    uint64_t hash_value = hash(fnv1a_hash(s, len), hm->size);
+    uint64_t fnv1a_hashed = fnv1a_hash(s, len);
+    uint64_t hash_value = hash(&fnv1a_hashed, (size_t)hm->len);
     ID *item = &hm->table[hash_value];
     hm->len++;
     
@@ -71,7 +73,8 @@ void store(Hashmap *hm, char *key, size_t len, void *value, enum _DATATYPE_ dtyp
 ID *fetch(Hashmap *hm, char *key, size_t len)
 {
     const char *s = key;
-    uint64_t hash_value = hash(hm, fnv1a_hash(s, len));
+    uint64_t fnv1a_hashed = fnv1a_hash(s, len);
+    uint64_t hash_value = hash(&fnv1a_hashed, (size_t)hm->len);
     ID *item = &hm->table[hash_value];
     
     while (item != NULL && item->key != NULL)
@@ -87,7 +90,8 @@ ID *fetch(Hashmap *hm, char *key, size_t len)
 void delete(Hashmap *hm, char *key, size_t len)
 {
     const char *s = key;
-    uint64_t hash_value = hash(hm, fnv1a_hash(s, len));
+    uint64_t fnv1a_hashed = fnv1a_hash(s, len);
+    uint64_t hash_value = hash(&fnv1a_hashed, (size_t)hm->len);
     ID *item = &hm->table[hash_value];
     
     ID *prev = NULL;
@@ -99,7 +103,7 @@ void delete(Hashmap *hm, char *key, size_t len)
     
     item->key = NULL;
     item->value = NULL;
-    item->dtype = NULL;
+    item->dtype = 0;
     
     if (prev == NULL)
         {

@@ -14,6 +14,8 @@
 #define M_REG_RES (1024l * 10l) 
 #define S_REG_RES 1024l
 
+void loop_through(Hashmap *global, Hashmap *local, REG *m_reg, REG *s_reg, ByteStream *bs, ByteStreamIndex *bsi,  int id);
+
 
 void variable_conversion(ByteStream *bs, ByteStreamIndex *bsi)
 {
@@ -32,7 +34,7 @@ void variable_conversion(ByteStream *bs, ByteStreamIndex *bsi)
     int vl_size = 16;
     
     Hashmap *hm = alloc(sizeof(Hashmap));
-    create_hashmap(&hm);
+    create_hashmap(hm);
     
     int _id = 0;
     
@@ -41,25 +43,26 @@ void variable_conversion(ByteStream *bs, ByteStreamIndex *bsi)
         {
             Instruction *ins = &(bs->stream[i]);
             
-            if (isn->isnt != __CMD) continue;
+            if (ins->isnt != __CMD) continue;
             
-            Instruction *cmd = &(isn->data.cmd);
+            CMD *cmd = &(ins->data.cmd);
             switch (cmd->cmdt)
                 {
                     case _STO:
                         {
+                            if (cmd->val == NULL) continue;
                             if (cmd->flag == __CONSUME__) continue;
-                            if (fetch(&hm, cmd->val) != NULL) continue;
+                            if (fetch(hm, cmd->val, strlen(cmd->val)) != NULL) continue;
                         
                             int *id = alloc(sizeof(int));
                             *id = _id;
-                            store(&hm, cmd->val, strlen(cmd->val), (void *)id, _INT_);
+                            store(hm, cmd->val, strlen(cmd->val), (void *)id, _INT_);
                             
-                            bs->stream[i].index = *id;
+                            bs->stream[i].data.cmd.index = *id;
                             if (_id >= vl_size) 
                                 {
                                     vl_size += 16;
-                                    varlist = ralloc(*varlist, vl_size);  
+                                    varlist = ralloc(varlist, vl_size);  
                                 }
                             
                             _id++;
@@ -67,10 +70,23 @@ void variable_conversion(ByteStream *bs, ByteStreamIndex *bsi)
                         break;
                     case _LOAD:
                         {
+                            if (cmd->val == NULL) continue;
+                            if (cmd->flag == __CONSUME__) continue;
+                            if (fetch(hm, cmd->val, strlen(cmd->val)) != NULL) continue;
+                            
                             int *id = alloc(sizeof(int));
                             *id = _id;
                             _id++;
-                            store(&hm, cmd->val, strlen(cmd->val), (void *)id, _INT_);
+                            store(hm, cmd->val, strlen(cmd->val), (void *)id, _INT_);
+                            
+                            bs->stream[i].data.cmd.index = *id;
+                            if (_id >= vl_size) 
+                                {
+                                    vl_size += 16;
+                                    varlist = ralloc(varlist, vl_size);  
+                                }
+                            
+                            _id++;
                         }
                         break;
                     
@@ -78,15 +94,53 @@ void variable_conversion(ByteStream *bs, ByteStreamIndex *bsi)
                         continue;
                 }                
         }
+        
+    // total length = _id
+    
+    for (int i = 0; i < bs->streamln; ++i)
+        {
+            Instruction *isn = &(bs->stream[i]);
+                    
+             if (isn->isnt == __CMD)
+                 {
+                     enum _COMMAND_ cmd = isn->data.cmd.cmdt;
+                     printf("       \t\t%s{%d}", cmdt_types[cmd], isn->data.cmd.index);
+                     //printf(" %s, ", isn->data.cmd.val);
+                     if (isn->data.cmd.val != "") printf(" %s, ", isn->data.cmd.val);
+                     if (isn->data.cmd.flag != __NOFLAG__) printf(" %s, ", flags[isn->data.cmd.flag]);
+                     //else printf("\n");
+                     printf("\n");
+                     //if ((cmd == _PUSH || cmd == _LOAD_SEQ || cmd == _CALL) && isn->data.cmd.val == "") printf("\n");
+                     //printf("\n\n");
+                     //else if (cmd == _SCOPE_START || cmd == _SCOPE_END || cmd == _JMP_IF_TRUE || cmd == _JMP_IF_FALSE || cmd == _STO_SEQ || cmd == _PROVIDE) printf("\n");
+                 }
+             else if (isn->isnt == __MEM)
+                 {
+                     
+                 }
+             else 
+                 {
+                     void *p = isn->data.con.val;
+                     if (isn->data.con.datat == _INT_) printf("       \t\t%d ", (*(int *)p)); 
+                     else if (isn->data.con.datat == _STRING_) printf("       \t\t%s ", (char *)p);
+                     if (isn->data.con.datat == _FLOAT_) printf("       \t\t%f ", (*(float *)p));
+                     printf("%s, ", data_types[isn->data.con.datat]);
+                     printf("\n");
+                     
+                     
+                     //printf("\n\n");
+                 } 
+             //printf("\n"); 
+        }
 }
 
 //static inline __attribute__((always_inline)) void cmd_proc(Hashmap *HM, REG *m_reg, REG *s_reg, CMD *cmd)
-void cmd_proc(Hashmap *global, Hashmap *local, REG *m_reg, REG *s_reg, ByteStreamIndex *bs, int id)
+void cmd_proc(Hashmap *global, Hashmap *local, REG *m_reg, REG *s_reg, ByteStream *bs, ByteStreamIndex *bsi, int id)
 {   
-    CMD *cmd = bs->stream[i].data.cmd;
+    CMD *cmd = &bs->stream[id].data.cmd;
     
     enum _COMMAND_ cmdt = cmd->cmdt;
-    char *id = cmd->val;
+    char *idval = cmd->val;
     enum _FLAG_ flag = cmd->flag;
     switch (cmdt) 
         {
@@ -119,7 +173,7 @@ void cmd_proc(Hashmap *global, Hashmap *local, REG *m_reg, REG *s_reg, ByteStrea
                 break;
             
             case _SCOPE_START:
-                loop_through(global, m_reg, s_reg, bs, i + 1)
+                loop_through(global, local, m_reg, s_reg, bs, bsi,  id + 1);
                 break;
             case _SCOPE_END:
                 break;
@@ -152,9 +206,9 @@ void cmd_proc(Hashmap *global, Hashmap *local, REG *m_reg, REG *s_reg, ByteStrea
 }
 
 //static inline __attribute__((always_inline)) 
-void con_proc(Hashmap *global, Hashmap *local, REG *m_reg, REG *s_reg, ByteStreamIndex *bs, int id)
+void con_proc(Hashmap *global, Hashmap *local, REG *m_reg, REG *s_reg, ByteStream *bs, ByteStreamIndex *bsi, int id)
 {
-    CMD *con = stream[i].data.con;
+    CON *con = &bs->stream[id].data.con;
     
     char *value = con->val;
     switch (con->datat) 
@@ -173,20 +227,20 @@ void loop_through(Hashmap *global, Hashmap *local, REG *m_reg, REG *s_reg, ByteS
     // at each one, we create a new hashmap.
     // that's because each 'loop_through' is 
     // basically (execute SCOPE_START)
-    Hashmap local;
-    create_hashmap(&local);
+    //Hashmap _local;
+    //create_hashmap(&_local);
     
     for (int i = id; i < bs->streamln; ++i)
         {   
-            Instruction ins = stream[i];
+            Instruction ins = bs->stream[i];
             
             switch (ins.isnt)
                 {
-                    case __CMD:
-                        cmd_proc(global, &local, &m_reg, &s_reg, bs, bsi, i);
+                    case __CMD: // global,local, m_reg, s_reg, bs, int id
+                        cmd_proc(global, local, m_reg, s_reg, bs, bsi, i);
                         break;
                     case __CON:
-                        con_proc(global, &local, &m_reg, &s_reg, bs, bsi, i);
+                        con_proc(global, local, m_reg, s_reg, bs, bsi, i);
                         break;
                     case __MEM:
                         printf("\n-->Hit MEM<--\n");
@@ -221,7 +275,8 @@ void pipeline(void *bytestream_bytestreamindex)
     Hashmap local;
     create_hashmap(&local);
     
+    variable_conversion(bs, bsi);
     
     // main loop here
-    loop_through(&global, &local, &m_reg, &s_reg, bs, bsi, 0);
+    //loop_through(&global, &local, &m_reg, &s_reg, bs, bsi, 0);
 }

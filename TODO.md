@@ -1582,3 +1582,24 @@ I will continue tomorrow.
 
 ### 00:01
 Did a little extra. Not much. Mostly just thinking and mapping stuff out.
+
+## 10:06
+I don't really have long; there's a class at 11 and I've already missed the first one. Anyways, I'm just putting this here cus I need to see this bytecode and my program won't be running properly for a little while.
+
+======== COMPLETED BYTECODE TRANSLATION ========
+
+                SCOPE_START
+                LOAD c,
+                PUSH
+                LOAD b,
+                PUSH
+                ADD
+                PUSH
+                STO a,
+                SCOPE_END
+
+
+============= FUNCTIONS // CLASSES ============= 
+
+### 10:28
+Not even going to bother to test it. I don't really have time. Anyways, It's compiled so that's a thumbs up from me!

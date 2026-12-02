@@ -135,7 +135,7 @@ void *reg_realloc(Bucket *bucket, void *ptr, size_t size)
     return new_ptr;
 }
 
-void *fetch(Bucket *bucket, int id)
+void *grab(Bucket *bucket, int id)
 {
     Heap *heap = &bucket->buckets[bucket->boffset];
     return (void *)(((uint8_t *)heap->heap) + (heap->offset - heap->roffset - id));
