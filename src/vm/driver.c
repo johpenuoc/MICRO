@@ -25,18 +25,20 @@ void variable_conversion(ByteStream *bs, ByteStreamIndex *bsi)
     // array, which will contain a pointer to the
     // value of that variable.
     // its faster than using a hashmap for everything
-    
+    debugp("helloooo");
     Bucket varlist_reserve;
     reg_space_init(&varlist_reserve, 32);
-    
+    debugp("helloooo");
     // must be empty to begin with
     void **varlist = alloc(sizeof(uintptr_t) * 16);
     int vl_size = 16;
-    
-    Hashmap *hm = alloc(sizeof(Hashmap));
-    create_hashmap(hm);
-    
+    debugp("helloooo");
+    Hashmap hm;
+    create_hashmap(&hm);
+    debugp("helloooo");
     int _id = 0;
+    debugp("helloooo");
+    debugp("helloooo");
     
     // do the main bytestream first
     for (int i = 0; i < bs->streamln; ++i)
@@ -52,11 +54,11 @@ void variable_conversion(ByteStream *bs, ByteStreamIndex *bsi)
                         {
                             if (cmd->val == NULL) continue;
                             if (cmd->flag == __CONSUME__) continue;
-                            if (fetch(hm, cmd->val, strlen(cmd->val)) != NULL) continue;
+                            if (fetch(&hm, cmd->val, strlen(cmd->val)) != NULL) continue;
                         
                             int *id = alloc(sizeof(int));
                             *id = _id;
-                            store(hm, cmd->val, strlen(cmd->val), (void *)id, _INT_);
+                            store(&hm, cmd->val, strlen(cmd->val), (void *)id, _INT_);
                             
                             bs->stream[i].data.cmd.index = *id;
                             if (_id >= vl_size) 
@@ -70,14 +72,15 @@ void variable_conversion(ByteStream *bs, ByteStreamIndex *bsi)
                         break;
                     case _LOAD:
                         {
+                            printf("--> %s %d\n", cmd->val, _id);
                             if (cmd->val == NULL) continue;
                             if (cmd->flag == __CONSUME__) continue;
-                            if (fetch(hm, cmd->val, strlen(cmd->val)) != NULL) continue;
-                            
+                            debugp("heref");
+                            if (fetch(&hm, cmd->val, strlen(cmd->val)) != NULL) continue;
+                            debugp("herh");
                             int *id = alloc(sizeof(int));
                             *id = _id;
-                            _id++;
-                            store(hm, cmd->val, strlen(cmd->val), (void *)id, _INT_);
+                            store(&hm, cmd->val, strlen(cmd->val), (void *)id, _INT_);
                             
                             bs->stream[i].data.cmd.index = *id;
                             if (_id >= vl_size) 
@@ -87,6 +90,7 @@ void variable_conversion(ByteStream *bs, ByteStreamIndex *bsi)
                                 }
                             
                             _id++;
+                            debugp("here end");
                         }
                         break;
                     
@@ -267,14 +271,15 @@ void pipeline(void *bytestream_bytestreamindex)
     // the side register or buffer
     REG s_reg;
     set_reg(&s_reg, S_REG_RES);
-    
+    debugp("helloooo");
     // we set up the global variables hashmap
-    Hashmap global;
-    create_hashmap(&global);
-    
-    Hashmap local;
-    create_hashmap(&local);
-    
+    Hashmap *global = alloc(sizeof(Hashmap));
+    create_hashmap(global);
+    debugp("helloooo");
+    Hashmap *local = alloc(sizeof(Hashmap));
+    create_hashmap(local);
+    debugp("helloooo");
+    debugp("Going into variable_conversion");
     variable_conversion(bs, bsi);
     
     // main loop here

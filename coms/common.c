@@ -156,7 +156,7 @@ void *alloc(size_t size)
             Heap *next_heap = &bucket.buckets[bucket.boffset];
             if (next_heap->heap == NULL) //if (next_heap->heap != NULL) hfree(&bucket.buckets[bucket.boffset]);    
                 {
-                    next_heap->size = heap_incr;
+                    next_heap->size = (alloc_size > heap_incr) ? alloc_size : heap_incr;;
                     next_heap->heap = malloc(next_heap->size);
                     next_heap->offset = 0;
                     next_heap->roffset = 0;

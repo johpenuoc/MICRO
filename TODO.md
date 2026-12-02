@@ -1603,3 +1603,9 @@ I don't really have long; there's a class at 11 and I've already missed the firs
 
 ### 10:28
 Not even going to bother to test it. I don't really have time. Anyways, It's compiled so that's a thumbs up from me!
+
+### 15:40
+I'm back and ready to continue developing!
+
+### 17:04
+I'm trying to go into this head first, but I simply can't do that. I actually have to think it through, unlike the rest of my awful code xD. Going to go grab dinner.

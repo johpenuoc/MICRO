@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdint.h>
 #include <string.h>
+#include <stdlib.h>
 
 #include "src/vm/vmcoms/vmcommon.h"
 #include "coms/common.h"
@@ -17,10 +18,17 @@
 void create_hashmap(Hashmap *hm)
 {
     hm->table = (ID *)alloc(HASHMAP_INIT_SIZE);
+    for (int i = 0; i < HASHMAP_INIT_SIZE_SCALE; ++i)
+        {
+            ID item;
+            item.key = NULL;
+            hm->table[i] = item;
+        }
     hm->size = HASHMAP_INIT_SIZE;
-    hm->len = 0;
+    hm->len = HASHMAP_INIT_SIZE_SCALE;
 }
 
+/*
 uint64_t fnv1a_hash(const char *s, size_t len)
 {
     uint64_t hash = 0x811c9dc5;
@@ -28,6 +36,19 @@ uint64_t fnv1a_hash(const char *s, size_t len)
         {
             hash ^= (uint64_t)s[i];
             hash *= 0x01000193;
+        }
+        
+    return hash;
+}
+*/
+
+uint64_t fnv1a_hash(const char *s, size_t len)
+{
+    uint64_t hash = 0xcbf29ce484222325ULL;;
+    for (size_t i = 0; i < len; ++i)
+        {
+            hash ^= (uint64_t)s[i];
+            hash *= 0x100000001b3ULL;
         }
         
     return hash;
@@ -41,6 +62,7 @@ void store(Hashmap *hm, char *key, size_t len, void *value, enum _DATATYPE_ dtyp
     ID *item = &hm->table[hash_value];
     hm->len++;
     
+    // this needs fixing
     if (hm->len > HASHMAP_INIT_SIZE_SCALE)
         {
             hm->size *= HASHMAP_SIZE_INCREASE;
@@ -72,18 +94,20 @@ void store(Hashmap *hm, char *key, size_t len, void *value, enum _DATATYPE_ dtyp
 
 ID *fetch(Hashmap *hm, char *key, size_t len)
 {
+    printf("inside fetch, key: %s\n", key);
     const char *s = key;
     uint64_t fnv1a_hashed = fnv1a_hash(s, len);
     uint64_t hash_value = hash(&fnv1a_hashed, (size_t)hm->len);
     ID *item = &hm->table[hash_value];
     
-    while (item != NULL && item->key != NULL)
+    printf("ptr: %p item key: [%s]\n", item, item->key);
+    while (item->key != NULL)
         {
+            if item
             if (strcmp(item->key, key) == 0) return item;
             
             item = item->next;
         }
-    
     return NULL;
 }
 
