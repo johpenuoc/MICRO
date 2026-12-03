@@ -22,6 +22,7 @@ void create_hashmap(Hashmap *hm)
         {
             ID *item = alloc(ID_SIZE);
             item->key = NULL;
+            item->index = -1;
             hm->table[i] = *item;
         }
     hm->size = HASHMAP_INIT_SIZE;
@@ -111,7 +112,6 @@ void store(Hashmap *hm, char *key, size_t len, void *value, enum _DATATYPE_ dtyp
 
 ID *fetch(Hashmap *hm, char *key, size_t len)
 {
-    printf("inside fetch, key: %s\n", key);
     const char *s = key;
     uint64_t fnv1a_hashed = fnv1a_hash(s, len);
     uint64_t hash_value = hash(&fnv1a_hashed, (size_t)hm->isize);
@@ -119,12 +119,10 @@ ID *fetch(Hashmap *hm, char *key, size_t len)
     
     while (item != NULL && item->key != NULL)
         {
-            debugp("do we loop at all?");
             if (strcmp(item->key, key) == 0) return item;
             
             item = item->next;
         }
-    printf("returning NULL with %s at pos %lu\n", key, hash_value);
     return NULL;
 }
 

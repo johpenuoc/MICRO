@@ -11,26 +11,13 @@
 #include "src/vm/core/arena.h"
 #include "src/vm/core/register.h"
 
-#define M_REG_RES (1024l * 10l) 
-#define S_REG_RES 1024l
+#define REG_SCALE (1024l * 10l) 
 
-void loop_through(Hashmap *global, Hashmap *local, REG *m_reg, REG *s_reg, ByteStream *bs, ByteStreamIndex *bsi,  int id);
+void loop_through(Hashmap *global, void **varlist, REG *m_reg, REG *s_reg, ByteStream *bs, ByteStreamIndex *bsi,  int id);
 
 
-void variable_conversion(ByteStream *bs, ByteStreamIndex *bsi)
+void **variable_conversion(ByteStream *bs, ByteStreamIndex *bsi)
 {
-    // basically, the idea is that we allocate
-    // a pointer-to-pointer array and give each
-    // variable an index to the pointer-to-pointer
-    // array, which will contain a pointer to the
-    // value of that variable.
-    // its faster than using a hashmap for everything
-    Bucket varlist_reserve;
-    reg_space_init(&varlist_reserve, 32);
-    
-    // must be empty to begin with
-    void **varlist = alloc(sizeof(uintptr_t) * 16);
-    int vl_size = 16;
     Hashmap hm;
     create_hashmap(&hm);
     int _id = 0;
@@ -43,32 +30,26 @@ void variable_conversion(ByteStream *bs, ByteStreamIndex *bsi)
             if (ins->isnt == __CMD)
                 {
                      CMD *cmd = &(ins->data.cmd);
-                     printf("::: %s\n", cmdt_types[cmd->cmdt]);
                      switch (cmd->cmdt)
                         {
                             case _STO:
                                 {
                                     if (cmd->val == NULL) continue;
                                     if (cmd->flag == __CONSUME__) continue;
-                                    if (fetch(&hm, cmd->val, strlen(cmd->val)) != NULL) continue;
+                                    ID *fetched = fetch(&hm, cmd->val, strlen(cmd->val));
+                                    if (fetched != NULL) 
+                                        {                                                                                  
+                                            int *id = alloc(sizeof(int));
+                                            *id = fetched->index;
+                                            bs->stream[i].data.cmd.index = *id;
+                                            
+                                            continue;
+                                        }
                                 
                                     int *id = alloc(sizeof(int));
                                     *id = _id;
-                                    store(&hm, cmd->val, strlen(cmd->val), (void *)id, _INT_, _id);
-                                    
-                                    const char *s = cmd->val;
-                                    uint64_t fnv1a_hashed = fnv1a_hash(s, strlen(cmd->val));
-                                    uint64_t hash_value = hash(&fnv1a_hashed, (size_t)hm.isize);
-                                    ID *item = &hm.table[hash_value];
-                                    
-                                    printf("ITEM STUFF: %s at %d\n", item->key, item->index);
-                                    
+                                    store(&hm, cmd->val, strlen(cmd->val), (void *)id, _INT_, _id);                                
                                     bs->stream[i].data.cmd.index = *id;
-                                    if (_id >= vl_size) 
-                                        {
-                                            vl_size += 16;
-                                            varlist = ralloc(varlist, vl_size);  
-                                        }
                                     
                                     _id++;
                                 }
@@ -79,9 +60,7 @@ void variable_conversion(ByteStream *bs, ByteStreamIndex *bsi)
                                     if (cmd->flag == __CONSUME__) continue;
                                     ID *fetched = fetch(&hm, cmd->val, strlen(cmd->val));
                                     if (fetched != NULL) 
-                                        {                                        
-                                            printf("ITEM %s ALREADY STORED AT %lu\n", fetched->key, fetched->index);
-                                            
+                                        {                                                                   
                                             int *id = alloc(sizeof(int));
                                             *id = fetched->index;
                                             bs->stream[i].data.cmd.index = *id;
@@ -91,20 +70,7 @@ void variable_conversion(ByteStream *bs, ByteStreamIndex *bsi)
                                     int *id = alloc(sizeof(int));
                                     *id = _id;
                                     store(&hm, cmd->val, strlen(cmd->val), (void *)id, _INT_, _id);
-                                    
-                                    const char *s = cmd->val;
-                                    uint64_t fnv1a_hashed = fnv1a_hash(s, strlen(cmd->val));
-                                    uint64_t hash_value = hash(&fnv1a_hashed, (size_t)hm.isize);
-                                    ID *item = &hm.table[hash_value];
-                                    
-                                    printf("ITEM STUFF: %s at %d\n", item->key, item->index);
-                                    
                                     bs->stream[i].data.cmd.index = *id;
-                                    if (_id >= vl_size) 
-                                        {
-                                            vl_size += 16;
-                                            varlist = ralloc(varlist, vl_size);  
-                                        }
                                     
                                     _id++;
                                 }
@@ -117,7 +83,6 @@ void variable_conversion(ByteStream *bs, ByteStreamIndex *bsi)
             else
                 {
                      CON *con = &(ins->data.con);
-                     printf("::: %s %s\n", data_types[con->datat], con->val);
                      char *cval = con->val;
                      switch (con->datat)
                         {
@@ -128,11 +93,17 @@ void variable_conversion(ByteStream *bs, ByteStreamIndex *bsi)
                                     if (table_value != NULL)
                                         {                                       
                                             bs->stream[i].data.con.index = table_value->index;
-                                            if (_id >= vl_size) 
+                                            /*if (_id >= vl_size) 
                                                 {
                                                     vl_size += 16;
                                                     varlist = ralloc(varlist, vl_size);  
-                                                }
+                                                }*/
+                                        }
+                                    else
+                                        {
+                                            // minus one basically means that it has
+                                            // no index stored
+                                            bs->stream[i].data.con.index = -1;
                                         }
                                 }
                                 break;
@@ -142,6 +113,19 @@ void variable_conversion(ByteStream *bs, ByteStreamIndex *bsi)
                         }                   
                 }
         }
+        
+    // basically, the idea is that we allocate
+    // a pointer-to-pointer array and give each
+    // variable an index to the pointer-to-pointer
+    // array, which will contain a pointer to the
+    // value of that variable.
+    // its faster than using a hashmap for everything.
+    // must be empty to begin with
+    void **varlist = alloc(sizeof(uintptr_t) * _id + 1);
+    
+    // probably dont even need this
+    /*int *vl_size = alloc(sizeof(int));
+    *vl_size = _id + 1;*/
         
     // total length = _id
     
@@ -180,16 +164,70 @@ void variable_conversion(ByteStream *bs, ByteStreamIndex *bsi)
                  } 
              //printf("\n"); 
         }
+        
+    return varlist;
+}
+
+// THANK YOU INTERNET
+static inline uint64_t stringtoint(const char **cursor) {
+    const char *p = *cursor;
+    uint64_t val = 0;
+
+    while ((unsigned)(*p - '0') <= 9) {
+        val = val * 10 + (*p - '0');
+        p++;
+    }
+
+    *cursor = p;
+    return val;
+}
+
+// self-explanitory
+static inline void sPUSH(REG *s_reg, void *val)
+{
+    s_reg->ptr++;
+    if (s_reg->ptr >= REG_SCALE)
+        {
+            s_reg->ptr = 0;
+        }
+        
+    s_reg->arr[s_reg->ptr] = val;
+}
+
+// we take the top item from the 's_reg' and append
+// it onto 'm_reg' 
+static inline void PUSH(REG *m_reg, REG *s_reg)
+{
+    void *s_reg_item = s_reg->arr[s_reg->ptr];
+    
+    m_reg->ptr++;
+    if (m_reg->ptr >= REG_SCALE)
+        {
+            m_reg->ptr = 0;
+        }
+          
+    m_reg->arr[m_reg->ptr] = s_reg_item;
+}
+
+static inline void STO_in_var(REG *m_reg, void **varlist, int index)
+{
+    // we simply take the top item from the main register
+    // and set whatever pointer is stored there into the
+    // variable list
+    
+    void *top_item = m_reg->arr[m_reg->ptr];
+    varlist[index] = top_item;
 }
 
 //static inline __attribute__((always_inline)) void cmd_proc(Hashmap *HM, REG *m_reg, REG *s_reg, CMD *cmd)
-void cmd_proc(Hashmap *global, Hashmap *local, REG *m_reg, REG *s_reg, ByteStream *bs, ByteStreamIndex *bsi, int id)
+void cmd_proc(Hashmap *global, void **varlist, REG *m_reg, REG *s_reg, ByteStream *bs, ByteStreamIndex *bsi, int id)
 {   
     CMD *cmd = &bs->stream[id].data.cmd;
     
     enum _COMMAND_ cmdt = cmd->cmdt;
     char *idval = cmd->val;
     enum _FLAG_ flag = cmd->flag;
+    int index = cmd->index;
     switch (cmdt) 
         {
             case _ADD:
@@ -202,11 +240,21 @@ void cmd_proc(Hashmap *global, Hashmap *local, REG *m_reg, REG *s_reg, ByteStrea
                 break;
             
             case _PUSH:
+                PUSH(m_reg, s_reg);
                 break;
             case _CALL:
                 break;
             
             case _STO:
+                switch (flag)
+                    {
+                        case __CONSUME__:
+                            break;
+                        
+                        default:
+                            STO_in_var(m_reg, varlist, index);
+                            break;
+                    }
                 break;
             case _STO_SEQ:
                 break;
@@ -221,7 +269,9 @@ void cmd_proc(Hashmap *global, Hashmap *local, REG *m_reg, REG *s_reg, ByteStrea
                 break;
             
             case _SCOPE_START:
-                loop_through(global, local, m_reg, s_reg, bs, bsi,  id + 1);
+                //loop_through(global, local, m_reg, s_reg, bs, bsi,  id + 1);
+                // honestly not really sure what to do here...
+                // ill figure it out when the time comes
                 break;
             case _SCOPE_END:
                 break;
@@ -254,23 +304,29 @@ void cmd_proc(Hashmap *global, Hashmap *local, REG *m_reg, REG *s_reg, ByteStrea
 }
 
 //static inline __attribute__((always_inline)) 
-void con_proc(Hashmap *global, Hashmap *local, REG *m_reg, REG *s_reg, ByteStream *bs, ByteStreamIndex *bsi, int id)
+void con_proc(Hashmap *global, void **varlist, REG *m_reg, REG *s_reg, ByteStream *bs, ByteStreamIndex *bsi, int id)
 {
     CON *con = &bs->stream[id].data.con;
     
-    char *value = con->val;
+    VAR *var = alloc(sizeof(VAR));
+    var->datatype = con->datat;
+    var->val = con->val;
+    
     switch (con->datat) 
         {
             case _INT_:
+                sPUSH(s_reg, (void *)var);
                 break;
             case _STRING_:
+                sPUSH(s_reg, (void *)var);
                 break;
             case _FLOAT_:
+                sPUSH(s_reg, (void *)var);
                 break;
         }
 }
 
-void loop_through(Hashmap *global, Hashmap *local, REG *m_reg, REG *s_reg, ByteStream *bs, ByteStreamIndex *bsi,  int id)
+void loop_through(Hashmap *global, void **varlist, REG *m_reg, REG *s_reg, ByteStream *bs, ByteStreamIndex *bsi,  int id)
 {
     // at each one, we create a new hashmap.
     // that's because each 'loop_through' is 
@@ -284,11 +340,11 @@ void loop_through(Hashmap *global, Hashmap *local, REG *m_reg, REG *s_reg, ByteS
             
             switch (ins.isnt)
                 {
-                    case __CMD: // global,local, m_reg, s_reg, bs, int id
-                        cmd_proc(global, local, m_reg, s_reg, bs, bsi, i);
+                    case __CMD: // global, m_reg, s_reg, bs, int id
+                        cmd_proc(global, varlist, m_reg, s_reg, bs, bsi, i);
                         break;
                     case __CON:
-                        con_proc(global, local, m_reg, s_reg, bs, bsi, i);
+                        con_proc(global, varlist, m_reg, s_reg, bs, bsi, i);
                         break;
                     case __MEM:
                         printf("\n-->Hit MEM<--\n");
@@ -310,22 +366,32 @@ void pipeline(void *bytestream_bytestreamindex)
     
     // initialize each of the registers
     REG m_reg;
-    set_reg(&m_reg, M_REG_RES);
+    set_reg(&M_REG_BUCKET, &m_reg, REG_SCALE);
     
     // the side register or buffer
     REG s_reg;
-    set_reg(&s_reg, S_REG_RES);
-    debugp("helloooo");
+    set_reg(&S_REG_BUCKET, &s_reg, REG_SCALE);
+    
     // we set up the global variables hashmap
     Hashmap *global = alloc(sizeof(Hashmap));
     create_hashmap(global);
-    debugp("helloooo");
-    Hashmap *local = alloc(sizeof(Hashmap));
-    create_hashmap(local);
-    debugp("helloooo");
-    debugp("Going into variable_conversion");
-    variable_conversion(bs, bsi);
+    
+    // this converts normal variables into indexes
+    // for fast access from a list, rather than
+    // using a hashmap for everything
+    void **varlist = variable_conversion(bs, bsi);
     
     // main loop here
-    //loop_through(&global, &local, &m_reg, &s_reg, bs, bsi, 0);
+    loop_through(global, varlist, &m_reg, &s_reg, bs, bsi, 0);
+    
+    /*void *vval = alloc(sizeof(void *) + sizeof(uint8_t));
+    ((uint8_t *)vval)[0] = con->datat;
+    vval = (uint8_t *)vval + sizeof(uint8_t);
+    vval = con->val;*/
+    
+    VAR *var = varlist[0];
+    enum _DATATYPE_ datatype = var->datatype;
+    void *val = var->val;
+    
+    printf("\nLOADED VARIABLE:\nINDEX {0};\nTYPE {%s}\n WITH VALUE {%d}\n", data_types[datatype], *((int *)val));
 }

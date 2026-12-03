@@ -1627,3 +1627,61 @@ Fixed a little bug, but I'm like 80% sure it may introduce another? I'm not too 
 Hello, again. It's me. I was trying to sound like Mr. Robot right there. Anyways, I've fixed it or whatever. In the bytecode, when you have variables which aren't linkers or from classes, they use a faster way to load, which is to take an index, go to a pointer-to-pointer list, retrieve that pointer, and then you have your value. This will just be a much faster way toaccess variables like a = 5; rather than using a hashmap for EVERYTHING.
 
 I'm tired. Goodbye.
+
+### 14:21
+Today, I woke up late, took a shower, ate lunch, angered my mom, and now I'm coding. Time to lock in.
+
+### 16:58
+MY PROGRAM TOOK ITS FIRST BREATH! Here:
+
+PS C:\Users\jhorrg\Documents\C-Projects\MICRO> cmake -S . -B build
+-- Configuring done (0.1s)
+-- Generating done (0.0s)
+-- Build files have been written to: C:/Users/jhorrg/Documents/C-Projects/MICRO/build
+PS C:\Users\jhorrg\Documents\C-Projects\MICRO> cmake --build build
+[2/2] Linking C executable main.exe
+PS C:\Users\jhorrg\Documents\C-Projects\MICRO> ./build/main main.mcr
+
+COMPILER RESERVING      :       0.89KiB
+POTENTIAL UPTAKE        :       0.02MiB
+STACK: [PROGRAM]
+        STACK: [ASSIGNMENT]
+                NODE: [EQUAL]-------->[=]
+                NODE: [IDENTIFIER]--->[a]
+                NODE: [NUMBER]------->[5]
+
+
+======== COMPLETED BYTECODE TRANSLATION ========
+
+                SCOPE_START
+                5 INT,
+                PUSH
+                STO a,
+                SCOPE_END
+
+
+============= FUNCTIONS // CLASSES =============
+
+
+
+================================================
+
+
+HASHMAP RESERVING       :       1.25KiB
+
+HASHMAP RESERVING       :       1.25KiB
+saving: a at pos 12
+                SCOPE_START{0} ,
+                5 INT,
+                PUSH{0} ,
+                STO{0} a,
+                SCOPE_END{0} ,
+
+LOADED VARIABLE:
+INDEX 0;
+TYPE STACK
+ WITH VALUE 5
+
+this is the moment my programming language took its first breath! with the number 5!
+
+Now, it actually works. I changed some embedded void pointers with structs, so now 'TYPE' actually says 'INT' and whatnot, but how cool is that! This isn't its first words; print will be its first words. But this is its first breath! 

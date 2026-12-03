@@ -42,7 +42,7 @@ void *reg_alloc(Bucket *bucket, size_t size)
     // check if its been initalised
     if (heap->heap == NULL) return NULL;
 
-    // we check 'pad' the alloc_size
+    // we check 'pad' the alloc_size.
     //            the extra one is a 'header' that stores the size of the data
     size_t alloc_size = (size + 7) - ((size + 7) % 8) + 8;
 
@@ -50,12 +50,6 @@ void *reg_alloc(Bucket *bucket, size_t size)
     // check if there's enough room
     if (heap->offset + alloc_size > heap->size)
         {
-            // we create a new bucket
-            /*Heap new_heap;
-            new_heap.size = heap_incr;
-            new_heap.heap = malloc(new_heap.size);
-            new_heap.offset = alloc_size;
-            new_heap.roffset = alloc_size;*/
             bucket->boffset++;
             // we quickly check if there are too many buckets.
             // if so, we start overwriting the first bucket
@@ -139,7 +133,6 @@ void *grab(Bucket *bucket, int id)
 {
     Heap *heap = &bucket->buckets[bucket->boffset];
     return (void *)(((uint8_t *)heap->heap) + (heap->offset - heap->roffset - id));
-    //return (void *)(&((uint8_t *)heap->heap)[heap->offset - heap->roffset - id]);
 }
 
 static void _hfree(Heap *heap)

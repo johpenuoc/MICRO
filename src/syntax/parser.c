@@ -1290,7 +1290,7 @@ NodeMaster stack(List *tokens)
             // but if a new big appears, try removing this.
             // it will introduce another bug, but idk, good luck
             // future me 
-            amem(&mem, &memsz, _tokens, ptoken_cnt);
+            //amem(&mem, &memsz, _tokens, ptoken_cnt);
             switch (TOKEN_TYPE)
             {
                 case IDENTIFIER:
