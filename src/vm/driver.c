@@ -77,7 +77,17 @@ void variable_conversion(ByteStream *bs, ByteStreamIndex *bsi)
                                 {
                                     if (cmd->val == NULL) continue;
                                     if (cmd->flag == __CONSUME__) continue;
-                                    if (fetch(&hm, cmd->val, strlen(cmd->val)) != NULL) continue;
+                                    ID *fetched = fetch(&hm, cmd->val, strlen(cmd->val));
+                                    if (fetched != NULL) 
+                                        {                                        
+                                            printf("ITEM %s ALREADY STORED AT %lu\n", fetched->key, fetched->index);
+                                            
+                                            int *id = alloc(sizeof(int));
+                                            *id = fetched->index;
+                                            bs->stream[i].data.cmd.index = *id;
+                                            
+                                            continue;
+                                        }
                                     int *id = alloc(sizeof(int));
                                     *id = _id;
                                     store(&hm, cmd->val, strlen(cmd->val), (void *)id, _INT_, _id);
