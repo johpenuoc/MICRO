@@ -219,6 +219,68 @@ static inline void STO_in_var(REG *m_reg, void **varlist, int index)
     varlist[index] = top_item;
 }
 
+static inline void STO__CONSUME__(REG *m_reg)
+{
+    // we want to take the previous item from the main stack
+    // and store the item before that into that item.
+    
+    // like this:
+    // *m_reg[top].address = *m_reg[top - 1].address
+    
+    VAR *prev = (VAR *)m_reg->arr[m_reg->ptr - 1];
+    
+    
+    // though it depends on what the item is.
+    // it __CONSUME__ was used, then it's most
+    // likely a linker, so we check the type
+    
+    VAR *top = (VAR *)m_reg->arr[m_reg->ptr];
+    
+    switch(prev->datatype)
+        {
+            case _INT_:
+                *((int *)top->val) = *((int *)prev->val);
+                break;
+            case _STRING_:
+                top->val = strdup(prev->val);
+                break;
+            case _FLOAT_:
+                *((float *)top->val) = *((float *)prev->val);
+                break;
+                
+            /*case _LINKER_:
+                // 9/10 times it will go here.
+                // im not actually aware of any time it'd
+                // be otherwise, tbh
+                
+                // so this is an opened hashmap.
+                // specifically, the value it's holding
+                void *top = curr->val;
+                
+                // the void pointer here is an address to
+                // a VAR
+                /*VAR *top_var = (VAR *)top;
+                top_var->datatype = prev_item.datatype;
+                switch (prev_item.datatype)
+                    {
+                        case _INT_:
+                            *((int *)top_var->val) = *((int *)prev_item.val);
+                            break;
+                        case _FLOAT_:
+                            *((float *)top_var->val) = *((float *)prev_item.val);
+                            break;
+                        case _STRING_:
+                            top_var->val = strdup(prev_item.val);
+                            break;
+                    }
+                break;*/
+            
+            default:
+                // we'll put a generalized version here
+                break;
+        }
+}
+
 //static inline __attribute__((always_inline)) void cmd_proc(Hashmap *HM, REG *m_reg, REG *s_reg, CMD *cmd)
 void cmd_proc(Hashmap *global, void **varlist, REG *m_reg, REG *s_reg, ByteStream *bs, ByteStreamIndex *bsi, int id)
 {   
@@ -249,6 +311,7 @@ void cmd_proc(Hashmap *global, void **varlist, REG *m_reg, REG *s_reg, ByteStrea
                 switch (flag)
                     {
                         case __CONSUME__:
+                            STO__CONSUME__(m_reg);
                             break;
                         
                         default:

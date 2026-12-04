@@ -1315,6 +1315,13 @@ NodeMaster stack(List *tokens)
                             NodeMaster mstack = parse_assignment(_tokens, ptoken_cnt, &mem, &memsz);
                             // append it to the stack   
                             sto_mstack(&_stack, &stacksz, &mstack);
+                            
+                            // ========================
+                            // ========================
+                            // THIS FIXED A STUPID BUG
+                            // ========================
+                            // ========================
+                            token_cnt--;
                         }
                     else if (NEXT_TOKEN_TYPE == DECIMAL)
                         {

@@ -1685,3 +1685,7 @@ TYPE STACK
 this is the moment my programming language took its first breath! with the number 5!
 
 Now, it actually works. I changed some embedded void pointers with structs, so now 'TYPE' actually says 'INT' and whatnot, but how cool is that! This isn't its first words; print will be its first words. But this is its first breath! 
+
+## 4/12/26
+### 9:51
+It's the next day now. I'm feeling pretty good about the next stages of my language, but I've already got a plan for the future: even if it's a bit hacky, I need to get a working model of my language finished from start to end. Then, I'm going to learn rust (I've been reading on the language and it sounds great!) and attempt to port the language over. It'll be difficult, but I think it's a decent idea.
