@@ -487,14 +487,24 @@ void bytecode_operation(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMas
     enum _TYPE_ cond1_type = (condition1.utype == NODES) ? condition1.UNION.Nodes.type : condition1.UNION.Node.type; 
     enum _TYPE_ cond2_type = (condition2.utype == NODES) ? condition2.UNION.Nodes.type : condition2.UNION.Node.type;
     
-    if (cond1_type == EXPRESSION) 
+    /*if (cond1_type == EXPRESSION) 
         {
             condition1 = stack->UNION.Nodes.nodes[1].UNION.Nodes.nodes[0];
             cond1_type = (condition1.utype == NODES) ? condition1.UNION.Nodes.type : condition1.UNION.Node.type; 
         }
     if (cond2_type == EXPRESSION) 
         {
-            condition2 = stack->UNION.Nodes.nodes[1].UNION.Nodes.nodes[0];
+            condition2 = stack->UNION.Nodes.nodes[2].UNION.Nodes.nodes[0];
+            cond2_type = (condition2.utype == NODES) ? condition2.UNION.Nodes.type : condition2.UNION.Node.type; 
+        }*/
+    while (cond1_type == EXPRESSION)
+        {
+            condition1 = stack->UNION.Nodes.nodes[1].UNION.Nodes.nodes[0];
+            cond1_type = (condition1.utype == NODES) ? condition1.UNION.Nodes.type : condition1.UNION.Node.type; 
+        }
+    while (cond2_type == EXPRESSION)
+        {
+            condition2 = stack->UNION.Nodes.nodes[2].UNION.Nodes.nodes[0];
             cond2_type = (condition2.utype == NODES) ? condition2.UNION.Nodes.type : condition2.UNION.Node.type; 
         }
     
@@ -923,6 +933,17 @@ void bytecode_subcondition(NodeMaster *stack, ByteStream *bs,  Genmem *gem, Node
     enum _TYPE_ cond1_type = (condition1.utype == NODES) ? condition1.UNION.Nodes.type : condition1.UNION.Node.type; 
     enum _TYPE_ cond2_type = (condition2.utype == NODES) ? condition2.UNION.Nodes.type : condition2.UNION.Node.type;
     
+    while (cond1_type == EXPRESSION)
+        {
+            condition1 = stack->UNION.Nodes.nodes[1].UNION.Nodes.nodes[0];
+            cond1_type = (condition1.utype == NODES) ? condition1.UNION.Nodes.type : condition1.UNION.Node.type; 
+        }
+    while (cond2_type == EXPRESSION)
+        {
+            condition2 = stack->UNION.Nodes.nodes[2].UNION.Nodes.nodes[0];
+            cond2_type = (condition2.utype == NODES) ? condition2.UNION.Nodes.type : condition2.UNION.Node.type; 
+        }
+    
     switch (cond1_type)
         {
             case ID_LINKER:
@@ -947,9 +968,13 @@ void bytecode_subcondition(NodeMaster *stack, ByteStream *bs,  Genmem *gem, Node
                 Instruction push = CMDcreate_isn(_PUSH, "", __NOFLAG__);
                 ai_stream(bs, &push);
                 break;
+            case OPERATION:
+                bytecode_operation(&condition1, bs, gem, genm, bsi);
+                break;
             case FUNCTION_CALL:
                 break;  
         }
+    printf("cond something idk: %s\n", type_names[cond2_type]);
     
     switch (cond2_type)
         {
@@ -974,6 +999,9 @@ void bytecode_subcondition(NodeMaster *stack, ByteStream *bs,  Genmem *gem, Node
                 Instruction push = CMDcreate_isn(_PUSH, "", __NOFLAG__);
                 ai_stream(bs, &push);
                 break;
+            case OPERATION:
+                bytecode_operation(&condition2, bs, gem, genm, bsi);
+                break;
             case FUNCTION_CALL:
                 break; 
         }
@@ -997,8 +1025,7 @@ void bytecode_subcondition(NodeMaster *stack, ByteStream *bs,  Genmem *gem, Node
                 cmd_type = _EQUIV;
                 break;
         }
-    
-    debugp("hellooooo");
+        
     Instruction oper_cmd = CMDcreate_isn(cmd_type, "", __NOFLAG__);
     ai_stream(bs, &oper_cmd);   
     Instruction push = CMDcreate_isn(_PUSH, "", __NOFLAG__);
@@ -1016,7 +1043,7 @@ void bytecode_condition(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMas
             NodeMaster node = stack->UNION.Nodes.nodes[i];
             
             enum _TYPE_ node_type = (node.utype == NODES) ? node.UNION.Nodes.type : node.UNION.Node.type; 
-            
+
             //if (node_type == EXPRESSION) node = stack->UNION.Nodes.nodes[i].UNION.Nodes.nodes[0];
             switch (node_type)
                 {

@@ -370,6 +370,10 @@ static inline void reg_OPERATION(REG *m_reg, REG *s_reg, enum _COMMAND_ operatio
     // because after every ADD is a PUSH
     sPUSH(s_reg, result);
     
+    // remember, whenever you do an operation or something,
+    // the VM must 'consume' the values that it uses
+    printf("CONSUMING -2 M_REG\n");
+    m_reg->ptr -= 2;
 }
 
 //           *convert to true or false
@@ -449,7 +453,26 @@ void cmd_proc(Hashmap *global, VAR *varlist, REG *m_reg, REG *s_reg, ByteStream 
     void *cmd_val = cmd->val;
     enum _FLAG_ flag = cmd->flag;
     int index = cmd->index;
-    printf("\n:::: \t%s \t::::\n", cmdt_types[cmdt]);
+    //printf("> %s", cmdt_types[cmdt]);
+    printf("m_reg[PTR] %d\n", m_reg->ptr);
+    for (int i = 0; i < m_reg->ptr; ++ i)
+        {
+            VAR v = *m_reg->arr[i];
+            switch (v.norm.datatype)
+                {
+                    case _INT_:
+                        printf("m_reg[%d] %d %s\n", i, *((int *)v.norm.val), data_types[v.norm.datatype]);
+                        break;
+                    
+                    case _FLOAT_:
+                        printf("m_reg[%d] %f %s\n", i, *((float *)v.norm.val), data_types[v.norm.datatype]);
+                        break;
+                        
+                    case _STRING_:
+                        printf("m_reg[%d] %s %s\n", i, (char *)v.norm.val, data_types[v.norm.datatype]);
+                        break;
+                }
+        }
     switch (cmdt) 
         {
             case _ADD:
@@ -509,7 +532,6 @@ void cmd_proc(Hashmap *global, VAR *varlist, REG *m_reg, REG *s_reg, ByteStream 
                 VAR *var = alloc(sizeof(VAR));
                 var->cmdt = cmdt;
                 sPUSH(s_reg, var);
-                //PUSH(m_reg, s_reg);
                 break;
             
             case _JUMP_IF_TRUE:

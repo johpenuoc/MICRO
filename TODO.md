@@ -1756,3 +1756,25 @@ Continuing development.
 Okidokie. I'm back after a fair bit of coding. As it stands, you can now have if statements with simple conditions inside, but I'm unsure on how it's working? Not the actual logic that evaluates a condition and goes from there, but I mean how it's getting the GT (greater than) command onto the s_reg and then onto the m_reg with only PUSH?? It's acting really strange. I genuinely have no idea. It's working but IDK how.
 
 Nevermind. Just had a skim read and somehow noticed it. I was PUSHing twice. Oops. Stuck on a problem for like 45 minutes and it's because of THAT. Anyways, yeah you can have if statements now. How it works with more complex conditions? Idk, I'll test it another day. Great progress so far though!
+
+### 22:42
+DONT IGNORE!! ================ IMPORTANT ====================
+DONT IGNORE!! ================ IMPORTANT ====================
+DONT IGNORE!! ================ IMPORTANT ====================
+DONT IGNORE!! ================ IMPORTANT ====================
+DONT IGNORE!! ================ IMPORTANT ====================
+DONT IGNORE!! ================ IMPORTANT ====================
+DONT IGNORE!! ================ IMPORTANT ====================
+I took a break and walked to buy a dr pepper. Anyways, in the compiler, I need to combine bytecode_subcondition and bytecode_operation. Just for future me.
+DONT IGNORE!! ================ IMPORTANT ====================
+DONT IGNORE!! ================ IMPORTANT ====================
+DONT IGNORE!! ================ IMPORTANT ====================
+DONT IGNORE!! ================ IMPORTANT ====================
+DONT IGNORE!! ================ IMPORTANT ====================
+DONT IGNORE!! ================ IMPORTANT ====================
+DONT IGNORE!! ================ IMPORTANT ====================
+
+### 23:19
+Okidokie, the conditions thingy is working, but apparently if you try and add a float to an int or whatever, it doesn't like that. I can see in my code where I've went wrong, but I'm going home to get into bed. Pretty alright coding today though!
+
+Goodnight.
