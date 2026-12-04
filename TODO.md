@@ -1746,3 +1746,13 @@ d = 4;
 c = ((a + b + 1) * 2) / d;
 
 It outputted 7!! INSANE!
+
+### 18:39
+I'm back. I'm feeling pretty good about the VM. I know there's probably many problems in my bytecode generation, probably my parser too, but I think I should be able to get a hacky-working model going!
+
+Continuing development.
+
+### 21:31
+Okidokie. I'm back after a fair bit of coding. As it stands, you can now have if statements with simple conditions inside, but I'm unsure on how it's working? Not the actual logic that evaluates a condition and goes from there, but I mean how it's getting the GT (greater than) command onto the s_reg and then onto the m_reg with only PUSH?? It's acting really strange. I genuinely have no idea. It's working but IDK how.
+
+Nevermind. Just had a skim read and somehow noticed it. I was PUSHing twice. Oops. Stuck on a problem for like 45 minutes and it's because of THAT. Anyways, yeah you can have if statements now. How it works with more complex conditions? Idk, I'll test it another day. Great progress so far though!

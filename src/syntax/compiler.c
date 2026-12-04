@@ -994,9 +994,11 @@ void bytecode_subcondition(NodeMaster *stack, ByteStream *bs,  Genmem *gem, Node
                 cmd_type = _LTET;
                 break;
             case EQUIVALENT:
+                cmd_type = _EQUIV;
                 break;
         }
     
+    debugp("hellooooo");
     Instruction oper_cmd = CMDcreate_isn(cmd_type, "", __NOFLAG__);
     ai_stream(bs, &oper_cmd);   
     Instruction push = CMDcreate_isn(_PUSH, "", __NOFLAG__);
@@ -1014,6 +1016,8 @@ void bytecode_condition(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMas
             NodeMaster node = stack->UNION.Nodes.nodes[i];
             
             enum _TYPE_ node_type = (node.utype == NODES) ? node.UNION.Nodes.type : node.UNION.Node.type; 
+            
+            //if (node_type == EXPRESSION) node = stack->UNION.Nodes.nodes[i].UNION.Nodes.nodes[0];
             switch (node_type)
                 {
                     // NODES cases
@@ -1024,8 +1028,8 @@ void bytecode_condition(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMas
                         bytecode_not(node.UNION.Nodes.nodes, bs, gem, genm, bsi);
                         break;
                     case EXPRESSION:
-                        //bytecode_condition(&node, bs,  gem, genm, bsi);
-                        continue;
+                        bytecode_condition(&node, bs,  gem, genm, bsi);
+                        break;
                     case OPERATION:
                         bytecode_subcondition(&node, bs, gem, genm, bsi);
                         break;

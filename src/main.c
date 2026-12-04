@@ -85,6 +85,11 @@ int main(int argc, char **argv)
     Token *token = (Token *)(token_list.element);
     fclose(file);
     
+    for (int i = 0; i < token_list.length - 1; ++i)
+        {
+            printf("[%s] \t %s\n", type_names[token[i].type], token[i].stor);
+        }
+    
     NodeMaster _stack = stack(&token_list);
     
     // this is just for printing

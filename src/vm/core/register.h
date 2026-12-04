@@ -9,10 +9,16 @@
 extern Bucket M_REG_BUCKET;
 extern Bucket S_REG_BUCKET;
 
-typedef struct
+typedef union
 {
-    enum _DATATYPE_ datatype;
-    void *val;
+    
+    struct 
+    {
+        enum _DATATYPE_ datatype;
+        void *val;   
+    } norm;
+    
+    enum _COMMAND_ cmdt;
     
 } VAR;
 

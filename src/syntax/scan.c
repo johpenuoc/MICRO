@@ -114,8 +114,17 @@ void is_float(Token *tokens, int *token_cnt)
             if (prevt == NUMBER && currt == DECIMAL && nextt == NUMBER)
                 {
                     char **tstor = &(tokens[i - 1].stor);
-                    int len = strlen(*tstor);
-                    number = alloc(len);
+                    char **tstor2 = &(tokens[i + 1].stor);
+                    int len1 = strlen(*tstor);
+                    int len2 = 1;
+                    int len3 = strlen(*tstor2);
+                    
+                    *tstor = ralloc(*tstor, len1 + len2 + len3 + 1);
+                    *(*tstor + 1) = '.';
+                    for (int i = 0; i < len3; ++i) memcpy(*tstor + 2 + i, *tstor2 + i, 1);
+                    *(*tstor + len1 + 1 + len3 + 1) = '\0';
+                    printf("FLOATTTT: %s\n", *tstor);
+                    /*number = alloc(len);
                 
                     for (int j = 0; j < len; ++j) number[j] = (*tstor)[j];
                     
@@ -131,10 +140,12 @@ void is_float(Token *tokens, int *token_cnt)
                     len += str2_len;
                     number[len] = '\0';
                     
-                    *tstor = ralloc(*tstor, sizeof(char) * len);
-                    strcpy(*tstor, number);
+                    *tstor = ralloc(*tstor, len);
+                    strcpy(*tstor, number);*/
                     shift_down(tokens, i + 1, 2, (*token_cnt));
                     (*token_cnt) -= 2;
+                    
+                    //printf("FLOAT NUMBER IN SCAN is_float: %s\n", number);
                     
                     //free(number);
                     

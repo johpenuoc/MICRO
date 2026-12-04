@@ -2,6 +2,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 
 #include "src/vm/driver.h"
 
@@ -12,8 +13,6 @@
 #include "src/vm/core/register.h"
 
 #define REG_SCALE (1024l * 10l) 
-
-void loop_through(Hashmap *global, VAR *varlist, REG *m_reg, REG *s_reg, ByteStream *bs, ByteStreamIndex *bsi,  int id);
 
 
 VAR *variable_conversion(ByteStream *bs, ByteStreamIndex *bsi)
@@ -171,6 +170,7 @@ VAR *variable_conversion(ByteStream *bs, ByteStreamIndex *bsi)
 // self-explanitory
 static inline void sPUSH(REG *s_reg, VAR *val)
 {
+    //printf("sPUSHing: %d %s\n", *((int *)val->norm.val), data_types[val->norm.datatype]);
     s_reg->arr[s_reg->ptr] = val;
     
     s_reg->ptr++;
@@ -245,6 +245,7 @@ static inline void STO__CONSUME__(REG *m_reg)
 // LOAD automatically puts the variable on the side register (s_reg)
 static inline void LOAD_fast_var(REG *s_reg, VAR *varlist, int index)
 {    
+    printf("INDEX: %d\n", index);
     sPUSH(s_reg, &varlist[index]);
 }
 
@@ -262,15 +263,15 @@ static inline void apply_operation(VAR *item_1, VAR *item_2, VAR *result, enum _
                     switch (datatype)
                         {
                             case _INT_:
-                                result->val = alloc(sizeof(int));
-                                *((int *)result->val) = *((int *)item_1->val) + *((int *)item_2->val);
-                                result->datatype = _INT_;
+                                result->norm.val = alloc(sizeof(int));
+                                *((int *)result->norm.val) = *((int *)item_1->norm.val) + *((int *)item_2->norm.val);
+                                result->norm.datatype = _INT_;
                                 break;
                                 
                             case _FLOAT_:
-                                result->val = alloc(sizeof(float));
-                                *((float *)result->val) = *((float *)item_1->val) + *((float *)item_2->val);
-                                result->datatype = _FLOAT_;
+                                result->norm.val = alloc(sizeof(float));
+                                *((float *)result->norm.val) = *((float *)item_1->norm.val) + *((float *)item_2->norm.val);
+                                result->norm.datatype = _FLOAT_;
                                 break;
                         }
                 }
@@ -281,15 +282,15 @@ static inline void apply_operation(VAR *item_1, VAR *item_2, VAR *result, enum _
                     switch (datatype)
                         {
                             case _INT_:
-                                result->val = alloc(sizeof(int));
-                                *((int *)result->val) = *((int *)item_1->val) - *((int *)item_2->val);
-                                result->datatype = _INT_;
+                                result->norm.val = alloc(sizeof(int));
+                                *((int *)result->norm.val) = *((int *)item_1->norm.val) - *((int *)item_2->norm.val);
+                                result->norm.datatype = _INT_;
                                 break;
                                 
                             case _FLOAT_:
-                                result->val = alloc(sizeof(float));
-                                *((float *)result->val) = *((float *)item_1->val) - *((float *)item_2->val);
-                                result->datatype = _FLOAT_;
+                                result->norm.val = alloc(sizeof(float));
+                                *((float *)result->norm.val) = *((float *)item_1->norm.val) - *((float *)item_2->norm.val);
+                                result->norm.datatype = _FLOAT_;
                                 break;
                         }
                 }
@@ -300,15 +301,15 @@ static inline void apply_operation(VAR *item_1, VAR *item_2, VAR *result, enum _
                     switch (datatype)
                         {
                             case _INT_:
-                                result->val = alloc(sizeof(int));
-                                *((int *)result->val) = *((int *)item_1->val) * *((int *)item_2->val);
-                                result->datatype = _INT_;
+                                result->norm.val = alloc(sizeof(int));
+                                *((int *)result->norm.val) = *((int *)item_1->norm.val) * *((int *)item_2->norm.val);
+                                result->norm.datatype = _INT_;
                                 break;
                                 
                             case _FLOAT_:
-                                result->val = alloc(sizeof(float));
-                                *((float *)result->val) = *((float *)item_1->val) * *((float *)item_2->val);
-                                result->datatype = _FLOAT_;
+                                result->norm.val = alloc(sizeof(float));
+                                *((float *)result->norm.val) = *((float *)item_1->norm.val) * *((float *)item_2->norm.val);
+                                result->norm.datatype = _FLOAT_;
                                 break;
                         }
                 }
@@ -319,15 +320,15 @@ static inline void apply_operation(VAR *item_1, VAR *item_2, VAR *result, enum _
                     switch (datatype)
                         {
                             case _INT_:
-                                result->val = alloc(sizeof(int));
-                                *((int *)result->val) = *((int *)item_1->val) / *((int *)item_2->val);
-                                result->datatype = _INT_;
+                                result->norm.val = alloc(sizeof(int));
+                                *((int *)result->norm.val) = *((int *)item_1->norm.val) / *((int *)item_2->norm.val);
+                                result->norm.datatype = _INT_;
                                 break;
                                 
                             case _FLOAT_:
-                                result->val = alloc(sizeof(float));
-                                *((float *)result->val) = *((float *)item_1->val) / *((float *)item_2->val);
-                                result->datatype = _FLOAT_;
+                                result->norm.val = alloc(sizeof(float));
+                                *((float *)result->norm.val) = *((float *)item_1->norm.val) / *((float *)item_2->norm.val);
+                                result->norm.datatype = _FLOAT_;
                                 break;
                         }
                 }
@@ -353,8 +354,8 @@ static inline void reg_OPERATION(REG *m_reg, REG *s_reg, enum _COMMAND_ operatio
     VAR *result = alloc(sizeof(VAR));
     
     enum _DATATYPE_ op_datatype;
-    if (item_1->datatype == _FLOAT_ || item_2->datatype == _FLOAT_) op_datatype = _FLOAT_;
-    else if (item_1->datatype != _STRING_ && item_2->datatype != _STRING_) op_datatype = _INT_;
+    if (item_1->norm.datatype == _FLOAT_ || item_2->norm.datatype == _FLOAT_) op_datatype = _FLOAT_;
+    else if (item_1->norm.datatype != _STRING_ && item_2->norm.datatype != _STRING_) op_datatype = _INT_;
     else
         {
             // later on, I will create a function which
@@ -371,15 +372,84 @@ static inline void reg_OPERATION(REG *m_reg, REG *s_reg, enum _COMMAND_ operatio
     
 }
 
+//           *convert to true or false
+static inline bool convert_to_tf(VAR *var_1, VAR *var_2, enum _COMMAND_ cmdt)
+{
+    if (var_1->norm.datatype == _INT_ && var_2->norm.datatype == _INT_)
+        {
+            int i1 = *((int *)var_1->norm.val);
+            int i2 = *((int *)var_2->norm.val);
+            switch (cmdt)
+                {
+                    case _GT: return i1 > i2;
+                    case _LT: return i1 < i2;
+                    case _GTET: return i1 >= i2;
+                    case _LTET: return i1 <= i2;
+                    case _EQUIV: return i1 == i2;
+                }
+        }
+    else if (var_1->norm.datatype == _INT_ && var_2->norm.datatype == _FLOAT_)
+        {
+            int i1 = *((int *)var_1->norm.val);
+            float i2 = *((float *)var_2->norm.val);
+            switch (cmdt)
+                {
+                    case _GT: return i1 > i2;
+                    case _LT: return i1 < i2;
+                    case _GTET: return i1 >= i2;
+                    case _LTET: return i1 <= i2;
+                    case _EQUIV: return i1 == i2;
+                }
+        }
+    else if (var_1->norm.datatype == _FLOAT_ && var_2->norm.datatype == _INT_)
+        {
+            int i1 = *((float *)var_1->norm.val);
+            float i2 = *((int *)var_2->norm.val);
+            switch (cmdt)
+                {
+                    case _GT: return i1 > i2;
+                    case _LT: return i1 < i2;
+                    case _GTET: return i1 >= i2;
+                    case _LTET: return i1 <= i2;
+                    case _EQUIV: return i1 == i2;
+                }
+        } // a.k.a, they're both strings
+    else if (var_1->norm.datatype == var_2->norm.datatype)
+        {
+            return strcmp((char *)var_1, (char *)var_2) == 0;
+        }
+    else
+        {
+            printf("Comparing of _STRING_ to non-_STRING_ is invalid.\n");
+            printf("Types: %s | %s\n", data_types[var_1->norm.datatype], data_types[var_2->norm.datatype]);
+            exit(EXIT_FAILURE);
+        }
+}
+
+static inline void JIFF(REG *m_reg, REG *s_reg, int jump_amnt, int *bytecode_address)
+{
+    enum _COMMAND_ cmdt = (*((VAR *)m_reg->arr[m_reg->ptr - 1])).cmdt;
+    VAR *var_1 = m_reg->arr[m_reg->ptr - 2];
+    VAR *var_2 = m_reg->arr[m_reg->ptr - 3];
+    printf("JIFF val1: %s\n", cmdt_types[cmdt]);
+    //printf("idk: %s\n", cmdt_types[var_1->cmdt]);
+    printf("JIFF val2: %f\n", *((float *)var_1->norm.val));
+    printf("JIFF val3: %d\n", *((int *)var_2->norm.val));
+    bool tf = convert_to_tf(var_1, var_2, cmdt);
+    
+    if (tf) *bytecode_address += jump_amnt;
+}
+
 //static inline __attribute__((always_inline)) void cmd_proc(Hashmap *HM, REG *m_reg, REG *s_reg, CMD *cmd)
-void cmd_proc(Hashmap *global, VAR *varlist, REG *m_reg, REG *s_reg, ByteStream *bs, ByteStreamIndex *bsi, int id)
+void cmd_proc(Hashmap *global, VAR *varlist, REG *m_reg, REG *s_reg, ByteStream *bs, ByteStreamIndex *bsi, int *bytecode_address)
 {   
-    CMD *cmd = &bs->stream[id].data.cmd;
+    CMD *cmd = &bs->stream[*bytecode_address].data.cmd;
     
     enum _COMMAND_ cmdt = cmd->cmdt;
-    char *idval = cmd->val;
+    void *cmd_val = cmd->val;
     enum _FLAG_ flag = cmd->flag;
     int index = cmd->index;
+    printf("\n:::: \t%s \t::::\n", cmdt_types[cmdt]);
     switch (cmdt) 
         {
             case _ADD:
@@ -432,19 +502,20 @@ void cmd_proc(Hashmap *global, VAR *varlist, REG *m_reg, REG *s_reg, ByteStream 
             case _INVERSE:
                 break;
             case _GT:
-                break;
             case _LT:
-                break;
             case _GTET:
-                break;
             case _LTET:
-                break;
             case _EQUIV:
+                VAR *var = alloc(sizeof(VAR));
+                var->cmdt = cmdt;
+                sPUSH(s_reg, var);
+                //PUSH(m_reg, s_reg);
                 break;
             
             case _JUMP_IF_TRUE:
                 break;
             case _JUMP_IF_FALSE:
+                JIFF(m_reg, s_reg, *((int *)cmd_val), bytecode_address);
                 break;
             case _JUMP:
                 break;
@@ -454,12 +525,14 @@ void cmd_proc(Hashmap *global, VAR *varlist, REG *m_reg, REG *s_reg, ByteStream 
             case _IMPORT:
                 break;
         }
+    
+    printf("\n");
 }
 
 //static inline __attribute__((always_inline)) 
-void con_proc(Hashmap *global, VAR *varlist, REG *m_reg, REG *s_reg, ByteStream *bs, ByteStreamIndex *bsi, int id)
+void con_proc(Hashmap *global, VAR *varlist, REG *m_reg, REG *s_reg, ByteStream *bs, ByteStreamIndex *bsi, int *bytecode_address)
 {
-    CON *con = &bs->stream[id].data.con;
+    CON *con = &bs->stream[*bytecode_address].data.con;
     
     if (con->index > 0)
         {
@@ -468,8 +541,8 @@ void con_proc(Hashmap *global, VAR *varlist, REG *m_reg, REG *s_reg, ByteStream 
     else
         {
             VAR *var = alloc(sizeof(VAR));
-            var->datatype = con->datat;
-            var->val = con->val;
+            var->norm.datatype = con->datat;
+            var->norm.val = con->val;
             
             sPUSH(s_reg, var);
             
@@ -488,25 +561,20 @@ void con_proc(Hashmap *global, VAR *varlist, REG *m_reg, REG *s_reg, ByteStream 
         }
 }
 
-void loop_through(Hashmap *global, VAR *varlist, REG *m_reg, REG *s_reg, ByteStream *bs, ByteStreamIndex *bsi,  int id)
-{
-    // at each one, we create a new hashmap.
-    // that's because each 'loop_through' is 
-    // basically (execute SCOPE_START)
-    //Hashmap _local;
-    //create_hashmap(&_local);
-    
-    for (int i = id; i < bs->streamln; ++i)
-        {   
-            Instruction ins = bs->stream[i];
+void loop_through(Hashmap *global, VAR *varlist, REG *m_reg, REG *s_reg, ByteStream *bs, ByteStreamIndex *bsi)
+{        
+    int bytecode_address = 0;
+    while (bytecode_address < bs->streamln)
+        {
+            Instruction ins = bs->stream[bytecode_address];
             
             switch (ins.isnt)
                 {
                     case __CMD: // global, m_reg, s_reg, bs, int id
-                        cmd_proc(global, varlist, m_reg, s_reg, bs, bsi, i);
+                        cmd_proc(global, varlist, m_reg, s_reg, bs, bsi, &bytecode_address);
                         break;
                     case __CON:
-                        con_proc(global, varlist, m_reg, s_reg, bs, bsi, i);
+                        con_proc(global, varlist, m_reg, s_reg, bs, bsi, &bytecode_address);
                         break;
                     case __MEM:
                         printf("\n-->Hit MEM<--\n");
@@ -516,6 +584,8 @@ void loop_through(Hashmap *global, VAR *varlist, REG *m_reg, REG *s_reg, ByteStr
                     default:
                         __builtin_unreachable();
                 }
+            
+            bytecode_address++;
         }
 }
 
@@ -544,16 +614,16 @@ void pipeline(void *bytestream_bytestreamindex)
     VAR *varlist = variable_conversion(bs, bsi);
     
     // main loop here
-    loop_through(global, varlist, &m_reg, &s_reg, bs, bsi, 0);
+    loop_through(global, varlist, &m_reg, &s_reg, bs, bsi);
     
     /*void *vval = alloc(sizeof(void *) + sizeof(uint8_t));
     ((uint8_t *)vval)[0] = con->datat;
     vval = (uint8_t *)vval + sizeof(uint8_t);
     vval = con->val;*/
     
-    VAR var = varlist[4];
-    enum _DATATYPE_ datatype = var.datatype;
-    void *val = var.val;
+    VAR var = varlist[5];
+    enum _DATATYPE_ datatype = var.norm.datatype;
+    void *val = var.norm.val;
     
     printf("\nLOADED VARIABLE:\nINDEX {1};\nTYPE {%s}\n WITH VALUE {%d}\n", data_types[datatype], *((int *)val));
 }
