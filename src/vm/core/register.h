@@ -11,7 +11,14 @@ extern Bucket S_REG_BUCKET;
 
 typedef struct
 {
-    void **arr;
+    enum _DATATYPE_ datatype;
+    void *val;
+    
+} VAR;
+
+typedef struct
+{
+    VAR **arr;
     int ptr;
     size_t size;
     

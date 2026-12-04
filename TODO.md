@@ -1689,3 +1689,60 @@ Now, it actually works. I changed some embedded void pointers with structs, so n
 ## 4/12/26
 ### 9:51
 It's the next day now. I'm feeling pretty good about the next stages of my language, but I've already got a plan for the future: even if it's a bit hacky, I need to get a working model of my language finished from start to end. Then, I'm going to learn rust (I've been reading on the language and it sounds great!) and attempt to port the language over. It'll be difficult, but I think it's a decent idea.
+
+### 13:51
+I went onto coding for about an hour thirty after that. I did get a little done, but since I've had lunch and whatnot.
+
+There is a memory bug in my code. I hate these things... Idk whether I like C or not... It's a love-hate thing.
+
+### 15:19
+I've been sitting here staring at this code, changing things around (actually for the better) yet this STUPID MEMORY BUG WONT LEAVE ME ALONE!!!
+
+### 15:21
+Just after saying that... I fixed it xD I'm not quite sure why, but apparently changing
+
+m_reg->arr[m_reg->ptr - 1] = m_reg->arr[m_reg->ptr - 2];
+
+over to
+
+m_reg->ptr--;
+
+fixed it? I'm not sure how... but there you go!
+
+Wait, nevermind. It just works more often now. So I'm assuming that there are more than one memory bugs lying around. Anyways, yippe I think?
+
+Wiat, what am I even saying? That logic is in a function that wasn't even being called... I'm actually going insane.
+
+### 15:30
+Okidokie I've actually fixed the bug now. CON has an index child, which I never initialized to -1 in the compiler. Oops.
+
+### 15:47
+I've added a little reg_ADD function. It crashes the code, but operations like this should be fairly straightforward? We'll see... maybe I'll be plagued by tiredness, staring at a screen with no thoughts in my head, and a memory bug.
+
+### 15:55
+Figured it out. Anyways, it can now add numbers! How many in a row? Idk, I've tested it with
+
+a = 5;
+b = a + 11;
+
+It outputted 16! So the math checks out.
+
+Gonna try a more complex example now.
+
+### 15:58
+There's a problem with the bytecode generation... I'm going to END IT I SWEAR.
+
+### 16:03
+Thank s to my genius, I've fixed it with a little recusion. It's all okay... AND IT WORKS WITH ADDING NUMBERS IN SEQUENCE LETS GOOOOO.
+
+### 16:18
+OKAY!! You can dofull expression now!!! It'll evaluate them properly!! Here:
+
+a = 5;
+b = 8;
+
+d = 4;
+
+c = ((a + b + 1) * 2) / d;
+
+It outputted 7!! INSANE!
