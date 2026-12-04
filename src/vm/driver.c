@@ -247,38 +247,23 @@ static inline void STO__CONSUME__(REG *m_reg)
             case _FLOAT_:
                 *((float *)top->val) = *((float *)prev->val);
                 break;
-                
-            /*case _LINKER_:
-                // 9/10 times it will go here.
-                // im not actually aware of any time it'd
-                // be otherwise, tbh
-                
-                // so this is an opened hashmap.
-                // specifically, the value it's holding
-                void *top = curr->val;
-                
-                // the void pointer here is an address to
-                // a VAR
-                /*VAR *top_var = (VAR *)top;
-                top_var->datatype = prev_item.datatype;
-                switch (prev_item.datatype)
-                    {
-                        case _INT_:
-                            *((int *)top_var->val) = *((int *)prev_item.val);
-                            break;
-                        case _FLOAT_:
-                            *((float *)top_var->val) = *((float *)prev_item.val);
-                            break;
-                        case _STRING_:
-                            top_var->val = strdup(prev_item.val);
-                            break;
-                    }
-                break;*/
             
             default:
                 // we'll put a generalized version here
+                // (maybe, probably not though, actually)
                 break;
         }
+}
+
+// LOAD automatically puts the variable on the side register (s_reg)
+static inline void LOAD_fast_var(REG *s_reg, void **varlist, int index)
+{    
+    sPUSH(s_reg, varlist[index]);
+}
+
+static inline void LOAD_hash()
+{
+    
 }
 
 //static inline __attribute__((always_inline)) void cmd_proc(Hashmap *HM, REG *m_reg, REG *s_reg, CMD *cmd)
@@ -327,6 +312,8 @@ void cmd_proc(Hashmap *global, void **varlist, REG *m_reg, REG *s_reg, ByteStrea
                 break;
             
             case _LOAD:
+                if (index > -1) LOAD_fast_var(s_reg, varlist, index);
+                else LOAD_hash();
                 break;
             case _LOAD_SEQ:
                 break;
@@ -371,21 +358,29 @@ void con_proc(Hashmap *global, void **varlist, REG *m_reg, REG *s_reg, ByteStrea
 {
     CON *con = &bs->stream[id].data.con;
     
-    VAR *var = alloc(sizeof(VAR));
-    var->datatype = con->datat;
-    var->val = con->val;
-    
-    switch (con->datat) 
+    if (con->index > -1)
         {
-            case _INT_:
-                sPUSH(s_reg, (void *)var);
-                break;
-            case _STRING_:
-                sPUSH(s_reg, (void *)var);
-                break;
-            case _FLOAT_:
-                sPUSH(s_reg, (void *)var);
-                break;
+            VAR *var = varlist[con->index];
+            sPUSH(s_reg, (void *)var);
+        }
+    else
+        {
+            VAR *var = alloc(sizeof(VAR));
+            var->datatype = con->datat;
+            var->val = con->val;
+            
+            switch (con->datat) 
+                {
+                    case _INT_:
+                        sPUSH(s_reg, (void *)var);
+                        break;
+                    case _STRING_:
+                        sPUSH(s_reg, (void *)var);
+                        break;
+                    case _FLOAT_:
+                        sPUSH(s_reg, (void *)var);
+                        break;
+                }
         }
 }
 
@@ -452,9 +447,9 @@ void pipeline(void *bytestream_bytestreamindex)
     vval = (uint8_t *)vval + sizeof(uint8_t);
     vval = con->val;*/
     
-    VAR *var = varlist[0];
+    VAR *var = varlist[1];
     enum _DATATYPE_ datatype = var->datatype;
     void *val = var->val;
     
-    printf("\nLOADED VARIABLE:\nINDEX {0};\nTYPE {%s}\n WITH VALUE {%d}\n", data_types[datatype], *((int *)val));
+    printf("\nLOADED VARIABLE:\nINDEX {1};\nTYPE {%s}\n WITH VALUE {%d}\n", data_types[datatype], *((int *)val));
 }
