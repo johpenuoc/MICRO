@@ -256,79 +256,62 @@ static inline void LOAD_hash()
 
 static inline void apply_operation(VAR *item_1, VAR *item_2, VAR *result, enum _DATATYPE_ datatype, enum _COMMAND_ operation)
 {
-    switch (operation)
+    
+    float val_1 = (item_1->norm.datatype == _FLOAT_) ? *((float *)item_1->norm.val) : (float)(*((int *)item_1->norm.val));
+    float val_2 = (item_2->norm.datatype == _FLOAT_) ? *((float *)item_2->norm.val) : (float)(*((int *)item_2->norm.val));
+    
+    printf("VAL_2: %f\n", val_2);
+
+    switch (datatype)
         {
-            case _ADD:
+            case _INT_:
+                result->norm.val = alloc(sizeof(int));
+                result->norm.datatype = _INT_;
                 {
-                    switch (datatype)
+                    switch (operation)
                         {
-                            case _INT_:
-                                result->norm.val = alloc(sizeof(int));
-                                *((int *)result->norm.val) = *((int *)item_1->norm.val) + *((int *)item_2->norm.val);
-                                result->norm.datatype = _INT_;
+                            case _ADD:
+                                *((int *)result->norm.val) = (int)(val_1 + val_2);
                                 break;
-                                
-                            case _FLOAT_:
-                                result->norm.val = alloc(sizeof(float));
-                                *((float *)result->norm.val) = *((float *)item_1->norm.val) + *((float *)item_2->norm.val);
-                                result->norm.datatype = _FLOAT_;
+                            case _SUB:
+                                *((int *)result->norm.val) = (int)(val_1 - val_2);
+                                break;
+                            case _MUL:
+                                *((int *)result->norm.val) = (int)(val_1 * val_2);
+                                break;
+                            case _DIV:
+                                if (val_2 == 0)
+                                    {
+                                        printf("Error: Cannot divide by zero.\n");
+                                        exit(EXIT_FAILURE);
+                                    }
+                                *((int *)result->norm.val) = (int)(val_1 / val_2);
                                 break;
                         }
                 }
                 break;
-            
-            case _SUB:
+            case _FLOAT_:
+                result->norm.val = alloc(sizeof(float));
+                result->norm.datatype = _FLOAT_;
                 {
-                    switch (datatype)
+                    switch (operation)
                         {
-                            case _INT_:
-                                result->norm.val = alloc(sizeof(int));
-                                *((int *)result->norm.val) = *((int *)item_1->norm.val) - *((int *)item_2->norm.val);
-                                result->norm.datatype = _INT_;
+                            case _ADD:
+                                *((float *)result->norm.val) = (val_1 + val_2);
                                 break;
-                                
-                            case _FLOAT_:
-                                result->norm.val = alloc(sizeof(float));
-                                *((float *)result->norm.val) = *((float *)item_1->norm.val) - *((float *)item_2->norm.val);
-                                result->norm.datatype = _FLOAT_;
+                            case _SUB:
+                                *((float *)result->norm.val) = (val_1 - val_2);
                                 break;
-                        }
-                }
-                break;
-            
-            case _MUL:
-                {
-                    switch (datatype)
-                        {
-                            case _INT_:
-                                result->norm.val = alloc(sizeof(int));
-                                *((int *)result->norm.val) = *((int *)item_1->norm.val) * *((int *)item_2->norm.val);
-                                result->norm.datatype = _INT_;
+                            case _MUL:
+                                *((float *)result->norm.val) = (val_1 * val_2);
                                 break;
-                                
-                            case _FLOAT_:
-                                result->norm.val = alloc(sizeof(float));
-                                *((float *)result->norm.val) = *((float *)item_1->norm.val) * *((float *)item_2->norm.val);
-                                result->norm.datatype = _FLOAT_;
-                                break;
-                        }
-                }
-                break;
-                
-            case _DIV:
-                {
-                    switch (datatype)
-                        {
-                            case _INT_:
-                                result->norm.val = alloc(sizeof(int));
-                                *((int *)result->norm.val) = *((int *)item_1->norm.val) / *((int *)item_2->norm.val);
-                                result->norm.datatype = _INT_;
-                                break;
-                                
-                            case _FLOAT_:
-                                result->norm.val = alloc(sizeof(float));
-                                *((float *)result->norm.val) = *((float *)item_1->norm.val) / *((float *)item_2->norm.val);
-                                result->norm.datatype = _FLOAT_;
+                            case _DIV:
+                                if (val_2 == 0.0f)
+                                    {
+                                        printf("Error: Cannot divide by zero.\n");
+                                        exit(EXIT_FAILURE);
+                                    }
+                                *((float *)result->norm.val) = (val_1 / val_2);
                                 break;
                         }
                 }
@@ -379,10 +362,14 @@ static inline void reg_OPERATION(REG *m_reg, REG *s_reg, enum _COMMAND_ operatio
 //           *convert to true or false
 static inline bool convert_to_tf(VAR *var_1, VAR *var_2, enum _COMMAND_ cmdt)
 {
-    if (var_1->norm.datatype == _INT_ && var_2->norm.datatype == _INT_)
+    if ((var_1->norm.datatype == _INT_ || var_1->norm.datatype == _FLOAT_) && (var_2->norm.datatype == _INT_ || var_2->norm.datatype == _FLOAT_))
         {
-            int i1 = *((int *)var_1->norm.val);
-            int i2 = *((int *)var_2->norm.val);
+            float i1 = (var_1->norm.datatype == _FLOAT_) ? *((float *)var_1->norm.val) : *((int *)var_1->norm.val);
+            float i2 = (var_2->norm.datatype == _FLOAT_) ? *((float *)var_2->norm.val) : *((int *)var_2->norm.val);
+            
+            printf("%f I11111\n", i1);
+            printf("%f I22222\n", i2);
+    
             switch (cmdt)
                 {
                     case _GT: return i1 > i2;
@@ -391,36 +378,6 @@ static inline bool convert_to_tf(VAR *var_1, VAR *var_2, enum _COMMAND_ cmdt)
                     case _LTET: return i1 <= i2;
                     case _EQUIV: return i1 == i2;
                 }
-        }
-    else if (var_1->norm.datatype == _INT_ && var_2->norm.datatype == _FLOAT_)
-        {
-            int i1 = *((int *)var_1->norm.val);
-            float i2 = *((float *)var_2->norm.val);
-            switch (cmdt)
-                {
-                    case _GT: return i1 > i2;
-                    case _LT: return i1 < i2;
-                    case _GTET: return i1 >= i2;
-                    case _LTET: return i1 <= i2;
-                    case _EQUIV: return i1 == i2;
-                }
-        }
-    else if (var_1->norm.datatype == _FLOAT_ && var_2->norm.datatype == _INT_)
-        {
-            int i1 = *((float *)var_1->norm.val);
-            float i2 = *((int *)var_2->norm.val);
-            switch (cmdt)
-                {
-                    case _GT: return i1 > i2;
-                    case _LT: return i1 < i2;
-                    case _GTET: return i1 >= i2;
-                    case _LTET: return i1 <= i2;
-                    case _EQUIV: return i1 == i2;
-                }
-        } // a.k.a, they're both strings
-    else if (var_1->norm.datatype == var_2->norm.datatype)
-        {
-            return strcmp((char *)var_1, (char *)var_2) == 0;
         }
     else
         {
@@ -433,15 +390,17 @@ static inline bool convert_to_tf(VAR *var_1, VAR *var_2, enum _COMMAND_ cmdt)
 static inline void JIFF(REG *m_reg, REG *s_reg, int jump_amnt, int *bytecode_address)
 {
     enum _COMMAND_ cmdt = (*((VAR *)m_reg->arr[m_reg->ptr - 1])).cmdt;
-    VAR *var_1 = m_reg->arr[m_reg->ptr - 2];
-    VAR *var_2 = m_reg->arr[m_reg->ptr - 3];
+    VAR *var_1 = m_reg->arr[m_reg->ptr - 3];
+    VAR *var_2 = m_reg->arr[m_reg->ptr - 2];
     printf("JIFF val1: %s\n", cmdt_types[cmdt]);
     //printf("idk: %s\n", cmdt_types[var_1->cmdt]);
-    printf("JIFF val2: %f\n", *((float *)var_1->norm.val));
-    printf("JIFF val3: %d\n", *((int *)var_2->norm.val));
+    printf("JIFF val2: %d\n", *((int *)var_1->norm.val));
+    printf("JIFF val3: %f\n", *((float *)var_2->norm.val));
     bool tf = convert_to_tf(var_1, var_2, cmdt);
     
-    if (tf) *bytecode_address += jump_amnt;
+    printf("BOOL: %d\n", tf);
+    
+    if (!tf) *bytecode_address += jump_amnt;
 }
 
 //static inline __attribute__((always_inline)) void cmd_proc(Hashmap *HM, REG *m_reg, REG *s_reg, CMD *cmd)

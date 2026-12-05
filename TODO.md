@@ -1778,3 +1778,20 @@ DONT IGNORE!! ================ IMPORTANT ====================
 Okidokie, the conditions thingy is working, but apparently if you try and add a float to an int or whatever, it doesn't like that. I can see in my code where I've went wrong, but I'm going home to get into bed. Pretty alright coding today though!
 
 Goodnight.
+
+## 5/12/26
+### 7:75
+I won't get much done today because my parents decided to come up and see me (didn't mean that with a bad tone btw). Nonetheless, in the time that I do have, I'm going to figure out the bug from last night -- floats and ints not adding together or something.
+
+Continuing development.
+
+### 8:43
+So it now works, more or less. However, there is indeed a problem with converting the tokens 0 . 0 0 0 0 2 into a float. I'm going to have to fix that and probably overhaul the common.c casting functions. Nonetheless, if statements and conditions appear to work now.
+
+### 8:48
+Nevermind. Not completely, but they do work 'more' than they did about an hour-ish ago.
+
+I honestly don't know what to take as a win and what to not xD
+
+### 8:54
+So the condition thingy IS actually working, whether thats with ints, floats, or a mix (still yet to try multiple conditions in a single one, but it 'should' work). However, there's is a problem with the compiler: if you have 5.2, it'll forget the integer and keep the 0.2. I'll fix that later. Anyways, that's all the coding I could get done for now. I should have time to continue development later. Not sure. We will see.
