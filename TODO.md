@@ -1795,3 +1795,8 @@ I honestly don't know what to take as a win and what to not xD
 
 ### 8:54
 So the condition thingy IS actually working, whether thats with ints, floats, or a mix (still yet to try multiple conditions in a single one, but it 'should' work). However, there's is a problem with the compiler: if you have 5.2, it'll forget the integer and keep the 0.2. I'll fix that later. Anyways, that's all the coding I could get done for now. I should have time to continue development later. Not sure. We will see.
+
+### 20:22
+Had a good day seeing my parents. I've been coding for the past hour but only locked in for about 15 minutes. I patched a bytecode generation bug (for multiple conditions, I emrged the bytecode_subcondition and bytecode_operation together), but it's showed a bug in my VM. I'm having an early night and fixing it tomororw.
+
+Goodnight. 

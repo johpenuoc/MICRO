@@ -436,7 +436,7 @@ int special_cast_to_int(char *string, int stop_id)
 
 float cast_to_float(char *string)
 {
-    char dot_id = 0;
+    /*char dot_id = 0;
     for (int i = 0; i < strlen(string); ++i)
         {
             if (string[i] == '.')
@@ -452,9 +452,13 @@ float cast_to_float(char *string)
     else if (num > 99 && num < 1000) ten_power = 1000;
     else if (num > 999 & num < 10000) ten_power = 10000;
     float _num = (float)num / (float)ten_power;
-    float __num = (float)special_cast_to_int(string, dot_id + 1);
+    float __num = (float)special_cast_to_int(string, dot_id);
     
-    return __num + _num;
+    printf("NUMMSSSSS: %s %d %f %f\n", string, dot_id, __num, _num);
+    
+    return __num + _num;*/
+    
+    return atof(string);
 }
 
 Casted convert(char *string, enum _DATATYPE_ type)

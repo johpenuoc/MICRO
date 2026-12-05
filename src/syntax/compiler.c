@@ -969,12 +969,11 @@ void bytecode_subcondition(NodeMaster *stack, ByteStream *bs,  Genmem *gem, Node
                 ai_stream(bs, &push);
                 break;
             case OPERATION:
-                bytecode_operation(&condition1, bs, gem, genm, bsi);
+                bytecode_subcondition(&condition1, bs, gem, genm, bsi);
                 break;
             case FUNCTION_CALL:
                 break;  
         }
-    printf("cond something idk: %s\n", type_names[cond2_type]);
     
     switch (cond2_type)
         {
@@ -1000,7 +999,7 @@ void bytecode_subcondition(NodeMaster *stack, ByteStream *bs,  Genmem *gem, Node
                 ai_stream(bs, &push);
                 break;
             case OPERATION:
-                bytecode_operation(&condition2, bs, gem, genm, bsi);
+                bytecode_subcondition(&condition2, bs, gem, genm, bsi);
                 break;
             case FUNCTION_CALL:
                 break; 
@@ -1023,6 +1022,19 @@ void bytecode_subcondition(NodeMaster *stack, ByteStream *bs,  Genmem *gem, Node
                 break;
             case EQUIVALENT:
                 cmd_type = _EQUIV;
+                break;
+                
+            case ADD:
+                cmd_type = _ADD;
+                break;
+            case SUB:
+                cmd_type = _SUB;
+                break;
+            case STAR:
+                cmd_type = _MUL;
+                break;
+            case DIV:
+                cmd_type = _DIV;
                 break;
         }
         

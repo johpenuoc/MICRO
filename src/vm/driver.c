@@ -254,7 +254,7 @@ static inline void LOAD_hash()
     
 }
 
-static inline void apply_operation(VAR *item_1, VAR *item_2, VAR *result, enum _DATATYPE_ datatype, enum _COMMAND_ operation)
+static inline void apply_operation(REG *m_reg, VAR *item_1, VAR *item_2, VAR *result, enum _DATATYPE_ datatype, enum _COMMAND_ operation)
 {
     
     float val_1 = (item_1->norm.datatype == _FLOAT_) ? *((float *)item_1->norm.val) : (float)(*((int *)item_1->norm.val));
@@ -317,6 +317,8 @@ static inline void apply_operation(VAR *item_1, VAR *item_2, VAR *result, enum _
                 }
                 break;
         }
+    
+    m_reg->ptr -= 2;
         
 }
 
@@ -347,7 +349,7 @@ static inline void reg_OPERATION(REG *m_reg, REG *s_reg, enum _COMMAND_ operatio
             // (string_1) + (string_2) = (string_1, "", string_2)
         }
     
-    apply_operation(item_1, item_2, result, op_datatype, operation);
+    apply_operation(m_reg, item_1, item_2, result, op_datatype, operation);
     
     // we automatically append it to the side register
     // because after every ADD is a PUSH
@@ -360,7 +362,7 @@ static inline void reg_OPERATION(REG *m_reg, REG *s_reg, enum _COMMAND_ operatio
 }
 
 //           *convert to true or false
-static inline bool convert_to_tf(VAR *var_1, VAR *var_2, enum _COMMAND_ cmdt)
+static inline int convert_to_tf(VAR *var_1, VAR *var_2, enum _COMMAND_ cmdt)
 {
     if ((var_1->norm.datatype == _INT_ || var_1->norm.datatype == _FLOAT_) && (var_2->norm.datatype == _INT_ || var_2->norm.datatype == _FLOAT_))
         {
@@ -396,11 +398,13 @@ static inline void JIFF(REG *m_reg, REG *s_reg, int jump_amnt, int *bytecode_add
     //printf("idk: %s\n", cmdt_types[var_1->cmdt]);
     printf("JIFF val2: %d\n", *((int *)var_1->norm.val));
     printf("JIFF val3: %f\n", *((float *)var_2->norm.val));
-    bool tf = convert_to_tf(var_1, var_2, cmdt);
+    int tf = convert_to_tf(var_1, var_2, cmdt);
     
     printf("BOOL: %d\n", tf);
     
     if (!tf) *bytecode_address += jump_amnt;
+    
+    m_reg->ptr -= 3;
 }
 
 //static inline __attribute__((always_inline)) void cmd_proc(Hashmap *HM, REG *m_reg, REG *s_reg, CMD *cmd)
