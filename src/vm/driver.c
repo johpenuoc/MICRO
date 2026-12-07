@@ -44,7 +44,7 @@ VAR *variable_conversion(ByteStream *bs, ByteStreamIndex *bsi)
                                             
                                             continue;
                                         }
-                                
+                                                                        
                                     int *id = alloc(sizeof(int));
                                     *id = _id;
                                     store(&hm, cmd->val, strlen(cmd->val), (void *)id, _INT_, _id);                                
@@ -262,6 +262,40 @@ static inline void apply_operation(REG *m_reg, VAR *item_1, VAR *item_2, VAR *re
     
     printf("VAL_2: %f\n", val_2);
 
+    switch (operation)
+        {
+            case _GT:
+                result->norm.val = alloc(sizeof(int));
+                result->norm.datatype = _INT_;
+                if (val_1 > val_2) *((int *)result->norm.val) = 1;
+                else *((int *)result->norm.val) = 0;
+                return;
+            case _LT:
+                result->norm.val = alloc(sizeof(int));
+                result->norm.datatype = _INT_;
+                if (val_1 < val_2) *((int *)result->norm.val) = 1;
+                else *((int *)result->norm.val) = 0;
+                return;
+            case _GTET:
+                result->norm.val = alloc(sizeof(int));
+                result->norm.datatype = _INT_;
+                if (val_1 >= val_2) *((int *)result->norm.val) = 1;
+                else *((int *)result->norm.val) = 0;
+                return;
+            case _LTET:
+                result->norm.val = alloc(sizeof(int));
+                result->norm.datatype = _INT_;
+                if (val_1 <= val_2) *((int *)result->norm.val) = 1;
+                else *((int *)result->norm.val) = 0;
+                return;
+            case _EQUIV:
+                result->norm.val = alloc(sizeof(int));
+                result->norm.datatype = _INT_;
+                if (val_1 == val_2) *((int *)result->norm.val) = 1;
+                else *((int *)result->norm.val) = 0;
+                return;
+        }
+
     switch (datatype)
         {
             case _INT_:
@@ -318,7 +352,7 @@ static inline void apply_operation(REG *m_reg, VAR *item_1, VAR *item_2, VAR *re
                 break;
         }
     
-    m_reg->ptr -= 2;
+    m_reg->ptr -= 1;
         
 }
 
@@ -336,6 +370,7 @@ static inline void reg_OPERATION(REG *m_reg, REG *s_reg, enum _COMMAND_ operatio
     // ==============================
     VAR *item_1 = m_reg->arr[m_reg->ptr - 2];
     VAR *item_2 = m_reg->arr[m_reg->ptr - 1];
+    //m_reg->ptr -= 2;
     VAR *result = alloc(sizeof(VAR));
     
     enum _DATATYPE_ op_datatype;
@@ -358,28 +393,20 @@ static inline void reg_OPERATION(REG *m_reg, REG *s_reg, enum _COMMAND_ operatio
     // remember, whenever you do an operation or something,
     // the VM must 'consume' the values that it uses
     printf("CONSUMING -2 M_REG\n");
-    m_reg->ptr -= 2;
+    //m_reg->ptr -= 2;
 }
 
 //           *convert to true or false
-static inline int convert_to_tf(VAR *var_1, VAR *var_2, enum _COMMAND_ cmdt)
+static inline void convert_to_tf(REG *m_reg, REG *s_reg, VAR *var_1, VAR *var_2, enum _COMMAND_ cmdt)
 {
+    //m_reg->ptr -= 3;
     if ((var_1->norm.datatype == _INT_ || var_1->norm.datatype == _FLOAT_) && (var_2->norm.datatype == _INT_ || var_2->norm.datatype == _FLOAT_))
         {
             float i1 = (var_1->norm.datatype == _FLOAT_) ? *((float *)var_1->norm.val) : *((int *)var_1->norm.val);
             float i2 = (var_2->norm.datatype == _FLOAT_) ? *((float *)var_2->norm.val) : *((int *)var_2->norm.val);
             
-            printf("%f I11111\n", i1);
-            printf("%f I22222\n", i2);
-    
-            switch (cmdt)
-                {
-                    case _GT: return i1 > i2;
-                    case _LT: return i1 < i2;
-                    case _GTET: return i1 >= i2;
-                    case _LTET: return i1 <= i2;
-                    case _EQUIV: return i1 == i2;
-                }
+            
+            reg_OPERATION(m_reg, s_reg, cmdt);
         }
     else
         {
@@ -391,20 +418,21 @@ static inline int convert_to_tf(VAR *var_1, VAR *var_2, enum _COMMAND_ cmdt)
 
 static inline void JIFF(REG *m_reg, REG *s_reg, int jump_amnt, int *bytecode_address)
 {
-    enum _COMMAND_ cmdt = (*((VAR *)m_reg->arr[m_reg->ptr - 1])).cmdt;
-    VAR *var_1 = m_reg->arr[m_reg->ptr - 3];
-    VAR *var_2 = m_reg->arr[m_reg->ptr - 2];
-    printf("JIFF val1: %s\n", cmdt_types[cmdt]);
+    // enum _COMMAND_ cmdt = (*((VAR *)m_reg->arr[m_reg->ptr - 1])).cmdt;
+    // VAR *var_1 = m_reg->arr[m_reg->ptr - 3];
+    // VAR *var_2 = m_reg->arr[m_reg->ptr - 2];
+    // printf("JIFF val1: %s\n", cmdt_types[cmdt]);
     //printf("idk: %s\n", cmdt_types[var_1->cmdt]);
-    printf("JIFF val2: %d\n", *((int *)var_1->norm.val));
-    printf("JIFF val3: %f\n", *((float *)var_2->norm.val));
-    int tf = convert_to_tf(var_1, var_2, cmdt);
-    
-    printf("BOOL: %d\n", tf);
-    
-    if (!tf) *bytecode_address += jump_amnt;
-    
-    m_reg->ptr -= 3;
+    // printf("JIFF val2: %d\n", *((int *)var_1->norm.val));
+    // printf("JIFF val3: %f\n", *((float *)var_2->norm.val));
+    // convert_to_tf(m_reg, s_reg, var_1, var_2, cmdt);
+
+    printf("Evaluating ptr %d at bytecode_address %d\n", m_reg->ptr - 1, *bytecode_address);
+    VAR *var = m_reg->arr[m_reg->ptr - 1];
+    float i1 = (var->norm.datatype == _FLOAT_) ? *((float *)var->norm.val) : *((int *)var->norm.val);
+    if (i1 == 0) *bytecode_address += jump_amnt;
+    printf("After: %d %d\n", *bytecode_address, jump_amnt);
+    // m_reg->ptr -= 1;
 }
 
 //static inline __attribute__((always_inline)) void cmd_proc(Hashmap *HM, REG *m_reg, REG *s_reg, CMD *cmd)
@@ -442,6 +470,11 @@ void cmd_proc(Hashmap *global, VAR *varlist, REG *m_reg, REG *s_reg, ByteStream 
             case _SUB:
             case _MUL:
             case _DIV:
+            case _GT:
+            case _LT:
+            case _GTET:
+            case _LTET:
+            case _EQUIV:
                 reg_OPERATION(m_reg, s_reg, cmdt);
                 break;
             
@@ -487,19 +520,11 @@ void cmd_proc(Hashmap *global, VAR *varlist, REG *m_reg, REG *s_reg, ByteStream 
             
             case _INVERSE:
                 break;
-            case _GT:
-            case _LT:
-            case _GTET:
-            case _LTET:
-            case _EQUIV:
-                VAR *var = alloc(sizeof(VAR));
-                var->cmdt = cmdt;
-                sPUSH(s_reg, var);
-                break;
-            
+                       
             case _JUMP_IF_TRUE:
                 break;
             case _JUMP_IF_FALSE:
+                printf("CMD VAL: %d\n", *((int *)cmd_val));
                 JIFF(m_reg, s_reg, *((int *)cmd_val), bytecode_address);
                 break;
             case _JUMP:
@@ -518,7 +543,7 @@ void cmd_proc(Hashmap *global, VAR *varlist, REG *m_reg, REG *s_reg, ByteStream 
 void con_proc(Hashmap *global, VAR *varlist, REG *m_reg, REG *s_reg, ByteStream *bs, ByteStreamIndex *bsi, int *bytecode_address)
 {
     CON *con = &bs->stream[*bytecode_address].data.con;
-    
+    printf("CON hit con\n");
     if (con->index > 0)
         {
             sPUSH(s_reg, &varlist[con->index]);

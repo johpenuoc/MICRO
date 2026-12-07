@@ -1799,4 +1799,13 @@ So the condition thingy IS actually working, whether thats with ints, floats, or
 ### 20:22
 Had a good day seeing my parents. I've been coding for the past hour but only locked in for about 15 minutes. I patched a bytecode generation bug (for multiple conditions, I emrged the bytecode_subcondition and bytecode_operation together), but it's showed a bug in my VM. I'm having an early night and fixing it tomororw.
 
-Goodnight. 
+Goodnight.
+
+## 7/12/26
+### 14:51
+Greetings! My workflow or whatever is going to slow down because I'm ditching using my mouse and instead moved over to using Helix. It's a bit simpler than Vim and I want to learn it quickly. Anyways, just thought I'd add context.
+
+Continuing development.
+
+### 17:24
+I haven't been coding for an actual long while. I had to go back to my room and grab a drink and whatnot. Anyways, I've fixed the problem regarding conditions. From my testing, conditions fully work now. I should probably optimise the registers though -- make use of the memory of unused variables.
