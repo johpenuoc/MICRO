@@ -1809,3 +1809,10 @@ Continuing development.
 
 ### 17:24
 I haven't been coding for an actual long while. I had to go back to my room and grab a drink and whatnot. Anyways, I've fixed the problem regarding conditions. From my testing, conditions fully work now. I should probably optimise the registers though -- make use of the memory of unused variables.
+
+### 17:51
+I fixex a little bug where the jump value was completely wrong... turns out I wasn't passing the direct in '7', but taking its ascii value (55) and passing that... Anyways, I've always finixhed the if-else statements in their entirety. So, now, you can write if, else, if-else statements with whatever kind of conditions (no strings yet, though fairly straightforward to add) and it'll work! Next will be either the strings or loops (loops are, especially, an easy additions, since they rely on almost entirely everything that if and else statements rely on).
+
+Anyways, I will be logging off now, since today is Monday, meaning gym day.
+
+Goodbye.

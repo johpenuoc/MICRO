@@ -435,13 +435,18 @@ static inline void JIFF(REG *m_reg, REG *s_reg, int jump_amnt, int *bytecode_add
     // m_reg->ptr -= 1;
 }
 
+static inline void J(int jump_amnt, int *bytecode_address)
+{
+    *bytecode_address += jump_amnt;
+}
+
 //static inline __attribute__((always_inline)) void cmd_proc(Hashmap *HM, REG *m_reg, REG *s_reg, CMD *cmd)
 void cmd_proc(Hashmap *global, VAR *varlist, REG *m_reg, REG *s_reg, ByteStream *bs, ByteStreamIndex *bsi, int *bytecode_address)
 {   
-    CMD *cmd = &bs->stream[*bytecode_address].data.cmd;
+    CMD *cmd = &(bs->stream[*bytecode_address].data.cmd);
     
     enum _COMMAND_ cmdt = cmd->cmdt;
-    void *cmd_val = cmd->val;
+    char *cmd_val = cmd->val;
     enum _FLAG_ flag = cmd->flag;
     int index = cmd->index;
     //printf("> %s", cmdt_types[cmdt]);
@@ -464,6 +469,7 @@ void cmd_proc(Hashmap *global, VAR *varlist, REG *m_reg, REG *s_reg, ByteStream 
                         break;
                 }
         }
+    printf("COMMAND: %s %d %d\n", cmdt_types[cmdt], *((int *)cmd_val), index);
     switch (cmdt) 
         {
             case _ADD:
@@ -525,9 +531,10 @@ void cmd_proc(Hashmap *global, VAR *varlist, REG *m_reg, REG *s_reg, ByteStream 
                 break;
             case _JUMP_IF_FALSE:
                 printf("CMD VAL: %d\n", *((int *)cmd_val));
-                JIFF(m_reg, s_reg, *((int *)cmd_val), bytecode_address);
+                JIFF(m_reg, s_reg, atoi(cmd_val) - 1, bytecode_address);
                 break;
             case _JUMP:
+                J(*((int *)cmd_val), bytecode_address);
                 break;
             
             case _CLASS_INIT:
