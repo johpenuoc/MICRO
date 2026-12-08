@@ -203,6 +203,66 @@ static inline void STO_in_var(REG *m_reg, VAR *varlist, int index)
     /*VAR *idk = alloc(sizeof(VAR));
     *idk = *(m_reg->arr[m_reg->ptr - 1]);*/
     varlist[index] = *(m_reg->arr[m_reg->ptr - 1]);
+    m_reg->ptr -= 1;
+}
+
+static inline void STO__EQ_with_index(REG *m_reg, VAR *varlist, int index, enum _FLAG_ flag)
+{
+    VAR *var1 = m_reg->arr[m_reg->ptr - 1];
+    VAR *var2 = &varlist[index];
+    float n1 = (var1->norm.datatype == _INT_) ? *((int *)var1->norm.val) : *((float *)var1->norm.val);
+    float n2 = (var2->norm.datatype == _INT_) ? *((int *)var2->norm.val) : *((float *)var2->norm.val);
+    switch (flag)
+        {
+            case __ADDEQ__:
+                switch (var2->norm.datatype)
+                    {
+                        case _INT_:
+                            *((int *)var2->norm.val) = (int)(n2 + n1);
+                            break;
+                        case _FLOAT_:
+                            *((float *)var2->norm.val) = (float)(n2 + n1);
+                            break;
+                    }
+                break;
+            case __SUBEQ__:
+                switch (var2->norm.datatype)
+                    {
+                       case _INT_:
+                            *((int *)var2->norm.val) = (int)(n2 - n1);
+                            break;
+                       case _FLOAT_:
+                            *((float *)var2->norm.val) = (float)(n2 - n1);
+                            break;
+                    }
+                break;
+            case __MULEQ__:
+                switch (var2->norm.datatype)
+                   {
+                       case _INT_:
+                            *((int *)var2->norm.val) = (int)(n2 * n1);
+                            break;
+                       case _FLOAT_:
+                            *((float *)var2->norm.val) = (float)(n2 * n1);
+                            break;
+                    }
+                  break;
+            case __DIVEQ__:
+                switch (var2->norm.datatype)
+                    {
+                       case _INT_:
+                            *((int *)var2->norm.val) = (int)(n2 / n1);
+                            break;
+                       case _FLOAT_:
+                            *((float *)var2->norm.val) = (float)(n2 / n1);
+                            break;
+                    }
+                 break;
+        }
+}
+static inline void STO__EQ_hash(REG *m_reg, VAR *var)
+{
+    
 }
 
 static inline void STO__CONSUME__(REG *m_reg)
@@ -256,6 +316,7 @@ static inline void LOAD_hash()
 
 static inline void apply_operation(REG *m_reg, VAR *item_1, VAR *item_2, VAR *result, enum _DATATYPE_ datatype, enum _COMMAND_ operation)
 {
+    // m_reg->ptr -= 1;
     
     float val_1 = (item_1->norm.datatype == _FLOAT_) ? *((float *)item_1->norm.val) : (float)(*((int *)item_1->norm.val));
     float val_2 = (item_2->norm.datatype == _FLOAT_) ? *((float *)item_2->norm.val) : (float)(*((int *)item_2->norm.val));
@@ -352,7 +413,7 @@ static inline void apply_operation(REG *m_reg, VAR *item_1, VAR *item_2, VAR *re
                 break;
         }
     
-    m_reg->ptr -= 1;
+    //m_reg->ptr -= 1;
         
 }
 
@@ -394,9 +455,66 @@ static inline void reg_OPERATION(REG *m_reg, REG *s_reg, enum _COMMAND_ operatio
     // the VM must 'consume' the values that it uses
     printf("CONSUMING -2 M_REG\n");
     //m_reg->ptr -= 2;
+    m_reg->ptr -= 2;
 }
 
-//           *convert to true or false
+static inline void reg_OPERATION__EQ(REG *m_reg, REG *s_reg, VAR *varlist, int index, enum _FLAG_ flag)
+{
+    // we take the last two items in 
+    // the main register and simply 
+    // add them together
+    
+    // ==============================
+    // OPERATION RESULT TYPES ARE 
+    // BASED OFF OF THE ONE WITH THE
+    // HIGHEST COMPLEXITY...
+    // A.K.A FLOAT > INT
+    // ==============================
+    //
+    enum _COMMAND_ operation;
+    switch (flag)
+        {
+            case __ADDEQ__:
+                operation = _ADD;
+                break;
+            case __SUBEQ__:
+                operation = _SUB;
+                break;
+            case __MULEQ__:
+                operation = _MUL;
+                break;
+            case __DIVEQ__:
+                operation = _DIV;
+                break;
+        }
+    VAR *item_1 = m_reg->arr[m_reg->ptr - 1];
+    VAR *item_2 = &varlist[index];
+    
+    enum _DATATYPE_ op_datatype;
+    if (item_1->norm.datatype == _FLOAT_ || item_2->norm.datatype == _FLOAT_) op_datatype = _FLOAT_;
+    else if (item_1->norm.datatype != _STRING_ && item_2->norm.datatype != _STRING_) op_datatype = _INT_;
+    else
+        {
+            // later on, I will create a function which
+            // appends a string onto the end of another
+            // string, like how python does it
+            // (string_1) + (string_2) = (string_1, "", string_2)
+        }
+    
+    apply_operation(m_reg, item_1, item_2, item_2, op_datatype, operation);
+    
+    // we automatically append it to the side register
+    // because after every ADD is a PUSH
+    sPUSH(s_reg, item_2);
+    
+    // remember, whenever you do an operation or something,
+    // the VM must 'consume' the values that it uses
+    printf("CONSUMING -2 M_REG WITH EQ\n");
+    // m_reg->ptr -= 2;
+    m_reg->ptr -= 1;
+}
+
+//   f        *convert to true or false
 static inline void convert_to_tf(REG *m_reg, REG *s_reg, VAR *var_1, VAR *var_2, enum _COMMAND_ cmdt)
 {
     //m_reg->ptr -= 3;
@@ -435,6 +553,30 @@ static inline void JIFF(REG *m_reg, REG *s_reg, int jump_amnt, int *bytecode_add
     // m_reg->ptr -= 1;
 }
 
+static inline void JIFT(REG *m_reg, REG *s_reg, int jump_amnt, int *bytecode_address)
+{
+    // enum _COMMAND_ cmdt = (*((VAR *)m_reg->arr[m_reg->ptr - 1])).cmdt;
+    // VAR *var_1 = m_reg->arr[m_reg->ptr - 3];
+    // VAR *var_2 = m_reg->arr[m_reg->ptr - 2];
+    // printf("JIFF val1: %s\n", cmdt_types[cmdt]);
+    //printf("idk: %s\n", cmdt_types[var_1->cmdt]);
+    // printf("JIFF val2: %d\n", *((int *)var_1->norm.val));
+    // printf("JIFF val3: %f\n", *((float *)var_2->norm.val));
+    // convert_to_tf(m_reg, s_reg, var_1, var_2, cmdt);
+
+    // printf("Evaluating ptr %d at bytecode_address %d\n", m_reg->ptr - 1, *bytecode_address);
+    // VAR *var = m_reg->arr[m_reg->ptr - 1];
+    // float i1 = (var->norm.datatype == _FLOAT_) ? *((float *)var->norm.val) : *((int *)var->norm.val);
+    // if (i1 != 0) *bytecode_address -= jump_amnt;
+    // printf("After: %d %d\n", *bytecode_address, jump_amnt);
+
+    // WE ALWAYS JUMP BECAUSE WE HAVE TO GO BACK IN ORDER TO EVALUATE THE CONDITION AGAIN,
+    // SO FOR FUTURE ME:::: CHANGE THIS TO A SIMPLE JUMP COMMAND, THATS IT, REMOVE THE TRUE
+    // PART AS IT IS UNECESSARY
+    *bytecode_address -= jump_amnt;
+    // m_reg->ptr -= 1;
+}
+
 static inline void J(int jump_amnt, int *bytecode_address)
 {
     *bytecode_address += jump_amnt;
@@ -469,7 +611,7 @@ void cmd_proc(Hashmap *global, VAR *varlist, REG *m_reg, REG *s_reg, ByteStream 
                         break;
                 }
         }
-    printf("COMMAND: %s %d %d\n", cmdt_types[cmdt], *((int *)cmd_val), index);
+    printf("COMMAND: %s %d/%s %d\n", cmdt_types[cmdt], *((int *)cmd_val), (char *)cmd_val, index);
     switch (cmdt) 
         {
             case _ADD:
@@ -495,6 +637,13 @@ void cmd_proc(Hashmap *global, VAR *varlist, REG *m_reg, REG *s_reg, ByteStream 
                     {
                         case __CONSUME__:
                             STO__CONSUME__(m_reg);
+                            break;
+
+                        case __ADDEQ__:
+                        case __SUBEQ__:
+                        case __MULEQ__:
+                        case __DIVEQ__:
+                            reg_OPERATION__EQ(m_reg, s_reg, varlist, index, flag);
                             break;
                         
                         default:
@@ -528,9 +677,11 @@ void cmd_proc(Hashmap *global, VAR *varlist, REG *m_reg, REG *s_reg, ByteStream 
                 break;
                        
             case _JUMP_IF_TRUE:
+                printf("INDEX i: %d\n", *((int *)varlist[5].norm.val));
+                JIFT(m_reg, s_reg, atoi(cmd_val) + 1, bytecode_address);
                 break;
             case _JUMP_IF_FALSE:
-                printf("CMD VAL: %d\n", *((int *)cmd_val));
+                // printf("CMD VAL: %d\n", *((int *)cmd_val));
                 JIFF(m_reg, s_reg, atoi(cmd_val) - 1, bytecode_address);
                 break;
             case _JUMP:

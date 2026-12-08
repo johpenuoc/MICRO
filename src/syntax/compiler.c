@@ -15,13 +15,15 @@
 // where to jump to (relative) based on a 
 // certain condition
 int address = 0;
-
+int condition_len = 0;
 
 ByteStream mbs_init();
 void mbs_reset(ByteStream *bs);
 
 void astream(ByteStream *bs, Instruction isn);
 
+
+void bytecode_subcondition(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMaster *genm, ByteStreamIndex *bsi);
 void bytecode_classdef(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMaster *genm, ByteStreamIndex *bsi);
 void bytecode_else(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMaster *genm, ByteStreamIndex *bsi, int *pre_ifelse_statement);
 void bytecode_fndef(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMaster *genm, ByteStreamIndex *bsi);
@@ -45,7 +47,9 @@ Instruction CMDcreate_isn(enum _COMMAND_ cmdtype, char *_val, enum _FLAG_ _flag)
            .val = _val,
            .flag = _flag
         };
-    
+
+    condition_len++;
+        
     return isn;
         
 }
@@ -537,6 +541,7 @@ void bytecode_operation(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMas
                 break;  
             case EXPRESSION:
             case OPERATION:
+                // bytecode_operation
                 bytecode_operation(&condition1, bs,  gem, genm, bsi);
                 break;
         }
@@ -569,6 +574,7 @@ void bytecode_operation(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMas
                 break; 
             case EXPRESSION:
             case OPERATION:
+                // bytecode_operation
                 bytecode_operation(&condition2, bs,  gem, genm, bsi);
                 break;
         }
@@ -614,7 +620,7 @@ void bytecode_assignment(NodeMaster *node_s, ByteStream *bs, Genmem *gem, NodeMa
 {
     // this loops through all of the nodes in an
     // ASSIGNMENT mstack
-    
+
     // the operation node is always the first one in an mstack
     NodeMaster oper_n = node_s->UNION.Nodes.nodes[0];
     
@@ -623,7 +629,6 @@ void bytecode_assignment(NodeMaster *node_s, ByteStream *bs, Genmem *gem, NodeMa
     
     // the value being assigned is always the third one in an mstack
     NodeMaster value_n = node_s->UNION.Nodes.nodes[2];
-    
     // we then take both previous values are process them, 
     // as they could be either linkers, lists, or whatever 
     // of the like
@@ -685,7 +690,7 @@ void bytecode_assignment(NodeMaster *node_s, ByteStream *bs, Genmem *gem, NodeMa
             // ===============================================================
             // THIS WILL ALWAYS BE AN EXPRESSION IF ITS NODES
             // ===============================================================
-            
+            debugp("nodes");
             // THIS IS NEXT UP FOR DEVELOPMENT
             for (int i = 0; i < value_n.UNION.Nodes.nodeln; ++i)
                 {
@@ -733,7 +738,8 @@ void bytecode_assignment(NodeMaster *node_s, ByteStream *bs, Genmem *gem, NodeMa
                                         sto_data = subnode.UNION.Nodes.nodeln;
                                         break;
                                     case OPERATION:
-                                        bytecode_operation(&subnode, bs,  gem, genm, bsi);
+                                        // bytecode_operation
+                                        bytecode_subcondition(&subnode, bs,  gem, genm, bsi);
                                         break;
                                 }     
                         }
@@ -756,7 +762,7 @@ void bytecode_assignment(NodeMaster *node_s, ByteStream *bs, Genmem *gem, NodeMa
             // THIS IS IF THE VALUE ON THE RIGHT IN AN ASSIGNMENT IS A SINGLE
             // VALUE, LIKE [name = "john"] OR [number = 10.5]
             // ===============================================================
-            
+            debugp("womppp");
             bytecode_literal(&value_n, bs, gem, genm, bsi);
         }
         
@@ -841,7 +847,8 @@ void bytecode_assignment(NodeMaster *node_s, ByteStream *bs, Genmem *gem, NodeMa
                             }
                         break;
                     case OPERATION:
-                        bytecode_operation(&assig_n, bs,  gem, genm, bsi);
+                        //bytecode_operation
+                        bytecode_subcondition(&assig_n, bs,  gem, genm, bsi);
                         break;
                     default:
                         perror("No NODE type exists");
@@ -932,7 +939,7 @@ void bytecode_subcondition(NodeMaster *stack, ByteStream *bs,  Genmem *gem, Node
     enum _TYPE_ oper_type = (operation.utype == NODES) ? operation.UNION.Nodes.type : operation.UNION.Node.type;
     enum _TYPE_ cond1_type = (condition1.utype == NODES) ? condition1.UNION.Nodes.type : condition1.UNION.Node.type; 
     enum _TYPE_ cond2_type = (condition2.utype == NODES) ? condition2.UNION.Nodes.type : condition2.UNION.Node.type;
-    
+
     while (cond1_type == EXPRESSION)
         {
             condition1 = stack->UNION.Nodes.nodes[1].UNION.Nodes.nodes[0];
@@ -943,7 +950,6 @@ void bytecode_subcondition(NodeMaster *stack, ByteStream *bs,  Genmem *gem, Node
             condition2 = stack->UNION.Nodes.nodes[2].UNION.Nodes.nodes[0];
             cond2_type = (condition2.utype == NODES) ? condition2.UNION.Nodes.type : condition2.UNION.Node.type; 
         }
-    
     switch (cond1_type)
         {
             case ID_LINKER:
@@ -968,17 +974,17 @@ void bytecode_subcondition(NodeMaster *stack, ByteStream *bs,  Genmem *gem, Node
                 Instruction push = CMDcreate_isn(_PUSH, "", __NOFLAG__);
                 ai_stream(bs, &push);
                 break;
+            case EXPRESSION:
             case OPERATION:
                 bytecode_subcondition(&condition1, bs, gem, genm, bsi);
                 break;
             case FUNCTION_CALL:
                 break;  
         }
-    
     switch (cond2_type)
         {
             case ID_LINKER:
-                bytecode_IDlinker_func(&condition1.UNION.Nodes.nodes[0], bs, gem, genm, bsi);
+                bytecode_IDlinker_func(&condition2.UNION.Nodes.nodes[0], bs, gem, genm, bsi);
                 
                 Instruction variable = CMDcreate_isn(_LOAD, "", __CONSUME__);
                 
@@ -988,6 +994,7 @@ void bytecode_subcondition(NodeMaster *stack, ByteStream *bs,  Genmem *gem, Node
                 break;
             case IDENTIFIER:
                 bytecode_identifier(&condition2, bs, gem, genm, bsi);
+                break;
             case LIST_ACC:
                 int accesses = 0;
                 bytecode_listacc(&condition2, bs, gem, genm, bsi, &accesses);
@@ -998,6 +1005,7 @@ void bytecode_subcondition(NodeMaster *stack, ByteStream *bs,  Genmem *gem, Node
                 Instruction push = CMDcreate_isn(_PUSH, "", __NOFLAG__);
                 ai_stream(bs, &push);
                 break;
+            case EXPRESSION:
             case OPERATION:
                 bytecode_subcondition(&condition2, bs, gem, genm, bsi);
                 break;
@@ -1012,6 +1020,7 @@ void bytecode_subcondition(NodeMaster *stack, ByteStream *bs,  Genmem *gem, Node
                 cmd_type = _GT;
                 break;
             case LTHAN:
+                // printf("sdkfjlaksdjfklasjdfasdf\n\n\n");
                 cmd_type = _LT;
                 break;
             case GTHAN_OR_EQUAL_TO:
@@ -1049,7 +1058,7 @@ void bytecode_condition(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMas
     // we need to evaluate the condition from the inside
     // out, starting with the most inner parts first.
     // we will achieve this with recursion, as usual 
-    
+
     for (int i = 0; i < stack->UNION.Nodes.nodeln; ++i)
         {
             NodeMaster node = stack->UNION.Nodes.nodes[i];
@@ -1065,6 +1074,7 @@ void bytecode_condition(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMas
                         // if its a NOT then we know for a fact that it has
                         // child nodes, so we can safely use Nodes.nodes...
                         bytecode_not(node.UNION.Nodes.nodes, bs, gem, genm, bsi);
+                        //condition_len++;
                         break;
                     case EXPRESSION:
                         bytecode_condition(&node, bs,  gem, genm, bsi);
@@ -1074,7 +1084,9 @@ void bytecode_condition(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMas
                         break;
                     case LIST:
                         break;
-                }   
+                }
+
+            // condition_len++;
         }
 }
 
@@ -1086,7 +1098,10 @@ void bytecode_loop(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMaster *
     // general outside condition
     //Instruction jump_cmd_condition;
     NodeMaster condition_nodes = stack->UNION.Nodes.nodes[0];
+    condition_len = 0;
     bytecode_condition(&condition_nodes, bs, gem, genm, bsi);//, &jump_cmd_condition);
+    int condition_len_buf = condition_len;
+    printf("CONDITION LEN BUF: %d\n", condition_len_buf);
     //debugp("here");
     // if the condition is true, we jump to the next line,
     // allowing us to evaluate the if-statement scope
@@ -1100,7 +1115,7 @@ void bytecode_loop(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMaster *
     // we get the total length of the scope so that we can inform
     // the JUMP command how far back, relatively, to go depending
     // on the condition
-    
+    // Instruct invert = CMDcreate_isn(_INVERT, "", __NOFLAG__);
     Instruction jump_forward = CMDcreate_isn(_JUMP_IF_FALSE, "", __NOFLAG__);
     ai_stream(bs, &jump_forward);
     //debugp("here");
@@ -1115,8 +1130,8 @@ void bytecode_loop(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMaster *
     // and _END_SCOPE
     address = bs->streamln - buf + 2;
     //debugp("here");
-
-    Instruction jump_backward = CMDcreate_isn(_JUMP_IF_TRUE, its(address - 3), __NOFLAG__);
+                                                          // its(address - 3)
+    Instruction jump_backward = CMDcreate_isn(_JUMP_IF_TRUE, its(condition_len_buf + address), __NOFLAG__);
     ai_stream(bs, &jump_backward);
     //debugp("here");
     
@@ -1171,6 +1186,8 @@ void traverse(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMaster *genm,
             // this function ONLY loops through NODES, not NODE's
             enum _TYPE_ stack_type = node_s.UNION.Nodes.type;
             
+            printf("stack_type: %s\n", type_names[stack_type]);
+            printf("Check---\n");
             switch (stack_type)
                 {
                     case ASSIGNMENT:

@@ -1816,3 +1816,33 @@ I fixex a little bug where the jump value was completely wrong... turns out I wa
 Anyways, I will be logging off now, since today is Monday, meaning gym day.
 
 Goodbye.
+
+## 8/12/26
+### 10:57
+I've been at it for maybe the past hour. Anyways, even though it's going well, I need to eventually go back into the compiler and change the bytecode such that you can use ADDEQ and whatnot on linkers and list accesses.
+
+### 11:14
+For some reason, it keeps looping round and around, nonstop? I genuinely have no idea why. I'm sure it's something incredibly simple. But who knows.
+
+### 11:55
+I know why it isn't working. Basically, when you have a condition and it puts the evaluation into the main register, that gets overwritten, of course. Anyways, when the bytecode hits a JUMP_IF_TRUE command, it checks of the evaluation is still true or not and decides whether to repeat the scope or not. Anyways, the condition isn't in the reigster anymore! So it will have to revaluate... but for that I'd have to go back into the compiler and make it jump further back to the beginning of the condition. 
+
+### 13:03
+I'm back from a little walking and lunch. I've fixed the problem I think. Now, with a JUMP_IF_TRUE command, it goes back before the initial condition, such that it can reevaluate it again. Fingers crossed this works. I just need to test it with loops within loops... it may not work there. Going to test it now.
+
+### 13:06
+Okidokie! It works. Problem solved. Now hopefully I can get the VM working...
+
+### 13:19
+I think I've got until loops (should be renamed to while loops due to how the conditions inside are evaluated) working. However, I have exposed another problem with the compiler, being that -- in an until loop condition -- having (i < c) crashes after loading c?? Going to have to look into this.
+
+### 13:57
+In trying to fix the compiler problem (when loading in two variables in a condition), I've somehow broken it even more! Sometimes coding is so frustrating...
+
+### 14:34
+So after bashing my head against my desk and doing nothing for about 30 minutes, I found the problem with my code: there was a missing 'break' statement in a switch statement. Lovely.
+
+### 14:52
+Okidokie, after some more thorough testing and whatnot, I believe loops are now working! Fantastic.
+
+Next up shall be... I'm not sure. I suppose accessing lists and linkers? Though I can only do linkers after classes (or during)... lists it is, then!
