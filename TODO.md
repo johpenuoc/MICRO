@@ -1846,3 +1846,6 @@ So after bashing my head against my desk and doing nothing for about 30 minutes,
 Okidokie, after some more thorough testing and whatnot, I believe loops are now working! Fantastic.
 
 Next up shall be... I'm not sure. I suppose accessing lists and linkers? Though I can only do linkers after classes (or during)... lists it is, then!
+
+### 15:20
+There was a pretty big bug regarding scopes. It was like the parser was unsure whether after an RBRACE '}' there ought to be a semi-colon or not. Anyways, I've updated the syntax and, yes, right braces must always have a semi-colon after them

@@ -839,7 +839,7 @@ NodeMaster parse_scope(Token *tokens, int *token_cnt, NodeMaster *mem, size_t *m
                     mstack.UNION.Nodes.nodes = realloc(mstack.UNION.Nodes.nodes, mstacksz);
                     mstack.UNION.Nodes.nodes[mstack.UNION.Nodes.nodeln] = mmstack;
                     mstack.UNION.Nodes.nodeln++;*/
-                    
+                    (*token_cnt)++;
                     return mstack;
                 case RETURN:
                     {
@@ -954,6 +954,8 @@ NodeMaster parse_scope(Token *tokens, int *token_cnt, NodeMaster *mem, size_t *m
                         
                         // append it to the stack       
                         sto_mstack(&mstack, &mstacksz, &mmstack);
+
+                        // (*token_cnt)++;
                     }
                     break;
                 case IF:
@@ -1044,8 +1046,9 @@ NodeMaster parse_until(Token *tokens, int *token_cnt, NodeMaster *mem, size_t *m
     sto_mstack(&mstack, &mstacksz, &cond);
     
     // Now we get the main body of the function
+    debugp("before scope");
     NodeMaster body = parse_scope(tokens, token_cnt, mem, memsz);
-    
+    debugp("after scope");
     sto_mstack(&mstack, &mstacksz, &body);
     
     return mstack;
@@ -1274,6 +1277,7 @@ NodeMaster stack(List *tokens)
     Token next_token = _tokens[token_cnt + 1];
     
     //amem(&mem, &memsz, _tokens, ptoken_cnt);
+    debugp("the fuck");
     amem(&mem, &memsz, _tokens, ptoken_cnt);
     while (token_cnt < tokens->length - 2)
         {       
@@ -1291,6 +1295,7 @@ NodeMaster stack(List *tokens)
             // it will introduce another bug, but idk, good luck
             // future me 
             //amem(&mem, &memsz, _tokens, ptoken_cnt);
+            printf("TOKEN TYPE: %s\n", type_names[_tokens[token_cnt].type]);
             switch (TOKEN_TYPE)
             {
                 case IDENTIFIER:
@@ -1373,10 +1378,11 @@ NodeMaster stack(List *tokens)
                     {
                         NodeMaster mstack = parse_until(_tokens, ptoken_cnt, &mem, &memsz);
                         
-                        // append it to the stack       
+                        // append it to the stack
+                        debugp("going in until");
                         sto_mstack(&_stack, &stacksz, &mstack);
                         
-                        token_cnt++;
+                        // token_cnt++;
                     }
                     break;
                 case DEF_CLS:
@@ -1408,10 +1414,12 @@ NodeMaster stack(List *tokens)
                 case LBRACE:
                     NodeMaster _mstack = parse_scope(_tokens, ptoken_cnt, &mem, &memsz);
                     
-                    // append it to the stack       
+                    // append it to the stack
+                    debugp("going in");     
                     sto_mstack(&_stack, &stacksz, &_mstack);
 
-                    token_cnt++;
+                    // token_cnt++;
+                    printf("after parse_scope in stack: %s\n", type_names[_tokens[token_cnt].type]);
                     break;
                     
                 case EQUAL:
