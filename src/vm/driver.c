@@ -32,27 +32,6 @@ VAR *variable_conversion(ByteStream *bs, ByteStreamIndex *bsi)
                      switch (cmd->cmdt)
                         {
                             case _STO:
-                                {
-                                    if (cmd->val == NULL) continue;
-                                    if (cmd->flag == __CONSUME__) continue;
-                                    ID *fetched = fetch(&hm, cmd->val, strlen(cmd->val));
-                                    if (fetched != NULL) 
-                                        {                                                                                  
-                                            int *id = alloc(sizeof(int));
-                                            *id = fetched->index;
-                                            bs->stream[i].data.cmd.index = *id;
-                                            
-                                            continue;
-                                        }
-                                                                        
-                                    int *id = alloc(sizeof(int));
-                                    *id = _id;
-                                    store(&hm, cmd->val, strlen(cmd->val), (void *)id, _INT_, _id);                                
-                                    bs->stream[i].data.cmd.index = *id;
-                                    
-                                    _id++;
-                                }
-                                break;
                             case _LOAD:
                                 {
                                     if (cmd->val == NULL) continue;
@@ -281,7 +260,7 @@ static inline void STO__CONSUME__(REG *m_reg)
     // likely a linker, so we check the type
     
     //m_reg->arr[m_reg->ptr - 1] = m_reg->arr[m_reg->ptr - 2];
-    m_reg->ptr--;
+    // m_reg->ptr--;
     
     /*switch(prev->datatype)
         {
@@ -300,6 +279,13 @@ static inline void STO__CONSUME__(REG *m_reg)
                 // (maybe, probably not though, actually)
                 break;
         }*/
+
+    // to be stored into
+    VAR *into = m_reg->arr[m_reg->ptr - 1];
+    VAR *from = m_reg->arr[m_reg->ptr - 2];
+
+    into->norm.val = from->norm.val;
+    into->norm.datatype = from->norm.datatype;
 }
 
 // LOAD automatically puts the variable on the side register (s_reg)
@@ -582,6 +568,118 @@ static inline void J(int jump_amnt, int *bytecode_address)
     *bytecode_address += jump_amnt;
 }
 
+static inline void STO_SEQ_list(Hashmap *global, REG *m_reg, int seq_amnt, char *var_name)
+{
+    printf("VAR NAME: %s\n", var_name);
+    Hashmap *list_hm = alloc(sizeof(Hashmap));
+    create_hashmap(list_hm);
+
+    int list_size = 10;
+    int list_id = 0;
+    VAR *list = alloc(sizeof(VAR) * 10);
+
+    printf("seq amnt: %d\n", seq_amnt);
+    for (int i = seq_amnt - 1; i >= 0; --i)
+        {
+            VAR *var = m_reg->arr[m_reg->ptr - 1 - i];
+            switch (var->norm.datatype)
+                {
+                    case _INT_:
+                        {
+                            // char *key = atoi(*((int *)var->norm.val));
+                            // printf("Storing %d at %s\n", key, *((int *)var->norm.val));
+                            // store(list_hm, key, sizeof(VAR), (void *)var, _VAR_, 0);
+                            list[list_id] = *var;
+                            printf("at index %d the number %d is stored\n", list_id, *((int *)var->norm.val));
+                            list_id++;
+                            if (list_id >= list_size - 1)
+                                {
+                                    list_size *= 2;
+                                    VAR *list = ralloc(list, sizeof(VAR) * list_size);
+                                }
+                            // printf("storing %d at index %d in list %s\n", *((int *)var->norm.val), list_id, var_name);
+                        }
+                        break;
+
+                    case _FLOAT_:
+                        {
+
+                            list[list_id] = *var;
+                            list_id++;
+                            if (list_id >= list_size - 1)
+                                {
+                                    list_size *= 2;
+                                    VAR *list = ralloc(list, sizeof(VAR) * list_size);
+                                }
+                            // float buf = *((float *)var->norm.val);
+                            // int len = snprintf(NULL, 0, "%g", buf);
+                            // char *key = alloc(len + 1);
+                            // snprintf(key, len + 1, "%g", buf);
+                            // store(list_hm, key, sizeof(VAR), (void *)var, _VAR_, 0);
+                        }
+                        break;                           
+
+                    case _STRING_:               
+                        {
+                            // char *key = (char *)var->norm.val;
+                            
+                            list[list_id] = *var;
+                            list_id++;
+                            if (list_id >= list_size - 1)
+                                {
+                                    list_size *= 2;
+                                    VAR *list = ralloc(list, sizeof(VAR) * list_size);
+                                }
+                        }
+                        break;    
+                }
+        }
+
+    store(global, var_name, strlen(var_name), (void *)list, _VARLIST_, 0);
+
+    m_reg->ptr -= seq_amnt;
+}
+
+static inline void LOAD_SEQ_(Hashmap *global, REG *m_reg, REG *s_reg, int seq_amnt)
+{
+    debugp("entered load_seq");
+    char *key1 = (char *)m_reg->arr[m_reg->ptr - 1]->norm.val;
+    debugp("here");
+    printf("KEY1: %s\n", key1);
+    ID *item = fetch(global, key1, strlen(key1));
+    if (item == NULL) debugp("ITS NULL NOOOOOO");
+    debugp("here");
+    for (int i = 1; i < seq_amnt; ++i)
+        {
+            VAR *var = m_reg->arr[m_reg->ptr - 1 - i];
+
+            switch (var->norm.datatype)
+                {
+                    case _INT_:
+                        debugp("askldfjalskjdhfk");
+                        printf("ITEM TYPE: %s\n", data_types[item->dtype]);
+                        int index = *((int *)var->norm.val);
+                        VAR *list = item->value;
+                        VAR *list_val = &(list[index]);
+
+                        printf("loaded value: %d\n", *((int *)list_val->norm.val));
+
+                        sPUSH(s_reg, list_val);
+                        break;
+                    case _STRING_:
+                        debugp("before");
+                        char *key2 = (char *)var->norm.val;
+                        debugp("after after");
+                        item = fetch((Hashmap *)item->value, key2, strlen(key2));
+                        
+                        debugp("after");
+                        break;
+                }
+        }
+
+    m_reg->ptr -= seq_amnt;
+}
+
 //static inline __attribute__((always_inline)) void cmd_proc(Hashmap *HM, REG *m_reg, REG *s_reg, CMD *cmd)
 void cmd_proc(Hashmap *global, VAR *varlist, REG *m_reg, REG *s_reg, ByteStream *bs, ByteStreamIndex *bsi, int *bytecode_address)
 {   
@@ -652,6 +750,14 @@ void cmd_proc(Hashmap *global, VAR *varlist, REG *m_reg, REG *s_reg, ByteStream 
                     }
                 break;
             case _STO_SEQ:
+                {
+                    CMD *next_cmd = &(bs->stream[*bytecode_address + 1].data.cmd);
+                    if (next_cmd->cmdt == _PROVIDE)
+                        {
+                            int seq_amnt = atoi(next_cmd->val);
+                            STO_SEQ_list(global, m_reg, seq_amnt, cmd_val);
+                        }
+                }
                 break;
             case _PROVIDE:
                 break;
@@ -663,6 +769,7 @@ void cmd_proc(Hashmap *global, VAR *varlist, REG *m_reg, REG *s_reg, ByteStream 
                 else LOAD_hash();
                 break;
             case _LOAD_SEQ:
+                LOAD_SEQ_(global, m_reg, s_reg, atoi(cmd_val));
                 break;
             
             case _SCOPE_START:
@@ -793,5 +900,13 @@ void pipeline(void *bytestream_bytestreamindex)
     enum _DATATYPE_ datatype = var.norm.datatype;
     void *val = var.norm.val;
     
+    ID *item = fetch(global, "my_list", 7);
+    VAR *list = item->value;
+    printf("\n");
+    for (int i = 0; i < 4; ++i)
+        {
+            VAR var = list[i];
+            printf("my_list[%d]: %d\n", i, *((int *)var.norm.val));
+        }
     printf("\nLOADED VARIABLE:\nINDEX {1};\nTYPE {%s}\n WITH VALUE {%d}\n", data_types[datatype], *((int *)val));
 }

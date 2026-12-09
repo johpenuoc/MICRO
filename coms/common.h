@@ -94,7 +94,7 @@ enum _DATATYPE_
 {
     _INT_, _STRING_, _FLOAT_,
     
-    _LINKER_
+    _LINKER_, _VAR_, _HM_, _VARLIST_
 };
 
 typedef struct Token

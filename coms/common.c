@@ -93,7 +93,7 @@ const char *type_names[] = {
 const char *data_types[] = {
     "INT", "STRING", "FLOAT", 
     
-    "LINKER"
+    "LINKER", "VAR", "HASHMAP"
 };
 
 const char *mem_types[] = {

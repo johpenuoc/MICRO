@@ -1848,4 +1848,32 @@ Okidokie, after some more thorough testing and whatnot, I believe loops are now 
 Next up shall be... I'm not sure. I suppose accessing lists and linkers? Though I can only do linkers after classes (or during)... lists it is, then!
 
 ### 15:20
-There was a pretty big bug regarding scopes. It was like the parser was unsure whether after an RBRACE '}' there ought to be a semi-colon or not. Anyways, I've updated the syntax and, yes, right braces must always have a semi-colon after them
+There was a pretty big bug regarding scopes. It was like the parser was unsure whether after an RBRACE '}' there ought to be a semi-colon or not. Anyways, I've updated the syntax and, yes, right braces must always have a semi-colon after them.
+
+### 16:39
+I took a pretty decent break -- about 40 minutes. Anyways, I think I'm going to get some coding in before dinner, around 6. I'm thinking of beginning the implementation of lists in the VM now? I'm not sure whether to use hashmaps or not... probably not.
+
+### 17:23
+I've added a primitive function (that will probably fail to work for the next ten thousand times) to instantiate a list with values.
+
+I'm going to eat dinner now. I'll continue development afterwards.
+
+### 18:03
+I'm back and pretty ready.
+
+Continuing development.
+
+## 9/12/26
+### 13:05
+I had a maths test this morning. Easy peasy lemon squeezy.
+
+Time to continue development.
+
+### 13:34
+Big thing just happened! I've managed to get lists working! Well, only with integers at the moment, and I've only tested one-dimenstional arrays, but this is still progress! Next will be multidimensional arrays, of course. Though, these things become harder to test as they become more complex. Nonetheless, pretty sweet mannnnn.
+
+### 13:45
+SOMETHING EVEN BIGGER JUST HAPPENED!! So I was testing my new list functions, and there was a small problem: they were backwards and writing my_list[0] = ... didn't change the original value.
+
+The first part was easy to solve as I just inverted one of the for loops that stores each value upon initialisation. However, the next part required me to finally write the STO__CONSUME__ function. Surprinsgly, it works like a charm! Suspiciously easy... C doesn't hide your mistakes, and so whenever something just works, I'm very skeptical. But, it does appear to work so, if it isnt broken...
+
