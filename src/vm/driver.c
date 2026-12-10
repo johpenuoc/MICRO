@@ -580,7 +580,9 @@ static inline void JIFT(REG *m_reg, REG *s_reg, int jump_amnt, int *bytecode_add
     // WE ALWAYS JUMP BECAUSE WE HAVE TO GO BACK IN ORDER TO EVALUATE THE CONDITION AGAIN,
     // SO FOR FUTURE ME:::: CHANGE THIS TO A SIMPLE JUMP COMMAND, THATS IT, REMOVE THE TRUE
     // PART AS IT IS UNECESSARY
+    debugp("before");
     *bytecode_address -= jump_amnt;
+    debugp("after");
     // m_reg->ptr -= 1;
 }
 
@@ -920,7 +922,7 @@ void cmd_proc(Hashmap *global, VAR *varlist, REG *m_reg, REG *s_reg, ByteStream 
                 break;
                        
             case _JUMP_IF_TRUE:
-                printf("INDEX i: %d\n", *((int *)varlist[5].norm.val));
+                // printf("INDEX i: %d\n", *((int *)varlist[5].norm.val));
                 JIFT(m_reg, s_reg, atoi(cmd_val) + 1, bytecode_address);
                 break;
             case _JUMP_IF_FALSE:

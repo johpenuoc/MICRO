@@ -827,7 +827,7 @@ NodeMaster parse_scope(Token *tokens, int *token_cnt, NodeMaster *mem, size_t *m
             // checking if any are terminal
             const enum _TYPE_ TOKEN_TYPE = token.type;
             const enum _TYPE_ NEXT_TOKEN_TYPE = next_token.type;
-            
+            printf("in until: %s\n", type_names[tokens[*token_cnt].type]);            
             switch (TOKEN_TYPE)
             {
                 case RBRACE:
@@ -879,16 +879,18 @@ NodeMaster parse_scope(Token *tokens, int *token_cnt, NodeMaster *mem, size_t *m
                         }
                     else if (NEXT_TOKEN_TYPE == LBRACKET)
                         {
-                             NodeMaster mmstack = parse_list_acc(tokens, token_cnt, mem, memsz);
-                            
+                            NodeMaster mmstack = parse_list_acc(tokens, token_cnt, mem, memsz);
+                            // (*token_cnt)++;
                             // append it to the stack       
-                            sto_mstack(&mstack, &mstacksz, &mmstack);
+                            // sto_mstack(&mstack, &mstacksz, &mmstack);
                             
+                            umem(mem, &mmstack, memsz);
                             break;
                         }
                     // might only need to be (NEXT_TOKEN_TYPE == EQUAL)
                     else if (NEXT_TOKEN_TYPE == EQUAL || NEXT_TOKEN_TYPE == ADD_EQ || NEXT_TOKEN_TYPE == SUB_EQ || NEXT_TOKEN_TYPE == STAR_EQ || NEXT_TOKEN_TYPE == DIV_EQ)
                         {
+                            amem(mem, memsz, tokens, token_cnt);
                             NodeMaster mmstack = parse_assignment(tokens, token_cnt, mem, memsz);
                             
                             // append it to the stack       
@@ -969,18 +971,15 @@ NodeMaster parse_scope(Token *tokens, int *token_cnt, NodeMaster *mem, size_t *m
                     }
                     break;
                 case EQUAL:
-                    /*{
+                    {
                         (*token_cnt)--;
                         NodeMaster mmstack = parse_assignment(tokens, token_cnt, mem, memsz);
                         // append it to the stack   
-                        mstacksz += sizeof(mmstack);
-                        mstack.UNION.Nodes.nodes = realloc(mstack.UNION.Nodes.nodes, mstacksz);
-                        mstack.UNION.Nodes.nodes[mstack.UNION.Nodes.nodeln] = mmstack;
-                        mstack.UNION.Nodes.nodeln++; 
-                        
-                        //token_cnt--;
-                    }*/
+                        sto_mstack(&mstack, &mstacksz, &mmstack);                        
+                        // token_cnt--;
+                    }
                     break;
+                case SCOLON:
                 default:
                      (*token_cnt)++;
                      amem(mem, memsz, tokens, token_cnt);
@@ -1042,7 +1041,7 @@ NodeMaster parse_until(Token *tokens, int *token_cnt, NodeMaster *mem, size_t *m
     (*token_cnt)++;
     NodeMaster cond = _parse_condition(tokens, token_cnt, mem, memsz);
     (*token_cnt)++;
-    
+    printf("token type: %s\n", type_names[tokens[*token_cnt].type]);
     sto_mstack(&mstack, &mstacksz, &cond);
     
     // Now we get the main body of the function
