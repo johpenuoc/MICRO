@@ -93,7 +93,7 @@ const char *type_names[] = {
 const char *data_types[] = {
     "INT", "STRING", "FLOAT", 
     
-    "LINKER", "VAR", "HASHMAP"
+    "LINKER", "VAR", "HASHMAP", "VARLIST"
 };
 
 const char *mem_types[] = {
@@ -468,7 +468,8 @@ Casted convert(char *string, enum _DATATYPE_ type)
     switch (type)
         {
             case _INT_:
-                cast.data.inum = cast_to_int(string, 0);
+                // cast.data.inum = cast_to_int(string, 0);
+                cast.data.inum = atoi(string);
                 return cast;
             case _FLOAT_:
                 cast.data.fnum = cast_to_float(string);

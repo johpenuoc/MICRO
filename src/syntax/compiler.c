@@ -296,14 +296,17 @@ void bytecode_args(NodeMaster *node_s, ByteStream *bs, Genmem *gem, NodeMaster *
                                 bytecode_args(&subnode, bs, gem, genm, bsi);
                                 
                                 //char *_seq = malloc(sizeof(char)*(int)log10(subnode.UNION.Nodes.nodeln));
-                                char *_seq = alloc(sizeof(char)*(int)log10(subnode.UNION.Nodes.nodeln));
-                                sprintf(_seq, "%d", subnode.UNION.Nodes.nodeln);
+                                // char *_seq = alloc(sizeof(char)*(int)log10(subnode.UNION.Nodes.nodeln));
+                                int val = subnode.UNION.Nodes.nodeln;
+                                int len = snprintf(NULL, 0, "%d", val);
+                                char *_seq = alloc((size_t)len + 1);
+                                snprintf(_seq, (size_t)len + 1, "%d", val);
+                                printf("SEQ AMOUNT : %s\n", _seq);
                                 Instruction _loadseq = CMDcreate_isn(_LOAD_SEQ, _seq, __NOFLAG__);
                                 ai_stream(bs, &_loadseq);
                                 
                                 Instruction _push = CMDcreate_isn(_PUSH, "", __NOFLAG__);
                                 ai_stream(bs, &_push);
-                                
                                 break;
                         }
                 }
@@ -725,7 +728,7 @@ void bytecode_assignment(NodeMaster *node_s, ByteStream *bs, Genmem *gem, NodeMa
                                     case LIST_ACC:
                                         int accesses = 0;
                                         bytecode_listacc(&subnode, bs, gem, genm, bsi, &accesses);
-                                                
+
                                         Instruction loadseq = CMDcreate_isn(_LOAD_SEQ, its(accesses), __NOFLAG__);
                                         ai_stream(bs, &loadseq);
                                         
@@ -736,6 +739,8 @@ void bytecode_assignment(NodeMaster *node_s, ByteStream *bs, Genmem *gem, NodeMa
                                         bytecode_args(&subnode, bs, gem, genm, bsi);
                                         sto_type = _STO_SEQ;
                                         sto_data = subnode.UNION.Nodes.nodeln;
+
+                                        debugp("akjsdhflkjashdfkj");
                                         break;
                                     case OPERATION:
                                         // bytecode_operation
@@ -1431,7 +1436,6 @@ void bytecode_fndef_args(NodeMaster *node_s, ByteStream *bs, Genmem *gem, NodeMa
                                 
                                 Instruction _push = CMDcreate_isn(_PUSH, "", __NOFLAG__);
                                 ai_stream(bs, &_push);
-                                
                                 break;
                         }
                 }

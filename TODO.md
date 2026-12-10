@@ -1877,3 +1877,23 @@ SOMETHING EVEN BIGGER JUST HAPPENED!! So I was testing my new list functions, an
 
 The first part was easy to solve as I just inverted one of the for loops that stores each value upon initialisation. However, the next part required me to finally write the STO__CONSUME__ function. Surprinsgly, it works like a charm! Suspiciously easy... C doesn't hide your mistakes, and so whenever something just works, I'm very skeptical. But, it does appear to work so, if it isnt broken...
 
+### 18:15
+I forgot to update my TODO, but basically I've made no progress since then. I've been trying to get multidimensional lists working, but my fundamental architecture doesn't allow for it easily; I never gave 'lists' a type of any kind, so a list it literally a sequence of literals. There is no object, type, or anything of a 'list'. So, at the moment, the clunky work-around that I thought of in my language so to define a list with a temporary variable, say, buf = [...], then store that inside another list, say, my_list = [..., buf, ...]. Like that. 
+
+### 19:07
+I have no idea what I'm doing and I'm going insane.
+
+## 10/12/26
+### 12:58
+Woke up late, but today is a new day. Lets get these lists under control.
+
+Continuing development.
+
+### 14:08
+It seems like it could be working? It isn't, but it's trying to trick me into believe that...
+
+### 14:33
+OKAY! It's working finally! I don't know how robust it is, but nonetheless, it works! For a decent while, though my code was working, the printing function wasn't! I hate that part of it... but I think lists have been implemented!
+
+### 15:09
+I DON'T KNOW WHY THIS IS SO AMAZING, but LISTS WORK!! You can now change the values of indexes within multi-dimensional lists! This is quite insane! It appeared so difficult yesterday, but not anymore. I'm genuinely learning a lot about how C works! Makes me excited to rewrite it all with more planning and better knowledge.
