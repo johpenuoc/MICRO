@@ -1897,3 +1897,7 @@ OKAY! It's working finally! I don't know how robust it is, but nonetheless, it w
 
 ### 15:09
 I DON'T KNOW WHY THIS IS SO AMAZING, but LISTS WORK!! You can now change the values of indexes within multi-dimensional lists! This is quite insane! It appeared so difficult yesterday, but not anymore. I'm genuinely learning a lot about how C works! Makes me excited to rewrite it all with more planning and better knowledge.
+
+## 11/12/26
+### 14:01
+I had a bit of a late start today. Nonetheless, the development must continue!
