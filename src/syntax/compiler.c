@@ -1396,6 +1396,7 @@ void bytecode_fndef_args(NodeMaster *node_s, ByteStream *bs, Genmem *gem, NodeMa
                         {
                             case OPERATION:
                                 //bytecode_expr();
+                                bytecode_subcondition(&subnode, bs, gem, genm, bsi);
                                 break;
                             case FUNCTION_CALL:
                                 bytecode_func(&subnode, bs, gem, genm, bsi);
@@ -1481,7 +1482,7 @@ void bytecode_fndef(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMaster 
     fnbs.streamsz = BYTESTREAM_ALLOC_SIZE;
     
     // load in the arguments (or rather copy from the stack)
-    bytecode_fndef_args(&fndef, &fnbs, gem, genm, bsi);
+    bytecode_fndef_args(&args, &fnbs, gem, genm, bsi);
     
     // load in the scope
     //printf("idk mannn %s\n", type_names[scope.UNION.Nodes.type]);
@@ -1495,7 +1496,8 @@ void bytecode_fndef(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMaster 
     //bsi->table = realloc(bsi->table, bsi->size);
     bsi->table = ralloc(bsi->table, bsi->size);
     bsi->table[bsi->len] = NULL;
-    bsi->table[bsi->len] = realloc(bsi->table[bsi->len], sizeof(namefn));
+    //i cant remember if this is supposed to be realloc or ralloc...
+    bsi->table[bsi->len] = ralloc(bsi->table[bsi->len], sizeof(namefn));
     bsi->table[bsi->len] = namefn;
     // actually appending the fnbs into the bytestream array
     bsi->bytestream[bsi->len] = fnbs;

@@ -15,6 +15,8 @@
 #define REG_SCALE (1024l * 10l) 
 
 
+void loop_through(Hashmap *global, VAR *varlist, REG *m_reg, REG *s_reg, ByteStream *bs, ByteStreamIndex *bsi);
+
 VAR *variable_conversion(ByteStream *bs, ByteStreamIndex *bsi)
 {
     Hashmap hm;
@@ -809,6 +811,85 @@ static inline void LOAD_SEQ_(Hashmap *global, REG *m_reg, REG *s_reg, int seq_am
     m_reg->ptr -= seq_amnt;
 }
 
+static inline void LOAD_COPY(REG *m_reg, REG *s_reg, VAR *varlist, int index, int m_reg_ptr_offset)
+{
+    VAR *var = &varlist[index];
+    VAR *m_reg_var = m_reg->arr[m_reg->ptr - 1];
+
+    var->norm.datatype = m_reg_var->norm.datatype;
+    
+    switch (m_reg_var->norm.datatype)
+        {
+            case _INT_:
+                var->norm.val = alloc(sizeof(int));
+                *((int *)var->norm.val) = *((int *)m_reg_var->norm.val);
+                break;
+            case _FLOAT_:
+                var->norm.val = alloc(sizeof(float));
+                *((float *)var->norm.val) = *((float *)m_reg_var->norm.val);
+                break;
+            case _STRING_:
+                size_t len = strlen((char *)m_reg_var->norm.val) + 1;
+                var->norm.val = alloc(len);
+                memcpy((char *)var->norm.val, (char *)m_reg_var->norm.val, len);
+                break;
+            case _VARLIST_:
+                var->norm.val = alloc(sizeof(VAR));
+                *((VAR *)var->norm.val) = *((VAR *)m_reg_var->norm.val);
+                break;
+        }
+
+    m_reg->ptr -= 1;
+}
+
+static inline void CALL_fn(REG *m_reg, REG *s_reg, VAR *varlist, Hashmap *global, ByteStreamIndex *bsi, int func_index)
+{
+    ByteStream *bs = &bsi->bytestream[func_index];
+    VAR *fn_varlist = variable_conversion(bs, bsi);
+    debugp("completed variable conversions");
+    
+    // this is to just copy over variables into the arguments for the function
+    Instruction *ins = &bs->stream[0];
+    bool end = false;
+    int i = 0;
+    debugp("finalized instructions");
+    while (!end)
+        {
+            if (ins->isnt == __CMD)
+                {
+                    CMD *cmd = &((bs->stream[i]).data.cmd);
+                    printf("cmd: %s\n", cmdt_types[cmd->cmdt]);
+                    
+                    char *cmd_val = cmd->val;
+                    enum _FLAG_ flag = cmd->flag;
+                    int index = cmd->index;
+                    
+                    switch (cmd->cmdt)
+                        {
+                            case _SCOPE_START:
+                                end = true;
+                                break;
+
+                            case _LOAD:
+                                LOAD_COPY(m_reg, s_reg, fn_varlist, index, 0);
+                                break;
+                        }
+                }
+            else
+                {
+                    
+                }
+
+            i++;
+        }
+    printf("\033[31mENTERING FUNCTION\033[0m\n");
+    loop_through(global, fn_varlist, m_reg, s_reg, bs, bsi);
+
+    VAR *var = &fn_varlist[2];
+    printf("\033[1;31my: %d\033[0m\n", *((int *)var->norm.val));
+    
+}
+
 //static inline __attribute__((always_inline)) void cmd_proc(Hashmap *HM, REG *m_reg, REG *s_reg, CMD *cmd)
 void cmd_proc(Hashmap *global, VAR *varlist, REG *m_reg, REG *s_reg, ByteStream *bs, ByteStreamIndex *bsi, int *bytecode_address)
 {   
@@ -863,6 +944,11 @@ void cmd_proc(Hashmap *global, VAR *varlist, REG *m_reg, REG *s_reg, ByteStream 
                 PUSH(m_reg, s_reg);
                 break;
             case _CALL:
+                switch (flag)
+                    {
+                        case __FNCALL__:
+                            CALL_fn(m_reg, s_reg, varlist, global, bsi, atoi(cmd_val));
+                    }
                 break;
             
             case _STO:

@@ -30,7 +30,7 @@ List preprocessor(FILE *file)
                     buf = checker;
                 }
                 
-            if (c == '\n') continue;
+            if (c == '\n' || c == '\t') continue;
             
             if (!in_mode)
                 {   

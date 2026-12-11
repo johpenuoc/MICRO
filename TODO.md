@@ -1901,3 +1901,11 @@ I DON'T KNOW WHY THIS IS SO AMAZING, but LISTS WORK!! You can now change the val
 ## 11/12/26
 ### 14:01
 I had a bit of a late start today. Nonetheless, the development must continue!
+
+### 15:59
+After a while of sitting around, daydreaming a little, then programming for a few minutes (my attention span needs improving), it appears to be calling a function and then running through it? I need to verify whether it's actually working now...
+
+### 16:08
+Okidokie. Functions do appear to be working. I'm yet to test things like recursion, and I'm honestly very skeptical because its worked so easily... But nonetheless, I guess there are functions now??
+
+Oh, and I've also found out that  *= doesn't work... genuinely no idea why.

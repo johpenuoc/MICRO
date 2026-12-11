@@ -1,14 +1,18 @@
-buf = ["name", "number"];
-my_list = [1, 2, 3, 4];
-
-a = 5;
-
-my_list[3] = buf;
-my_list[3, 0] = a;
-
-i = 0;
-until (i < 4)
+fn funcname(x)
 {
-my_list[i] = 0;
-i += 1;
+	y = 0;
+	until (x < 9)
+		{
+			y += x;
+			
+			x += 1;
+		};
+
+	if (x > 1)
+		{
+			y = 9;
+		};
 };
+
+u = 2;
+funcname(u);
