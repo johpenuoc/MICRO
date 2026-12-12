@@ -259,6 +259,7 @@ void bytecode_args(NodeMaster *node_s, ByteStream *bs, Genmem *gem, NodeMaster *
                     switch (subnode.UNION.Nodes.type)
                         {
                             case OPERATION:
+                                bytecode_subcondition(&subnode, bs, gem, genm, bsi);
                                 //bytecode_expr();
                                 break;
                             case FUNCTION_CALL:
@@ -1162,9 +1163,10 @@ void bytecode_return(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMaster
 {
     // the first two are always an EXPRESSION, so we
     // will skip past them
-    NodeMaster retval = stack->UNION.Nodes.nodes[0];//.UNION.Nodes.nodes[0];
+    NodeMaster retval = stack->UNION.Nodes.nodes[1];//.UNION.Nodes.nodes[0];//.UNION.Nodes.nodes[0];
     // args has a lot of general uses in the context
     // of looping through either one or a few things
+    printf("TYPE: %s\n", type_names[retval.UNION.Nodes.type]);
     bytecode_args(&retval, bs, gem, genm, bsi);
 }
 
@@ -1232,6 +1234,7 @@ void traverse(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMaster *genm,
                         bytecode_fndef(&node_s, bs,  gem, genm, bsi);
                         break;
                     case RETURN:
+                        debugp("HIT RETURNNNNNN");
                         bytecode_return(&node_s, bs,  gem, genm, bsi);
                         break;
                     case DEF_CLS:

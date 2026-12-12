@@ -1931,3 +1931,6 @@ I'm back from my walk. I thought of a couple of bugs in my code. Going to fix th
 
 ### 17:39
 Okidokie, after a little while, I've managed to get classes working. The _init constructors now work. I haven't tested them in depth, but I will after dinner!
+
+### 19:38
+I forgot to update the TODO again, but now you can chang ethe value of objects in classes outside of the constructors now. I achieved that by passing the address of the object directly into the side register rather than making a copy.

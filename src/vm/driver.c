@@ -806,6 +806,7 @@ static inline void LOAD_SEQ_(Hashmap *global, REG *m_reg, REG *s_reg, int seq_am
 
                                 sPUSH(s_reg, list_val);
                                 return;
+
                             case _STRING_:
                                 debugp("inside str");
                                 char *key2 = (char *)var->norm.val;
@@ -823,33 +824,33 @@ static inline void LOAD_SEQ_(Hashmap *global, REG *m_reg, REG *s_reg, int seq_am
                         }
                 }
 
-            VAR *idk = item->value;
-            enum _DATATYPE_ dtype = idk->norm.datatype;
-            switch (dtype)
-                {
-                    case _INT_:
-                        linker->norm.val = alloc(sizeof(int));
-                        *((int *)linker->norm.val) = *((int *)idk->norm.val);
-                        debugp("hit int");
-                        linker->norm.datatype = _INT_;  
-                        break;
+            // VAR *idk = item->value;
+            // enum _DATATYPE_ dtype = idk->norm.datatype;
+            // switch (dtype)
+            //     {
+            //         case _INT_:
+            //             linker->norm.val = alloc(sizeof(int));
+            //             *((int *)linker->norm.val) = *((int *)idk->norm.val);
+            //             debugp("hit int");
+            //             linker->norm.datatype = _INT_;  
+            //             break;
 
-                    case _FLOAT_:
-                        linker->norm.val = alloc(sizeof(float));
-                        *((float *)linker->norm.val) = *((float *)idk->norm.val);
-                        linker->norm.datatype = _FLOAT_;  
-                        break;
+            //         case _FLOAT_:
+            //             linker->norm.val = alloc(sizeof(float));
+            //             *((float *)linker->norm.val) = *((float *)idk->norm.val);
+            //             linker->norm.datatype = _FLOAT_;  
+            //             break;
                         
-                    case _STRING_:
-                        int len = strlen((char *)idk->norm.val) + 1;
-                        linker->norm.val = alloc(len);
-                        memcpy(linker->norm.val, idk->norm.val, len);
-                        linker->norm.datatype = _STRING_;
-                        break;
-                }
-            printf("final value typeuhhh: %s\n", data_types[dtype]);
-            printf("final value pushing: %d\n", *((int *)linker->norm.val));
-            sPUSH(s_reg, linker);
+            //         case _STRING_:
+            //             int len = strlen((char *)idk->norm.val) + 1;
+            //             linker->norm.val = alloc(len);
+            //             memcpy(linker->norm.val, idk->norm.val, len);
+            //             linker->norm.datatype = _STRING_;
+            //             break;
+            //     }
+            // printf("final value typeuhhh: %s\n", data_types[dtype]);
+            // printf("final value pushing: %d\n", *((int *)linker->norm.val));
+            sPUSH(s_reg, item->value);
         }
     debugp("do we exit??");
     m_reg->ptr -= seq_amnt;

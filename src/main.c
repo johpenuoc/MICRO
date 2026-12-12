@@ -101,7 +101,7 @@ int main(int argc, char **argv)
     void *bs_bsi = compile(&_stack);
     
     // now we actually run the code!
-    pipeline(bs_bsi);
+    // pipeline(bs_bsi);
     
     // =======================================
     
