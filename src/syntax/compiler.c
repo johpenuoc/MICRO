@@ -1557,8 +1557,8 @@ void bytecode_classdef(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMast
     
     // this will always be the name
     class_name = strdup(stack->UNION.Nodes.nodes[0].UNION.Node.stor);
-    Instruction init = CMDcreate_isn(_CLASS_INIT, class_name, __NOFLAG__);
-    ai_stream(&classbs, &init);
+    // Instruction init = CMDcreate_isn(_CLASS_INIT, class_name, __NOFLAG__);
+    // ai_stream(&classbs, &init);
     
     for (int i = 0; i < stack->UNION.Nodes.nodeln; ++i)
         {
@@ -1638,7 +1638,9 @@ void bytecode_class_init(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMa
 {
     char *class_name;
     class_name = strdup(stack->UNION.Nodes.nodes[1].UNION.Node.stor);
-    Instruction init = CMDcreate_isn(_CLASS_INIT, class_name, __NOFLAG__);
+    int class_index = search_func(bsi, class_name);
+    
+    Instruction init = CMDcreate_isn(_CLASS_INIT, its(class_index), __NOFLAG__);
     ai_stream(bs, &init);
     
     char *id_name;

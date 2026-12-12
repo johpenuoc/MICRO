@@ -1909,3 +1909,19 @@ After a while of sitting around, daydreaming a little, then programming for a fe
 Okidokie. Functions do appear to be working. I'm yet to test things like recursion, and I'm honestly very skeptical because its worked so easily... But nonetheless, I guess there are functions now??
 
 Oh, and I've also found out that  *= doesn't work... genuinely no idea why.
+
+### 19:14
+I had dinner, walked for a while, and now I'm back.
+
+Next up is to fix the multiplication, addition etc stuff.
+
+Continuing development now.
+
+### 20:12
+Fixed the problem! All the +=, *=.. work now!
+
+## 12/12/26
+### 15:07
+I completely forgot to write in my TODO... anyways, for the past hour, I've made a primitive implementation to classes. However, because I went head first into this and didn't think a single thing through about classes, classes can't have function now! Well, technically they can. You define the class' objects inside the _init scope, but for functions: you define them outside the class' scope and will have to pass in the class object in order to use it. That's pretty much it! I'll make some more scope-metadatas so that you can do more with a function and be able to integrate them into a class much better. So there kinda is and kinda isn't classes at the moment. Though, once I get inheritence working (which will be the next thing), I think it'd be hard to deny that classes DON'T exist in my language. They do, just a hacky version... but with future updates on metadatas, it'll be fineeeee, especially in my next implementation of this language, either in C again or in Rust once I come around to learning it.
+
+Anyways, time to test my code! Or maybe go on a walk. 

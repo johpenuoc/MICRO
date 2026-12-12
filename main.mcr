@@ -1,18 +1,10 @@
-fn funcname(x)
+cls MyClass
 {
-	y = 0;
-	until (x < 9)
-		{
-			y += x;
-			
-			x += 1;
-		};
-
-	if (x > 1)
-		{
-			y = 9;
-		};
+	@ _init
+	{
+		this.obj1 = "hello";
+		this.obj2 = 5;
+	};
 };
 
-u = 2;
-funcname(u);
+myclassvar := MyClass;

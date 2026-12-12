@@ -410,6 +410,7 @@ static inline void apply_operation(REG *m_reg, VAR *item_1, VAR *item_2, VAR *re
                                 *((float *)result->norm.val) = (val_1 * val_2);
                                 break;
                             case _DIV:
+                                printf("val1: %f, val2: %f, result: %f\n", val_1, val_2, (val_1 / val_2));
                                 if (val_2 == 0.0f)
                                     {
                                         printf("Error: Cannot divide by zero.\n");
@@ -510,7 +511,7 @@ static inline void reg_OPERATION__EQ(REG *m_reg, REG *s_reg, VAR *varlist, int i
             // (string_1) + (string_2) = (string_1, "", string_2)
         }
     
-    apply_operation(m_reg, item_1, item_2, item_2, op_datatype, operation);
+    apply_operation(m_reg, item_2, item_1, item_2, op_datatype, operation);
     
     // we automatically append it to the side register
     // because after every ADD is a PUSH
@@ -885,9 +886,69 @@ static inline void CALL_fn(REG *m_reg, REG *s_reg, VAR *varlist, Hashmap *global
     printf("\033[31mENTERING FUNCTION\033[0m\n");
     loop_through(global, fn_varlist, m_reg, s_reg, bs, bsi);
 
-    VAR *var = &fn_varlist[2];
-    printf("\033[1;31my: %d\033[0m\n", *((int *)var->norm.val));
+    VAR *var = &fn_varlist[3];
+    switch (var->norm.datatype)
+        {
+            case _INT_:
+                printf("\033[1;31my: %d\033[0m\n", *((int *)var->norm.val));
+                break;
+            case _FLOAT_:
+                printf("\033[1;31my: %f\033[0m\n", *((float *)var->norm.val));
+                break;
+        }
+    // printf("\033[1;31my: %d\033[0m\n", *((int *)var->norm.val));
     
+}
+
+static inline void CREATE_CLASS(REG *m_reg, REG *s_reg, int class_index)
+{
+    VAR *class_index_var = alloc(sizeof(VAR));
+    *((int *)class_index_var->norm.val) = class_index;
+    class_index_var->norm.datatype = _INT_;
+    sPUSH(s_reg, class_index_var);
+    PUSH(m_reg, s_reg);
+}
+
+static inline void INIT_CLASS(ByteStreamIndex *bsi, int class_index, Hashmap *class, REG *m_reg, REG *s_reg)
+{
+    ByteStream *classbs = &bsi->stream[class_index];
+
+    char *class_name = classbs->stream[0].data.cmd.val;
+    VAR *class_varlist = variable_conversion(bsi, classbs);
+    class_varlist[0].norm.val = clas_name;
+    class_varlist[0].norm.datatype = _STRING_;
+
+    // ID *class_id = fetch(global, class_name, strlen(class_name) + 1);
+    // Hashmap *real_class_hm = (Hashmap *)class_id->value;
+    loop_through(global, class_varlist, m_reg, s_reg, classbs, bsi);
+}
+
+static inline void STO_in_hashmap(Hashmap *classhm, VAR *varlist, REG *m_reg, char *str_id)
+{
+    // index 0 has the class' hashmap data (its key name, basically)
+    VAR *class_info = varlist[0];
+    char *class_name = class_info->norm.val;
+    
+    ID *class_id = fetch(global, class_name, strlen(class_name) + 1);
+    Hashmap *class_hm = (Hashmap *)class_id->value;
+    
+    VAR *value = m_reg->arr[m_reg->ptr - 1];
+    store(class_hm, str_id, strlen(str_id) + 1, (void *)value, _VAR_, 0);
+
+    m_reg->ptr -= 1;
+}
+
+static inline void STORE_CLASS(Hashmap *global, REG *m_reg, REG *s_reg)
+{
+    Hashmap *classhm = alloc(sizeof(Hashmap));
+    create_hashmap(classhm);
+    int class_index = *((int *)(m_reg->arr[m_reg->ptr - 1]->norm.val));
+
+    char *key = its(class_index);
+    int key_size = strlen(key) + 1;
+    store(global, key, key_size, (void *)clashm, _HM_, 0);
+    
+    INIT_CLASS(bsi, clas_index, classhm, m_reg, s_reg);    
 }
 
 //static inline __attribute__((always_inline)) void cmd_proc(Hashmap *HM, REG *m_reg, REG *s_reg, CMD *cmd)
@@ -901,6 +962,8 @@ void cmd_proc(Hashmap *global, VAR *varlist, REG *m_reg, REG *s_reg, ByteStream 
     int index = cmd->index;
     //printf("> %s", cmdt_types[cmdt]);
     printf("m_reg[PTR] %d\n", m_reg->ptr);
+
+    bool in_storing_sequence = false;
     for (int i = 0; i < m_reg->ptr; ++i)
         {
             // printf("> %d\n", i);
@@ -964,9 +1027,17 @@ void cmd_proc(Hashmap *global, VAR *varlist, REG *m_reg, REG *s_reg, ByteStream 
                         case __DIVEQ__:
                             reg_OPERATION__EQ(m_reg, s_reg, varlist, index, flag);
                             break;
+
+                        case __CLASSASSIGN__:
+                            STORE_CLASS(global, m_reg, s_reg);
+                            break;
                         
                         default:
-                            STO_in_var(m_reg, varlist, index);
+                            if (!in_storing_sequence) STO_in_var(m_reg, varlist, index);
+                            else
+                                {
+                                    STO_in_hashmap(global, varlist, m_reg, cmd_val);
+                                }
                             break;
                     }
                 break;
@@ -984,6 +1055,7 @@ void cmd_proc(Hashmap *global, VAR *varlist, REG *m_reg, REG *s_reg, ByteStream 
             case _PROVIDE:
                 break;
             case _STO_SEQUEL:
+                in_storing_sequence = true;
                 break;
             
             case _LOAD:
@@ -1020,6 +1092,7 @@ void cmd_proc(Hashmap *global, VAR *varlist, REG *m_reg, REG *s_reg, ByteStream 
                 break;
             
             case _CLASS_INIT:
+                CREATE_CLASS(m_reg, s_reg, atoi(cmd_val));
                 break;
             case _IMPORT:
                 break;

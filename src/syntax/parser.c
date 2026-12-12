@@ -634,7 +634,7 @@ NodeMaster parse_meta_scope(Token *tokens, int *token_cnt, NodeMaster *mem, size
             // checking if any are terminal
             const enum _TYPE_ TOKEN_TYPE = token.type;
             const enum _TYPE_ NEXT_TOKEN_TYPE = next_token.type;
-            
+            printf("in until: %s\n", type_names[tokens[*token_cnt].type]);            
             switch (TOKEN_TYPE)
             {
                 case RBRACE:
@@ -646,7 +646,7 @@ NodeMaster parse_meta_scope(Token *tokens, int *token_cnt, NodeMaster *mem, size
                     mstack.UNION.Nodes.nodes = realloc(mstack.UNION.Nodes.nodes, mstacksz);
                     mstack.UNION.Nodes.nodes[mstack.UNION.Nodes.nodeln] = mmstack;
                     mstack.UNION.Nodes.nodeln++;*/
-                    
+                    (*token_cnt)++;
                     return mstack;
                 case RETURN:
                     {
@@ -686,16 +686,18 @@ NodeMaster parse_meta_scope(Token *tokens, int *token_cnt, NodeMaster *mem, size
                         }
                     else if (NEXT_TOKEN_TYPE == LBRACKET)
                         {
-                             NodeMaster mmstack = parse_list_acc(tokens, token_cnt, mem, memsz);
-                            
+                            NodeMaster mmstack = parse_list_acc(tokens, token_cnt, mem, memsz);
+                            // (*token_cnt)++;
                             // append it to the stack       
-                            sto_mstack(&mstack, &mstacksz, &mmstack);
+                            // sto_mstack(&mstack, &mstacksz, &mmstack);
                             
+                            umem(mem, &mmstack, memsz);
                             break;
                         }
                     // might only need to be (NEXT_TOKEN_TYPE == EQUAL)
                     else if (NEXT_TOKEN_TYPE == EQUAL || NEXT_TOKEN_TYPE == ADD_EQ || NEXT_TOKEN_TYPE == SUB_EQ || NEXT_TOKEN_TYPE == STAR_EQ || NEXT_TOKEN_TYPE == DIV_EQ)
                         {
+                            amem(mem, memsz, tokens, token_cnt);
                             NodeMaster mmstack = parse_assignment(tokens, token_cnt, mem, memsz);
                             
                             // append it to the stack       
@@ -759,8 +761,10 @@ NodeMaster parse_meta_scope(Token *tokens, int *token_cnt, NodeMaster *mem, size
                         (*token_cnt)++;
                         NodeMaster mmstack = parse_scope(tokens, token_cnt, mem, memsz);
                         
-                        // append it to the stack
+                        // append it to the stack       
                         sto_mstack(&mstack, &mstacksz, &mmstack);
+
+                        // (*token_cnt)++;
                     }
                     break;
                 case IF:
@@ -774,24 +778,21 @@ NodeMaster parse_meta_scope(Token *tokens, int *token_cnt, NodeMaster *mem, size
                     }
                     break;
                 case EQUAL:
-                    /*{
+                    {
                         (*token_cnt)--;
                         NodeMaster mmstack = parse_assignment(tokens, token_cnt, mem, memsz);
                         // append it to the stack   
-                        mstacksz += sizeof(mmstack);
-                        mstack.UNION.Nodes.nodes = realloc(mstack.UNION.Nodes.nodes, mstacksz);
-                        mstack.UNION.Nodes.nodes[mstack.UNION.Nodes.nodeln] = mmstack;
-                        mstack.UNION.Nodes.nodeln++; 
-                        
-                        //token_cnt--;
-                    }*/
+                        sto_mstack(&mstack, &mstacksz, &mmstack);                        
+                        // token_cnt--;
+                    }
                     break;
+                case SCOLON:
                 default:
                      (*token_cnt)++;
                      amem(mem, memsz, tokens, token_cnt);
                      break;
             }
-        
+            
         /*//amem(mem, memsz, tokens, token_cnt);
         (*token_cnt)++;
         */
@@ -1210,12 +1211,13 @@ NodeMaster parse_class(Token *tokens, int *token_cnt, NodeMaster *mem, size_t *m
         {
             NodeMaster metadata = parse_metadata(tokens, token_cnt, mem, memsz);
             sto_mstack(&mstack, &mstacksz, &metadata);
+            // (*token_cnt)++;
         }
         
     NodeMaster class_scope = parse_scope(tokens, token_cnt, mem, memsz);
     sto_mstack(&mstack, &mstacksz, &class_scope);
     
-    (*token_cnt) += 2;
+    // (*token_cnt) += 1;
     
     return mstack;
 }
@@ -1390,6 +1392,7 @@ NodeMaster stack(List *tokens)
                         
                         // append it to the stack       
                         sto_mstack(&_stack, &stacksz, &mstack);
+                        // token_cnt--;
                     }
                     break;
                 case IF:
