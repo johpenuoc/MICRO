@@ -930,16 +930,16 @@ static inline void CALL_fn(REG *m_reg, REG *s_reg, VAR *varlist, Hashmap *global
     printf("\033[31mENTERING FUNCTION\033[0m\n");
     loop_through(global, fn_varlist, m_reg, s_reg, bs, bsi);
 
-    VAR *var = &fn_varlist[3];
-    switch (var->norm.datatype)
-        {
-            case _INT_:
-                printf("\033[1;31my: %d\033[0m\n", *((int *)var->norm.val));
-                break;
-            case _FLOAT_:
-                printf("\033[1;31my: %f\033[0m\n", *((float *)var->norm.val));
-                break;
-        }
+    // VAR *var = &fn_varlist[3];
+    // switch (var->norm.datatype)
+    //     {
+    //         case _INT_:
+    //             printf("\033[1;31my: %d\033[0m\n", *((int *)var->norm.val));
+    //             break;
+    //         case _FLOAT_:
+    //             printf("\033[1;31my: %f\033[0m\n", *((float *)var->norm.val));
+    //             break;
+    //     }
     // printf("\033[1;31my: %d\033[0m\n", *((int *)var->norm.val));
     
 }
@@ -1137,6 +1137,7 @@ void cmd_proc(Hashmap *global, VAR *varlist, REG *m_reg, REG *s_reg, ByteStream 
                 // ill figure it out when the time comes
                 break;
             case _SCOPE_END:
+                debugp("scope end");
                 break;
             
             case _INVERSE:
@@ -1208,6 +1209,7 @@ void loop_through(Hashmap *global, VAR *varlist, REG *m_reg, REG *s_reg, ByteStr
                     case __CMD: // global, m_reg, s_reg, bs, int id
                         printf("\033[32m\tCMD: %s\033[0m\n", cmdt_types[ins.data.cmd.cmdt]);
                         cmd_proc(global, varlist, m_reg, s_reg, bs, bsi, &bytecode_address);
+                        debugp("after cmd_proc");
                         break;
                     case __CON:
                         printf("\033[1;32m\tCON: %s\033[0m\n", data_types[ins.data.con.datat]);
@@ -1221,9 +1223,9 @@ void loop_through(Hashmap *global, VAR *varlist, REG *m_reg, REG *s_reg, ByteStr
                     default:
                         __builtin_unreachable();
                 }
-            
             bytecode_address++;
         }
+    debugp("ended");
 }
 
 void pipeline(void *bytestream_bytestreamindex)
