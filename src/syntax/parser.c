@@ -929,6 +929,8 @@ NodeMaster parse_scope(Token *tokens, int *token_cnt, NodeMaster *mem, size_t *m
                                     NodeMaster mmmstack = mem->UNION.Nodes.nodes[mem->UNION.Nodes.nodeln - 1];
                                     sto_mstack(&mstack, &mstacksz, &mmmstack);
                                 }
+                            (*token_cnt)++;
+                            printf("exotomg token %s\n", type_names[tokens[*token_cnt].type]);
                         }
                     else if (NEXT_TOKEN_TYPE == ADD || NEXT_TOKEN_TYPE == SUB || NEXT_TOKEN_TYPE == STAR || NEXT_TOKEN_TYPE == DIV)
                         {
@@ -977,7 +979,7 @@ NodeMaster parse_scope(Token *tokens, int *token_cnt, NodeMaster *mem, size_t *m
                         NodeMaster mmstack = parse_assignment(tokens, token_cnt, mem, memsz);
                         // append it to the stack   
                         sto_mstack(&mstack, &mstacksz, &mmstack);                        
-                        // token_cnt--;
+                        (*token_cnt)--;
                     }
                     break;
                 case SCOLON:

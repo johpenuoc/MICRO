@@ -326,6 +326,7 @@ static inline void LOAD_hash()
 static inline void apply_operation(REG *m_reg, VAR *item_1, VAR *item_2, VAR *result, enum _DATATYPE_ datatype, enum _COMMAND_ operation)
 {
     // m_reg->ptr -= 1;
+    debugp("hellooooo anyoneeee?");
     
     float val_1 = (item_1->norm.datatype == _FLOAT_) ? *((float *)item_1->norm.val) : (float)(*((int *)item_1->norm.val));
     float val_2 = (item_2->norm.datatype == _FLOAT_) ? *((float *)item_2->norm.val) : (float)(*((int *)item_2->norm.val));
@@ -439,6 +440,7 @@ static inline void reg_OPERATION(REG *m_reg, REG *s_reg, enum _COMMAND_ operatio
     // HIGHEST COMPLEXITY...
     // A.K.A FLOAT > INT
     // ==============================
+    debugp("whattttT");
     VAR *item_1 = m_reg->arr[m_reg->ptr - 2];
     VAR *item_2 = m_reg->arr[m_reg->ptr - 1];
     //m_reg->ptr -= 2;
@@ -1060,6 +1062,7 @@ void cmd_proc(Hashmap *global, VAR *varlist, REG *m_reg, REG *s_reg, ByteStream 
             case _GTET:
             case _LTET:
             case _EQUIV:
+                debugp("please");
                 reg_OPERATION(m_reg, s_reg, cmdt);
                 break;
             
@@ -1269,7 +1272,7 @@ void pipeline(void *bytestream_bytestreamindex)
     // ID *item = fetch(global, "my_list", 7);
     // VAR *list = item->value;
     printf("\n");
-    printf("VAR a: %d\n", *((int *)varlist[2].norm.val));
+    printf("VAR a: %f\n", *((float *)varlist[2].norm.val));
     for (int i = 0; i < 4; ++i)
         {
             VAR var = ((VAR *)_var.norm.val)[i];
