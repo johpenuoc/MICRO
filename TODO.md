@@ -1925,3 +1925,9 @@ Fixed the problem! All the +=, *=.. work now!
 I completely forgot to write in my TODO... anyways, for the past hour, I've made a primitive implementation to classes. However, because I went head first into this and didn't think a single thing through about classes, classes can't have function now! Well, technically they can. You define the class' objects inside the _init scope, but for functions: you define them outside the class' scope and will have to pass in the class object in order to use it. That's pretty much it! I'll make some more scope-metadatas so that you can do more with a function and be able to integrate them into a class much better. So there kinda is and kinda isn't classes at the moment. Though, once I get inheritence working (which will be the next thing), I think it'd be hard to deny that classes DON'T exist in my language. They do, just a hacky version... but with future updates on metadatas, it'll be fineeeee, especially in my next implementation of this language, either in C again or in Rust once I come around to learning it.
 
 Anyways, time to test my code! Or maybe go on a walk. 
+
+### 16:03
+I'm back from my walk. I thought of a couple of bugs in my code. Going to fix them and continue development until dinner, 5:30.
+
+### 17:39
+Okidokie, after a little while, I've managed to get classes working. The _init constructors now work. I haven't tested them in depth, but I will after dinner!

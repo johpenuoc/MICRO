@@ -71,21 +71,21 @@ VAR *variable_conversion(ByteStream *bs, ByteStreamIndex *bsi)
                                 {
                                     if (con->val == NULL) continue;
                                     ID *table_value = fetch(&hm, cval, strlen(cval));
-                                    if (table_value != NULL)
-                                        {                                       
-                                            bs->stream[i].data.con.index = table_value->index;
+                                    // if (table_value != NULL)
+                                        // {                                       
+                                            // bs->stream[i].data.con.index = table_value->index;
                                             /*if (_id >= vl_size) 
                                                 {
                                                     vl_size += 16;
                                                     varlist = ralloc(varlist, vl_size);  
                                                 }*/
-                                        }
-                                    else
-                                        {
+                                        // }
+                                    // else
+                                        // {
                                             // minus one basically means that it has
                                             // no index stored
                                             bs->stream[i].data.con.index = -1;
-                                        }
+                                        // }
                                 }
                                 break;
                             
@@ -762,10 +762,12 @@ static inline void STO_SEQ_list(Hashmap *global, REG *m_reg, int seq_amnt, char 
 
 static inline void LOAD_SEQ_(Hashmap *global, REG *m_reg, REG *s_reg, int seq_amnt, VAR *varlist)
 {
+    debugp("INSIDE LOAD_SEQ");
     char *key1 = (char *)m_reg->arr[m_reg->ptr - 1]->norm.val;
     ID *item = fetch(global, key1, strlen(key1));
     if (item == NULL)
         {
+            printf("key1: %s\n", key1);
             // this means that the list isnt stored as a hashmap, and is just
             // a list of literals / variables
             VAR *m_reg_var = m_reg->arr[m_reg->ptr - 1];
@@ -787,6 +789,10 @@ static inline void LOAD_SEQ_(Hashmap *global, REG *m_reg, REG *s_reg, int seq_am
         }
     else
         {
+            // linkers, basically
+            debugp("nuffin to worry about");
+            printf("key1: %s\n", key1);
+            VAR *linker = alloc(sizeof(VAR));
             for (int i = 1; i < seq_amnt; ++i)
                 {
                     VAR *var = m_reg->arr[m_reg->ptr - 1 - i];
@@ -799,16 +805,53 @@ static inline void LOAD_SEQ_(Hashmap *global, REG *m_reg, REG *s_reg, int seq_am
                                 VAR *list_val = &(((VAR *)list->norm.val)[index]);
 
                                 sPUSH(s_reg, list_val);
-                                break;
+                                return;
                             case _STRING_:
+                                debugp("inside str");
                                 char *key2 = (char *)var->norm.val;
+
+                                debugp("inside str");
+                                printf("key2: %s\n", key2);
                                 item = fetch((Hashmap *)item->value, key2, strlen(key2));
-                        
+
+                                if (item == NULL) debugp("NULLLLLLLLLLLL");
+
+                                debugp("inside str");
+
+                                printf("ITEM DATATYPE: %s\n", data_types[item->dtype]);
                                 break;
                         }
                 }
-        }
 
+            VAR *idk = item->value;
+            enum _DATATYPE_ dtype = idk->norm.datatype;
+            switch (dtype)
+                {
+                    case _INT_:
+                        linker->norm.val = alloc(sizeof(int));
+                        *((int *)linker->norm.val) = *((int *)idk->norm.val);
+                        debugp("hit int");
+                        linker->norm.datatype = _INT_;  
+                        break;
+
+                    case _FLOAT_:
+                        linker->norm.val = alloc(sizeof(float));
+                        *((float *)linker->norm.val) = *((float *)idk->norm.val);
+                        linker->norm.datatype = _FLOAT_;  
+                        break;
+                        
+                    case _STRING_:
+                        int len = strlen((char *)idk->norm.val) + 1;
+                        linker->norm.val = alloc(len);
+                        memcpy(linker->norm.val, idk->norm.val, len);
+                        linker->norm.datatype = _STRING_;
+                        break;
+                }
+            printf("final value typeuhhh: %s\n", data_types[dtype]);
+            printf("final value pushing: %d\n", *((int *)linker->norm.val));
+            sPUSH(s_reg, linker);
+        }
+    debugp("do we exit??");
     m_reg->ptr -= seq_amnt;
 }
 
@@ -902,20 +945,30 @@ static inline void CALL_fn(REG *m_reg, REG *s_reg, VAR *varlist, Hashmap *global
 
 static inline void CREATE_CLASS(REG *m_reg, REG *s_reg, int class_index)
 {
+    debugp("CREATING CLASS");
     VAR *class_index_var = alloc(sizeof(VAR));
+    debugp("here");
+    class_index_var->norm.val = alloc(sizeof(int));
     *((int *)class_index_var->norm.val) = class_index;
+
+    debugp("here");
     class_index_var->norm.datatype = _INT_;
+
+    debugp("here");
     sPUSH(s_reg, class_index_var);
+
+    debugp("here");
     PUSH(m_reg, s_reg);
+    debugp("CREATION OF CLASS COMPLETED");
 }
 
-static inline void INIT_CLASS(ByteStreamIndex *bsi, int class_index, Hashmap *class, REG *m_reg, REG *s_reg)
+static inline void INIT_CLASS(ByteStreamIndex *bsi, int class_index, Hashmap *global, REG *m_reg, REG *s_reg, char *class_var_name)
 {
-    ByteStream *classbs = &bsi->stream[class_index];
+    ByteStream *classbs = &bsi->bytestream[class_index];
 
-    char *class_name = classbs->stream[0].data.cmd.val;
-    VAR *class_varlist = variable_conversion(bsi, classbs);
-    class_varlist[0].norm.val = clas_name;
+    // char *class_name = classbs->stream[0].data.cmd.val;
+    VAR *class_varlist = variable_conversion(classbs, bsi);
+    class_varlist[0].norm.val = class_var_name;
     class_varlist[0].norm.datatype = _STRING_;
 
     // ID *class_id = fetch(global, class_name, strlen(class_name) + 1);
@@ -923,32 +976,38 @@ static inline void INIT_CLASS(ByteStreamIndex *bsi, int class_index, Hashmap *cl
     loop_through(global, class_varlist, m_reg, s_reg, classbs, bsi);
 }
 
-static inline void STO_in_hashmap(Hashmap *classhm, VAR *varlist, REG *m_reg, char *str_id)
+static inline void STO_in_hashmap(Hashmap *global, VAR *varlist, REG *m_reg, char *str_id)
 {
     // index 0 has the class' hashmap data (its key name, basically)
-    VAR *class_info = varlist[0];
+    VAR *class_info = &varlist[0];
     char *class_name = class_info->norm.val;
-    
-    ID *class_id = fetch(global, class_name, strlen(class_name) + 1);
-    Hashmap *class_hm = (Hashmap *)class_id->value;
+    debugp("do we at least get to there");
+    printf("class name: %s\n", class_name);
+    ID *class_id = fetch(global, class_name, strlen(class_name));
+    debugp("asdkjfhakjlshdf");
+    if (class_id == NULL) debugp("yeah its null broskie");
+    Hashmap *class_hm = class_id->value;
+    debugp("sdddd");
+    if (class_id == NULL) debugp("gotta be kidding meh");
     
     VAR *value = m_reg->arr[m_reg->ptr - 1];
-    store(class_hm, str_id, strlen(str_id) + 1, (void *)value, _VAR_, 0);
-
+    store(class_hm, str_id, strlen(str_id), (void *)value, _VAR_, 0);
+debugp("huh");
     m_reg->ptr -= 1;
 }
 
-static inline void STORE_CLASS(Hashmap *global, REG *m_reg, REG *s_reg)
+static inline void STORE_CLASS(ByteStreamIndex *bsi, Hashmap *global, REG *m_reg, REG *s_reg, char *class_var_name)
 {
     Hashmap *classhm = alloc(sizeof(Hashmap));
     create_hashmap(classhm);
     int class_index = *((int *)(m_reg->arr[m_reg->ptr - 1]->norm.val));
 
-    char *key = its(class_index);
-    int key_size = strlen(key) + 1;
-    store(global, key, key_size, (void *)clashm, _HM_, 0);
+    // char *key = its(class_index);
+    int key_size = strlen(class_var_name);
+    printf("storing class %s<------------------------\n", class_var_name);
+    store(global, class_var_name, key_size, (void *)classhm, _HM_, 0);
     
-    INIT_CLASS(bsi, clas_index, classhm, m_reg, s_reg);    
+    INIT_CLASS(bsi, class_index, global, m_reg, s_reg, class_var_name);    
 }
 
 //static inline __attribute__((always_inline)) void cmd_proc(Hashmap *HM, REG *m_reg, REG *s_reg, CMD *cmd)
@@ -1029,13 +1088,15 @@ void cmd_proc(Hashmap *global, VAR *varlist, REG *m_reg, REG *s_reg, ByteStream 
                             break;
 
                         case __CLASSASSIGN__:
-                            STORE_CLASS(global, m_reg, s_reg);
+                            STORE_CLASS(bsi, global, m_reg, s_reg, cmd_val);
                             break;
                         
                         default:
-                            if (!in_storing_sequence) STO_in_var(m_reg, varlist, index);
+                            debugp("LALALALLALALALALLALA");
+                            if (varlist[0].norm.val == NULL) STO_in_var(m_reg, varlist, index); 
                             else
                                 {
+                                    debugp("storing in hashmap thingy");
                                     STO_in_hashmap(global, varlist, m_reg, cmd_val);
                                 }
                             break;
@@ -1056,6 +1117,7 @@ void cmd_proc(Hashmap *global, VAR *varlist, REG *m_reg, REG *s_reg, ByteStream 
                 break;
             case _STO_SEQUEL:
                 in_storing_sequence = true;
+                debugp("IN STORING SEQUENCEEEEEEEE");
                 break;
             
             case _LOAD:
@@ -1204,6 +1266,7 @@ void pipeline(void *bytestream_bytestreamindex)
     // ID *item = fetch(global, "my_list", 7);
     // VAR *list = item->value;
     printf("\n");
+    printf("VAR a: %d\n", *((int *)varlist[2].norm.val));
     for (int i = 0; i < 4; ++i)
         {
             VAR var = ((VAR *)_var.norm.val)[i];
