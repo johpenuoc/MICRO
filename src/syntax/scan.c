@@ -277,7 +277,7 @@ List tokenize(FILE *file)
                                     else if (strcmp(curr, "|") == 0) tokens[token_cnt - 1].type = OR;
                                     else if (strcmp(curr, "!") == 0) tokens[token_cnt - 1].type = NOT;
                                     else if (strcmp(curr, "goto") == 0) tokens[token_cnt - 1].type = GOTO;
-                                    else if (strcmp(curr, "until") == 0) tokens[token_cnt - 1].type = UNTIL;
+                                    else if (strcmp(curr, "while") == 0) tokens[token_cnt - 1].type = WHILE;
                                     else if (strcmp(curr, "if") == 0) tokens[token_cnt - 1].type = IF;
                                     else if (strcmp(curr, "else") == 0) tokens[token_cnt - 1].type = ELSE;
                                     else if (strcmp(curr, "fn") == 0) tokens[token_cnt - 1].type = DEF_FN;

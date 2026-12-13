@@ -4,7 +4,7 @@ Despite how pretentious the name is, this is not a massively important coding re
 
 
 ## What is MICO?
-MICRO is a high-level, dynamically typed programming lanuage, meant to be a partner to C; I made MICRO, originally, to complete certain tasks that were a little bit of a hassle in C. Thus, my original intention was for MICRO so be a companion to a C developer.
+MICRO is a high-level, dynamically typed programming lanuage, meant to be a partner to C; I made MICRO, originally, to complete certain tasks that were a little bit of a hassle in C. Thus, my original intention was for MICRO to be a companion to a C developer.
 
 MICRO is a side project which I endeveoured in my spare time. Though, within the beginning month of development, I had much time on my hands.
 
@@ -139,7 +139,7 @@ cls Big
 };
 ```
 
-`cls` is the keyword for defining a class. `@ _init` is the constructor. Though, technically, it is actually just some metadata for a scope. You can write `@` with a keyword after it, followed by a scope, and MICRO will treat that scope differently. In this case, `@ _init` tells MICRO "this scope is holding values to be stored inside this this. Don't just process the scope and forget about it."
+`cls` is the keyword for defining a class. `@ _init` is the constructor. Though, technically, it is actually just some metadata for a scope. You can write `@` with a keyword after it, followed by a scope, and MICRO will treat that scope differently. In this case, `@ _init` tells MICRO "this scope is holding values to be stored inside this class. Don't just process the scope and forget about it."
 
 You **cannot** write functions inside of a class. You can write more scopes with metadatas, but classes don't support owning any functions.
 
@@ -174,7 +174,7 @@ jacob = Person;
 jacob.name = "jacob";
 jacob.age = 37;
 
-if (jacob.sick != 0)
+if (!(jacob.sick))
 {
   jacob.Human.strength = 5;
 };

@@ -339,25 +339,25 @@ static inline void apply_operation(REG *m_reg, VAR *item_1, VAR *item_2, VAR *re
             case _GT:
                 result->norm.val = alloc(sizeof(int));
                 result->norm.datatype = _INT_;
-                if (val_1 > val_2) *((int *)result->norm.val) = 1;
+                if (val_1 > val_2 - 1) *((int *)result->norm.val) = 1;
                 else *((int *)result->norm.val) = 0;
                 return;
             case _LT:
                 result->norm.val = alloc(sizeof(int));
                 result->norm.datatype = _INT_;
-                if (val_1 < val_2) *((int *)result->norm.val) = 1;
+                if (val_1 < val_2 - 1) *((int *)result->norm.val) = 1;
                 else *((int *)result->norm.val) = 0;
                 return;
             case _GTET:
                 result->norm.val = alloc(sizeof(int));
                 result->norm.datatype = _INT_;
-                if (val_1 >= val_2) *((int *)result->norm.val) = 1;
+                if (val_1 >= val_2 - 1) *((int *)result->norm.val) = 1;
                 else *((int *)result->norm.val) = 0;
                 return;
             case _LTET:
                 result->norm.val = alloc(sizeof(int));
                 result->norm.datatype = _INT_;
-                if (val_1 <= val_2) *((int *)result->norm.val) = 1;
+                if (val_1 <= val_2 - 1) *((int *)result->norm.val) = 1;
                 else *((int *)result->norm.val) = 0;
                 return;
             case _EQUIV:
@@ -1293,7 +1293,7 @@ void pipeline(void *bytestream_bytestreamindex)
     // ID *item = fetch(global, "my_list", 7);
     // VAR *list = item->value;
     printf("\n");
-    printf("VAR a: %f\n", *((float *)varlist[2].norm.val));
+    printf("VAR a: %d\n", *((int *)varlist[2].norm.val));
     for (int i = 0; i < 4; ++i)
         {
             VAR var = ((VAR *)_var.norm.val)[i];

@@ -667,7 +667,7 @@ NodeMaster parse_meta_scope(Token *tokens, int *token_cnt, NodeMaster *mem, size
                         sto_mstack(&mstack, &mstacksz, &mmstack);
                     }
                     break;
-                case UNTIL:
+                case WHILE:
                     {
                         NodeMaster mmstack = parse_until(tokens, token_cnt, mem, memsz);
                         
@@ -861,7 +861,7 @@ NodeMaster parse_scope(Token *tokens, int *token_cnt, NodeMaster *mem, size_t *m
                         sto_mstack(&mstack, &mstacksz, &mmstack);
                     }
                     break;
-                case UNTIL:
+                case WHILE:
                     {
                         NodeMaster mmstack = parse_until(tokens, token_cnt, mem, memsz);
                         
@@ -1377,7 +1377,7 @@ NodeMaster stack(List *tokens)
                         //token_cnt++;
                     }
                     break;
-                case UNTIL:
+                case WHILE:
                     {
                         NodeMaster mstack = parse_until(_tokens, ptoken_cnt, &mem, &memsz);
                         

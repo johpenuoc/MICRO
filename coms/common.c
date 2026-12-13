@@ -67,7 +67,7 @@ const char *type_names[] = {
     "COLON", "SCOLON", "ADD", "SUB", "STAR", "DIV", 
     "EQUAL", "POWER", "GTHAN", "LTHAN",
     
-    "AND", "OR", "NOT", "GOTO", "UNTIL", "IF", "ELSE",
+    "AND", "OR", "NOT", "GOTO", "WHILE", "IF", "ELSE",
     "RETURN",
     
     "NUMBER", "STRING", "DEF_FN", "DEF_CLS",

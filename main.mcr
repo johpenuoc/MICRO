@@ -17,6 +17,10 @@ cls MyClass :: PrevClass
 
 myclassvar := MyClass;
 
-
+i = 0;
+while (i < 10)
+{
+	i += 1;
+};
 
 a = (myclassvar.obj2 * (10 + myclassvar.obj2)) * myclassvar.PrevClass.ohyeah;
