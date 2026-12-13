@@ -311,7 +311,8 @@ static inline void LOAD_fast_var(REG *m_reg, REG *s_reg, VAR *varlist, int index
     // else
         // {
             printf("INDEX: %d\n", index);
-            sPUSH(s_reg, &varlist[index]);
+            if (&varlist[index] != NULL) sPUSH(s_reg, &varlist[index]);
+            else debugp("WHATTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT");
 
             // m_reg->ptr -= 1;
         // }
@@ -861,6 +862,7 @@ static inline void LOAD_SEQ_(Hashmap *global, REG *m_reg, REG *s_reg, int seq_am
 static inline void LOAD_COPY(REG *m_reg, REG *s_reg, VAR *varlist, int index, int m_reg_ptr_offset)
 {
     VAR *var = &varlist[index];
+    debugp("in load copy...");
     VAR *m_reg_var = m_reg->arr[m_reg->ptr - 1];
 
     var->norm.datatype = m_reg_var->norm.datatype;
@@ -995,7 +997,7 @@ static inline void STO_in_hashmap(Hashmap *global, VAR *varlist, REG *m_reg, cha
     
     VAR *value = m_reg->arr[m_reg->ptr - 1];
     store(class_hm, str_id, strlen(str_id), (void *)value, _VAR_, 0);
-debugp("huh");
+
     m_reg->ptr -= 1;
 }
 
@@ -1011,6 +1013,20 @@ static inline void STORE_CLASS(ByteStreamIndex *bsi, Hashmap *global, REG *m_reg
     store(global, class_var_name, key_size, (void *)classhm, _HM_, 0);
     
     INIT_CLASS(bsi, class_index, global, m_reg, s_reg, class_var_name);    
+}
+
+
+static inline void inherit_into_class(ByteStreamIndex *bsi, Hashmap *global, REG *m_reg, REG *s_reg, VAR *varlist, int index)
+{
+    VAR *inhr_class_var = alloc(sizeof(VAR));
+    inhr_class_var->norm.val = alloc(sizeof(int));
+    *((int *)inhr_class_var->norm.val) = index;
+    inhr_class_var->norm.datatype = _INT_;
+    sPUSH(s_reg, inhr_class_var);
+    PUSH(m_reg, s_reg);
+    char *class_inhr_from_name = bsi->table[index];
+    Hashmap *main_class_hm = fetch(global, varlist[0].norm.val, strlen(varlist[0].norm.val))->value; 
+    STORE_CLASS(bsi, main_class_hm, m_reg, s_reg, class_inhr_from_name);    
 }
 
 //static inline __attribute__((always_inline)) void cmd_proc(Hashmap *HM, REG *m_reg, REG *s_reg, CMD *cmd)
@@ -1074,6 +1090,10 @@ void cmd_proc(Hashmap *global, VAR *varlist, REG *m_reg, REG *s_reg, ByteStream 
                     {
                         case __FNCALL__:
                             CALL_fn(m_reg, s_reg, varlist, global, bsi, atoi(cmd_val));
+                            break;
+                        case __INHERITS__:
+                            inherit_into_class(bsi, global, m_reg, s_reg, varlist, atoi(cmd_val));
+                            break;
                     }
                 break;
             
@@ -1127,7 +1147,8 @@ void cmd_proc(Hashmap *global, VAR *varlist, REG *m_reg, REG *s_reg, ByteStream 
             case _LOAD:
                 // if (cmd_val != NULL && cmd_val != "" && index > 0) LOAD_fast_var(m_reg, s_reg, varlist, index,  global, cmd_val);
                 // else if (index > 0) LOAD_fast_var(m_reg, s_reg, varlist, index,  global, NULL);
-                if (index > 0) LOAD_fast_var(m_reg, s_reg, varlist, index,  global, cmd_val);
+                // if (index > 0)
+                if (varlist[index].norm.val != NULL) LOAD_fast_var(m_reg, s_reg, varlist, index,  global, cmd_val);
                 else LOAD_hash();
                 break;
             case _LOAD_SEQ:

@@ -1,4 +1,12 @@
-cls MyClass
+cls PrevClass
+{
+	@ _init
+	{
+		ohyeah = 100.8;
+	};
+};
+
+cls MyClass :: PrevClass
 {
 	@ _init
 	{
@@ -9,10 +17,6 @@ cls MyClass
 
 myclassvar := MyClass;
 
-fn add(a)
-{
-	myclassvar.obj1 = myclassvar.obj1 + a;
-};
 
-add(2);
-a = (myclassvar.obj2 * (10 + myclassvar.obj2)) * myclassvar.obj1;
+
+a = (myclassvar.obj2 * (10 + myclassvar.obj2)) * myclassvar.PrevClass.ohyeah;

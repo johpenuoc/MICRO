@@ -1937,3 +1937,31 @@ I forgot to update the TODO again, but now you can chang ethe value of objects i
 
 ### 20:32
 THE FIRST FULLY FUNCTIONING VERSION OF MICRO IS HERE!!!!!!!!! ITS MICRO'S BIRTHDAY!!! Happy birthday, MICRO.
+
+## 13/12/24
+### 14:59
+Here is a clear TODO on what there actually is todo:
+
+- Inheritence
+
+- Dynamic list resizing
+
+- Passing classes into functions
+
+I think those are the main ones.
+
+Beginning development.
+
+### 16:09
+I fixed a bug where the scanner would miss out numbers-chars in a float.
+
+I implemented inheritence.
+
+You can't pass classes into functions, but they are global and don't need to be directly passed. There are also ways around it with lists, strangely.
+
+Dynamic list resizing will come along with built-in C functions, once I get packages working...
+
+Pretty okay progress!
+
+### 16:44
+I was just updated the README, stating how to use the language. In doing so, though, I just remembered that I forgot to implement OR and AND statements... I'll do it later xD It'll literally take about 3 minutes. It's a very simple and easy implemenetation. Probably 10 lines of code...
