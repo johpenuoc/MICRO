@@ -1973,3 +1973,6 @@ I forgot to update my TODO because the problems I were facing were really bad...
 Anyways, after 5 hours, yes, 5 hours of sitting and staring at a screen, 3 hours last night and 2 today, I managed to fix it.
 
 The problem? I was trying to convert a string directly to an integer, rather than using atoi... yep! However, though that was quite annoying, because I was digging through all my files and whatnot, I patched a lot of other bugs before they ever came up in the VM! So that's not too bad. Anyways, it should be far more robust now... 
+
+### 17:30
+After going on a walk and then sitting down for the past hour to two hours, I've added in inverse operations, not-equal-tos, and a more robust system for conditions! Some other small bugs patched too.

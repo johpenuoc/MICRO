@@ -340,7 +340,6 @@ List tokenize(FILE *file)
     combine_tokens(tokens, token_cnt_ptr, COLON, COLON, INHERIT);
     
     combine_tokens(tokens, token_cnt_ptr, COLON, EQUAL, CLASS);
-    
         
     
     return (List){ .element = tokens, .length = token_cnt};

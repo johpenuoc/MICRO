@@ -181,7 +181,7 @@ NodeMaster parse_expr(Token *tokens, int *token_cnt, NodeMaster *mem, size_t *me
                     (*token_cnt)--;
                     
                 }
-            else if (token.type == ADD || token.type == SUB || token.type == STAR || token.type == DIV || token.type == AND || token.type == OR || token.type == EQUIVALENT || token.type == GTHAN_OR_EQUAL_TO || token.type == LTHAN_OR_EQUAL_TO || token.type == GTHAN || token.type == LTHAN)
+            else if (token.type == ADD || token.type == SUB || token.type == STAR || token.type == DIV || token.type == NOT_EQUAL_TO || token.type == AND || token.type == OR || token.type == EQUIVALENT || token.type == GTHAN_OR_EQUAL_TO || token.type == LTHAN_OR_EQUAL_TO || token.type == GTHAN || token.type == LTHAN)
                 {
                     // this is a mini-mini stack --> [OP][x][y]                
                     size_t mmstacksz = MSTACK_SIZE;
@@ -239,6 +239,28 @@ NodeMaster parse_expr(Token *tokens, int *token_cnt, NodeMaster *mem, size_t *me
                             next_token = parse_list_acc(tokens, token_cnt, mem, memsz);
                             umem(mem, &next_token, memsz);
                             
+                            (*token_cnt)--;
+                        }
+                    else if (tokens[(*token_cnt) + 1].type == NOT)
+                        {
+                            
+                            size_t _mmstacksz = MSTACK_SIZE;
+                            NodeMaster _mmstack;
+                            _mmstack.utype = NODES;
+                            _mmstack.UNION.Nodes.nodes = alloc(MSTACK_SIZE);
+                            _mmstack.UNION.Nodes.nodeln = 0;
+                            _mmstack.UNION.Nodes.type = NOT;
+                                                
+                            (*token_cnt) += 3;
+                    
+                            NodeMaster _tmp = parse_expr(tokens, token_cnt, mem, memsz);
+                            sto_mstack(&_mmstack, &_mmstacksz, &_tmp);
+
+                            umem(mem, &_mmstack, memsz);
+                            debugp("sakjdfhlakjshdflakjsdhflakjsdhflasdf");
+
+                            next_token = _mmstack;
+
                             (*token_cnt)--;
                         }
                     else
@@ -581,7 +603,7 @@ NodeMaster parse_if(Token *tokens, int *token_cnt, NodeMaster *mem, size_t *mems
 NodeMaster parse_metadata(Token *tokens, int *token_cnt, NodeMaster *mem, size_t *memsz)
 {
     // =================================================
-    // THIS FUNCTION EXPECTS TO [METADATA] (@)
+    // THIS FUNCTION EXPECTS [METADATA] (@)
     // =================================================
 
     // mstack --> ministack, like a branch in a tree
@@ -1403,7 +1425,7 @@ NodeMaster stack(List *tokens)
                     // append it to the stack       
                     sto_mstack(&_stack, &stacksz, &__mstack);
                     
-                    token_cnt++;
+                    // token_cnt++;
                     break;
                 case DEF_FN:
                     {

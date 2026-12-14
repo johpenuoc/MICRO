@@ -51,7 +51,7 @@ enum _COMMAND_
     
     _SCOPE_START, _SCOPE_END,
     
-    _INVERSE, _GT, _LT, _GTET, _LTET, _EQUIV,
+    _INVERSE, _GT, _LT, _GTET, _LTET, _EQUIV, _AND, _OR, _NET,
     
     _JUMP_IF_TRUE, _JUMP_IF_FALSE, _JUMP,
     

@@ -52,7 +52,7 @@ const char *cmdt_types[] =
     
     "SCOPE_START", "SCOPE_END",
     
-    "INVERSE", "GREATER_THAN", "LESS_THAN", "GT_EQUAL", "LT_EQUAL", "EQUIVALENT",
+    "INVERSE", "GREATER_THAN", "LESS_THAN", "GT_EQUAL", "LT_EQUAL", "EQUIVALENT", "AND", "OR", "NOT_EQUAL_TO",
     
     "JUMP_IF_TRUE", "JUMP_IF_FALSE", "JUMP",
     

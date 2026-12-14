@@ -36,6 +36,7 @@ void bytecode_IDlinker(NodeMaster *node_s, ByteStream *bs, Genmem *gem, NodeMast
 void bytecode_condition(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMaster *genm, ByteStreamIndex *bsi);
 void traverse(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMaster *genm, ByteStreamIndex *bsi);
 void bytecode_class_init(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMaster *genm, ByteStreamIndex *bsi);
+void bytecode_not(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMaster *genm, ByteStreamIndex *bsi);
 
 Instruction CMDcreate_isn(enum _COMMAND_ cmdtype, char *_val, enum _FLAG_ _flag)
 {
@@ -740,13 +741,14 @@ void bytecode_assignment(NodeMaster *node_s, ByteStream *bs, Genmem *gem, NodeMa
                                         bytecode_args(&subnode, bs, gem, genm, bsi);
                                         sto_type = _STO_SEQ;
                                         sto_data = subnode.UNION.Nodes.nodeln;
-
-                                        debugp("akjsdhflkjashdfkj");
                                         break;
                                     case EXPRESSION:
                                     case OPERATION:
                                         // bytecode_operation
                                         bytecode_subcondition(&subnode, bs,  gem, genm, bsi);
+                                        break;
+                                    case NOT:
+                                        bytecode_not(&subnode, bs, gem, genm, bsi);
                                         break;
                                 }     
                         }
@@ -999,6 +1001,9 @@ void bytecode_subcondition(NodeMaster *stack, ByteStream *bs,  Genmem *gem, Node
             case FUNCTION_CALL:
                 bytecode_func(&condition1, bs, gem, genm, bsi);
                 break;  
+            case NOT:
+                bytecode_not(&condition1, bs, gem, genm, bsi);
+                break;
         }
     switch (cond2_type)
         {
@@ -1031,7 +1036,9 @@ void bytecode_subcondition(NodeMaster *stack, ByteStream *bs,  Genmem *gem, Node
             case FUNCTION_CALL:
                 bytecode_func(&condition2, bs, gem, genm, bsi);
                 break; 
-        }
+            case NOT:
+                bytecode_not(&condition2, bs, gem, genm, bsi);
+                break;        }
         
     enum _COMMAND_ cmd_type;
     switch (oper_type)
@@ -1040,7 +1047,6 @@ void bytecode_subcondition(NodeMaster *stack, ByteStream *bs,  Genmem *gem, Node
                 cmd_type = _GT;
                 break;
             case LTHAN:
-                // printf("sdkfjlaksdjfklasjdfasdf\n\n\n");
                 cmd_type = _LT;
                 break;
             case GTHAN_OR_EQUAL_TO:
@@ -1051,6 +1057,13 @@ void bytecode_subcondition(NodeMaster *stack, ByteStream *bs,  Genmem *gem, Node
                 break;
             case EQUIVALENT:
                 cmd_type = _EQUIV;
+                break;
+
+            case AND:
+                cmd_type = _AND;
+                break;
+            case OR:
+                cmd_type = _OR;
                 break;
                 
             case ADD:
@@ -1093,7 +1106,13 @@ void bytecode_condition(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMas
                         bytecode_condition(&node, bs,  gem, genm, bsi);
                         // if its a NOT then we know for a fact that it has
                         // child nodes, so we can safely use Nodes.nodes...
-                        bytecode_not(node.UNION.Nodes.nodes, bs, gem, genm, bsi);
+                        // bytecode_not(node.UNION.Nodes.nodes, bs, gem, genm, bsi);
+                         
+                        Instruction inverse = CMDcreate_isn(_INVERSE, "", __NOFLAG__);//, "__CONSUME__");
+                        ai_stream(bs, &inverse);
+
+                        Instruction _push = CMDcreate_isn(_PUSH, "", __NOFLAG__);
+                        ai_stream(bs, &_push);
                         //condition_len++;
                         break;
                     case EXPRESSION:
@@ -1114,6 +1133,20 @@ void bytecode_condition(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMas
                         break;
                 }
 
+            if (node.utype == NODE)
+                {
+                    switch (node_type)
+                        {
+                            case STRING:
+                            case NUMBER:
+                                bytecode_literal(&node, bs, gem, genm, bsi);
+                                break;
+
+                            case IDENTIFIER:
+                                bytecode_identifier(&node, bs, gem, genm, bsi);
+                                break;
+                        }
+                }
             // condition_len++;
         }
 }

@@ -332,6 +332,7 @@ static inline void apply_operation(REG *m_reg, VAR *item_1, VAR *item_2, VAR *re
     float val_1 = (item_1->norm.datatype == _FLOAT_) ? *((float *)item_1->norm.val) : (float)(*((int *)item_1->norm.val));
     float val_2 = (item_2->norm.datatype == _FLOAT_) ? *((float *)item_2->norm.val) : (float)(*((int *)item_2->norm.val));
     
+    printf("VAL_1: %f\n", val_1);
     printf("VAL_2: %f\n", val_2);
 
     switch (operation)
@@ -364,6 +365,24 @@ static inline void apply_operation(REG *m_reg, VAR *item_1, VAR *item_2, VAR *re
                 result->norm.val = alloc(sizeof(int));
                 result->norm.datatype = _INT_;
                 if (val_1 == val_2) *((int *)result->norm.val) = 1;
+                else *((int *)result->norm.val) = 0;
+                return;
+            case _AND:
+                result->norm.val = alloc(sizeof(int));
+                result->norm.datatype = _INT_;
+                if (val_1 && val_2) *((int *)result->norm.val) = 1;
+                else *((int *)result->norm.val) = 0;
+                return;
+            case _OR:
+                result->norm.val = alloc(sizeof(int));
+                result->norm.datatype = _INT_;
+                if (val_1 || val_2) *((int *)result->norm.val) = 1;
+                else *((int *)result->norm.val) = 0;
+                return;
+            case _NET:
+                result->norm.val = alloc(sizeof(int));
+                result->norm.datatype = _INT_;
+                if (val_1 != val_2) *((int *)result->norm.val) = 1;
                 else *((int *)result->norm.val) = 0;
                 return;
         }
@@ -1061,6 +1080,45 @@ static inline void inherit_into_class(ByteStreamIndex *bsi, Hashmap *global, REG
     STORE_CLASS(bsi, main_class_hm, m_reg, s_reg, class_inhr_from_name);    
 }
 
+static inline void INVERSE_(REG *m_reg, REG *s_reg)
+{
+    VAR *var = m_reg->arr[m_reg->ptr - 1];
+
+    VAR *new_var = alloc(sizeof(VAR));
+    new_var->norm.datatype = var->norm.datatype;
+    new_var->norm.index = var->norm.index;
+
+    switch (var->norm.datatype)
+        {
+            case _INT_:
+                new_var->norm.val = alloc(sizeof(int));
+                *((int *)new_var->norm.val) = *((int *)var->norm.val);
+
+                printf("INVERSE (prev) VAL: %d\n", *((int *)new_var->norm.val));
+
+                if (*((int *)new_var->norm.val) != 0) *((int *)new_var->norm.val) = 0;
+                else *((int *)new_var->norm.val) = 1;
+                printf("INVERSE (post) VAL: %d\n", *((int *)new_var->norm.val));
+                break;
+
+            case _FLOAT_:
+                new_var->norm.val = alloc(sizeof(float));
+                *((float *)new_var->norm.val) = *((float *)var->norm.val);
+
+                if (*((float *)new_var->norm.val) != 0) *((float *)new_var->norm.val) = 0;
+                else *((float *)new_var->norm.val) = 1;
+                break;
+
+            case _STRING_:
+                size_t len = strlen((char *)var->norm.val) + 1;
+                new_var->norm.val = alloc(len);
+                memcpy((char *)new_var->norm.val, (char *)var->norm.val, len);
+                break;
+        }
+
+    sPUSH(s_reg, new_var);
+}
+
 
 //static inline __attribute__((always_inline)) void cmd_proc(Hashmap *HM, REG *m_reg, REG *s_reg, CMD *cmd)
 void cmd_proc(Hashmap *global, VAR *varlist, REG *m_reg, REG *s_reg, ByteStream *bs, ByteStreamIndex *bsi, int *bytecode_address)
@@ -1111,6 +1169,9 @@ void cmd_proc(Hashmap *global, VAR *varlist, REG *m_reg, REG *s_reg, ByteStream 
             case _GTET:
             case _LTET:
             case _EQUIV:
+            case _AND:
+            case _OR:
+            case _NET:
                 debugp("please");
                 reg_OPERATION(m_reg, s_reg, cmdt);
                 break;
@@ -1198,7 +1259,7 @@ void cmd_proc(Hashmap *global, VAR *varlist, REG *m_reg, REG *s_reg, ByteStream 
                 break;
             
             case _INVERSE:
-                // INVERSE_(m_reg);
+                INVERSE_(m_reg, s_reg);
                 break;
                        
             case _JUMP_IF_TRUE:
@@ -1328,7 +1389,7 @@ void pipeline(void *bytestream_bytestreamindex)
     // ID *item = fetch(global, "my_list", 7);
     // VAR *list = item->value;
     printf("\n");
-    printf("LOGGED: %d\n", *((int *)varlist[4].norm.val));
+    printf("LOGGED: %d\n", *((int *)varlist[3].norm.val));
     for (int i = 0; i < 4; ++i)
         {
             VAR var = ((VAR *)_var.norm.val)[i];
