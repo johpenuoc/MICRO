@@ -180,6 +180,7 @@ void bytecode_listacc(NodeMaster *node, ByteStream *bs, Genmem *gem, NodeMaster 
     char *idname = node->UNION.Nodes.nodes[0].UNION.Node.stor;
     //Instruction load = CMDcreate_isn(_LOAD, idname);
     //ai_stream(bs, load);
+    //                                _STRING_
     Instruction string = CONcreate_isn(_STRING_, idname);
     ai_stream(bs, &string);
     
@@ -245,13 +246,10 @@ void bytecode_args(NodeMaster *node_s, ByteStream *bs, Genmem *gem, NodeMaster *
             NodeMaster subnode;
             // every single arguments has EXPRESSION as a parent node
             // so we ignore it and skip past it
-            if (node_s->UNION.Nodes.nodes[i].UNION.Nodes.type == EXPRESSION)
+            subnode = node_s->UNION.Nodes.nodes[i];
+            while (subnode.utype == NODES && subnode.UNION.Nodes.type == EXPRESSION)
                 {
-                    subnode = node_s->UNION.Nodes.nodes[i].UNION.Nodes.nodes[0];
-                }
-            else
-                {
-                    subnode = node_s->UNION.Nodes.nodes[i];
+                    subnode = subnode.UNION.Nodes.nodes[0];
                 }
             
             if (subnode.utype == NODES)
@@ -279,8 +277,8 @@ void bytecode_args(NodeMaster *node_s, ByteStream *bs, Genmem *gem, NodeMaster *
                                 Instruction push = CMDcreate_isn(_PUSH, "", __NOFLAG__);
                                 ai_stream(bs, &push);
                                 
-                                Instruction call = CMDcreate_isn(_CALL, "", __NOFLAG__);
-                                ai_stream(bs, &call);
+                                // Instruction call = CMDcreate_isn(_CALL, "", __NOFLAG__);
+                                // ai_stream(bs, &call);
                                 break;
                             case LIST_ACC:
                                 int counter = 0;
@@ -523,7 +521,7 @@ void bytecode_operation(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMas
                 bytecode_IDlinker_func(&condition1.UNION.Nodes.nodes[0], bs, gem, genm, bsi);
                 
                 Instruction variable = CMDcreate_isn(_LOAD, "", __CONSUME__);
-                
+                ai_stream(bs, &variable);
                 break;
             case NUMBER:
                 bytecode_literal(&condition1, bs, gem, genm, bsi);
@@ -542,6 +540,7 @@ void bytecode_operation(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMas
                 ai_stream(bs, &push);
                 break;
             case FUNCTION_CALL:
+                bytecode_func(&condition1, bs, gem, genm, bsi);
                 break;  
             case EXPRESSION:
             case OPERATION:
@@ -553,10 +552,10 @@ void bytecode_operation(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMas
     switch (cond2_type)
         {
             case ID_LINKER:
-                bytecode_IDlinker_func(&condition1.UNION.Nodes.nodes[0], bs, gem, genm, bsi);
+                bytecode_IDlinker_func(&condition2.UNION.Nodes.nodes[0], bs, gem, genm, bsi);
                 
                 Instruction variable = CMDcreate_isn(_LOAD, "", __CONSUME__);
-                
+                ai_stream(bs, &variable);
                 break;
             case NUMBER:
                 bytecode_literal(&condition2, bs, gem, genm, bsi);
@@ -575,6 +574,7 @@ void bytecode_operation(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMas
                 ai_stream(bs, &push);
                 break;
             case FUNCTION_CALL:
+                bytecode_func(&condition2, bs, gem, genm, bsi);
                 break; 
             case EXPRESSION:
             case OPERATION:
@@ -743,6 +743,7 @@ void bytecode_assignment(NodeMaster *node_s, ByteStream *bs, Genmem *gem, NodeMa
 
                                         debugp("akjsdhflkjashdfkj");
                                         break;
+                                    case EXPRESSION:
                                     case OPERATION:
                                         // bytecode_operation
                                         bytecode_subcondition(&subnode, bs,  gem, genm, bsi);
@@ -769,7 +770,17 @@ void bytecode_assignment(NodeMaster *node_s, ByteStream *bs, Genmem *gem, NodeMa
             // VALUE, LIKE [name = "john"] OR [number = 10.5]
             // ===============================================================
             debugp("womppp");
-            bytecode_literal(&value_n, bs, gem, genm, bsi);
+            switch (value_n.UNION.Nodes.type)
+                {
+                    case STRING:
+                    case NUMBER:
+                        bytecode_literal(&value_n, bs, gem, genm, bsi);
+                        break;
+
+                    case IDENTIFIER:
+                        bytecode_identifier(&value_n, bs, gem, genm, bsi);
+                        break;
+                }
         }
         
     // we do this one afterwards so that, in bytecode,
@@ -852,6 +863,7 @@ void bytecode_assignment(NodeMaster *node_s, ByteStream *bs, Genmem *gem, NodeMa
                                     break;
                             }
                         break;
+                    case EXPRESSION:
                     case OPERATION:
                         //bytecode_operation
                         bytecode_subcondition(&assig_n, bs,  gem, genm, bsi);
@@ -961,8 +973,8 @@ void bytecode_subcondition(NodeMaster *stack, ByteStream *bs,  Genmem *gem, Node
             case ID_LINKER:
                 bytecode_IDlinker_func(&condition1.UNION.Nodes.nodes[0], bs, gem, genm, bsi);
                 
-                Instruction variable = CMDcreate_isn(_LOAD, "", __CONSUME__);
-                
+                // Instruction variable = CMDcreate_isn(_LOAD, "", __CONSUME__);
+                // ai_stream(bs, &variable);
                 break;
             case NUMBER:
                 bytecode_literal(&condition1, bs, gem, genm, bsi);
@@ -985,6 +997,7 @@ void bytecode_subcondition(NodeMaster *stack, ByteStream *bs,  Genmem *gem, Node
                 bytecode_subcondition(&condition1, bs, gem, genm, bsi);
                 break;
             case FUNCTION_CALL:
+                bytecode_func(&condition1, bs, gem, genm, bsi);
                 break;  
         }
     switch (cond2_type)
@@ -992,8 +1005,8 @@ void bytecode_subcondition(NodeMaster *stack, ByteStream *bs,  Genmem *gem, Node
             case ID_LINKER:
                 bytecode_IDlinker_func(&condition2.UNION.Nodes.nodes[0], bs, gem, genm, bsi);
                 
-                Instruction variable = CMDcreate_isn(_LOAD, "", __CONSUME__);
-                
+                // Instruction variable = CMDcreate_isn(_LOAD, "", __CONSUME__);
+                // ai_stream(bs, &variable);
                 break;
             case NUMBER:
                 bytecode_literal(&condition2, bs, gem, genm, bsi);
@@ -1016,6 +1029,7 @@ void bytecode_subcondition(NodeMaster *stack, ByteStream *bs,  Genmem *gem, Node
                 bytecode_subcondition(&condition2, bs, gem, genm, bsi);
                 break;
             case FUNCTION_CALL:
+                bytecode_func(&condition2, bs, gem, genm, bsi);
                 break; 
         }
         
@@ -1088,7 +1102,15 @@ void bytecode_condition(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMas
                     case OPERATION:
                         bytecode_subcondition(&node, bs, gem, genm, bsi);
                         break;
-                    case LIST:
+                    case LIST_ACC:
+                        int accesses = 0;
+                        bytecode_listacc(&node, bs, gem, genm, bsi, &accesses);
+                
+                        Instruction loadseq = CMDcreate_isn(_LOAD_SEQ, its(accesses), __NOFLAG__);
+                        ai_stream(bs, &loadseq);
+                
+                        Instruction push = CMDcreate_isn(_PUSH, "", __NOFLAG__);
+                        ai_stream(bs, &push);
                         break;
                 }
 
@@ -1104,9 +1126,10 @@ void bytecode_loop(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMaster *
     // general outside condition
     //Instruction jump_cmd_condition;
     NodeMaster condition_nodes = stack->UNION.Nodes.nodes[0];
-    condition_len = 0;
+    int _condition_len = bs->streamln;
     bytecode_condition(&condition_nodes, bs, gem, genm, bsi);//, &jump_cmd_condition);
-    int condition_len_buf = condition_len;
+    // int condition_len_buf = condition_len;
+    int condition_len_buf = bs->streamln - _condition_len;
     printf("CONDITION LEN BUF: %d\n", condition_len_buf);
     //debugp("here");
     // if the condition is true, we jump to the next line,
@@ -1134,16 +1157,16 @@ void bytecode_loop(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMaster *
     // the number '3' and '4' that are used are to offset the
     // jump commands so that they dont hit the _START_SCOPE 
     // and _END_SCOPE
-    address = bs->streamln - buf + 2;
+    int _address = bs->streamln - buf + 1;
     //debugp("here");
                                                           // its(address - 3)
-    Instruction jump_backward = CMDcreate_isn(_JUMP_IF_TRUE, its(condition_len_buf + address), __NOFLAG__);
+    Instruction jump_backward = CMDcreate_isn(_JUMP_IF_TRUE, its(condition_len_buf + _address + 1), __NOFLAG__);
     ai_stream(bs, &jump_backward);
     //debugp("here");
     
     // we need to retrospecively go back and alter _JMP_IF_FALSE so
     // it knows how many lines, relatively, to jump forward
-    bs->stream[bs->streamln - (bs->streamln - buf) - 1].data.cmd.val = its(address);
+    bs->stream[bs->streamln - (bs->streamln - buf) - 1].data.cmd.val = its(_address + 1);
     //debugp("here");
     
     // JMP_IF_FALSE (jump forward if the condition isnt true to begin with)
@@ -1246,7 +1269,9 @@ void traverse(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMaster *genm,
                     case PACKAGE_CALL:
                         bytecode_packagecall(&node_s, bs, gem, genm, bsi);
                         break;
-                    //case EXPRESSION:
+                    case EXPRESSION:
+                        bytecode_subcondition(node_s.UNION.Nodes.nodes, bs, gem, genm, bsi);
+                        break;
                      //   traverse(node_s.UNION.Nodes.nodes, bs,  gem, genm, bsi);
                     default:
                         printf("default type: %s\n", type_names[stack_type]);
@@ -1347,7 +1372,7 @@ void bytecode_if(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMaster *ge
     // to jump to the very end and skip over all of the other
     // if-else statements, which is what this achieves
     int total_jump = bs->streamln - buf + 1;
-    bs->stream[bs->streamln - (bs->streamln - buf) - 1].data.cmd.val = its(total_jump);
+    bs->stream[bs->streamln - (bs->streamln - buf) - 1].data.cmd.val = its(total_jump - 1);
 }
 
 /* for reference again obv
@@ -1418,8 +1443,8 @@ void bytecode_fndef_args(NodeMaster *node_s, ByteStream *bs, Genmem *gem, NodeMa
                                 Instruction push = CMDcreate_isn(_PUSH, "", __NOFLAG__);
                                 ai_stream(bs, &push);
                                 
-                                Instruction call = CMDcreate_isn(_CALL, "", __NOFLAG__);
-                                ai_stream(bs, &call);
+                                // Instruction call = CMDcreate_isn(_CALL, "", __NOFLAG__);
+                                // ai_stream(bs, &call);
                                 break;
                             case LIST_ACC:
                                 int counter = 0;

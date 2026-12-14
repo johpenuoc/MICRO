@@ -1,26 +1,53 @@
-cls PrevClass
+cls Tuning
 {
 	@ _init
 	{
-		ohyeah = 100.8;
+		step = 2;
+		limit = 10;
 	};
 };
 
-cls MyClass :: PrevClass
+cls Runner :: Tuning
 {
 	@ _init
 	{
-		obj1 = 0.5;
-		obj2 = 5;
+		boost = 3;
+		penalty = 1;
 	};
 };
 
-myclassvar := MyClass;
-
-i = 0;
-while (i < 10)
+fn adjust_score(current, delta)
 {
-	i += 1;
+	next_val = current + delta;
+	ret (next_val);
 };
 
-a = (myclassvar.obj2 * (10 + myclassvar.obj2)) * myclassvar.PrevClass.ohyeah;
+r := Runner;
+items = [2, 5, 8, 11];
+idx = 0;
+acc = 0;
+
+while (idx < 4)
+{
+	val = items[idx];
+
+	if (val < r.Tuning.limit)
+	{
+		val = adjust_score(val, r.boost);
+	};
+	else
+	{
+		val = adjust_score(val, (0 - r.penalty));
+	};
+
+	if (val > 10)
+	{
+		acc += (val * r.Tuning.step);
+	};
+	else
+	{
+		acc += val;
+	};
+
+	idx += r.penalty;
+};

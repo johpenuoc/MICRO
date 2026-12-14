@@ -1965,3 +1965,11 @@ Pretty okay progress!
 
 ### 16:44
 I was just updated the README, stating how to use the language. In doing so, though, I just remembered that I forgot to implement OR and AND statements... I'll do it later xD It'll literally take about 3 minutes. It's a very simple and easy implemenetation. Probably 10 lines of code...
+
+## 14/12/26
+### 15:02
+I forgot to update my TODO because the problems I were facing were really bad... My compiler was making mistakes, like saying CALL twice... jumps weren't working (my idea of the global variable was pretty dumb, to be fair), and my VM just wasn't really doing its job.
+
+Anyways, after 5 hours, yes, 5 hours of sitting and staring at a screen, 3 hours last night and 2 today, I managed to fix it.
+
+The problem? I was trying to convert a string directly to an integer, rather than using atoi... yep! However, though that was quite annoying, because I was digging through all my files and whatnot, I patched a lot of other bugs before they ever came up in the VM! So that's not too bad. Anyways, it should be far more robust now... 

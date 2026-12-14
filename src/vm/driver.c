@@ -71,21 +71,21 @@ VAR *variable_conversion(ByteStream *bs, ByteStreamIndex *bsi)
                                 {
                                     if (con->val == NULL) continue;
                                     ID *table_value = fetch(&hm, cval, strlen(cval));
-                                    // if (table_value != NULL)
-                                        // {                                       
-                                            // bs->stream[i].data.con.index = table_value->index;
+                                    if (table_value != NULL)
+                                        {                                       
+                                            bs->stream[i].data.con.index = table_value->index;
                                             /*if (_id >= vl_size) 
                                                 {
                                                     vl_size += 16;
                                                     varlist = ralloc(varlist, vl_size);  
                                                 }*/
-                                        // }
-                                    // else
-                                        // {
+                                        }
+                                    else
+                                        {
                                             // minus one basically means that it has
                                             // no index stored
                                             bs->stream[i].data.con.index = -1;
-                                        // }
+                                        }
                                 }
                                 break;
                             
@@ -339,25 +339,25 @@ static inline void apply_operation(REG *m_reg, VAR *item_1, VAR *item_2, VAR *re
             case _GT:
                 result->norm.val = alloc(sizeof(int));
                 result->norm.datatype = _INT_;
-                if (val_1 > val_2 - 1) *((int *)result->norm.val) = 1;
+                if (val_1 > val_2) *((int *)result->norm.val) = 1;
                 else *((int *)result->norm.val) = 0;
                 return;
             case _LT:
                 result->norm.val = alloc(sizeof(int));
                 result->norm.datatype = _INT_;
-                if (val_1 < val_2 - 1) *((int *)result->norm.val) = 1;
+                if (val_1 < val_2) *((int *)result->norm.val) = 1;
                 else *((int *)result->norm.val) = 0;
                 return;
             case _GTET:
                 result->norm.val = alloc(sizeof(int));
                 result->norm.datatype = _INT_;
-                if (val_1 >= val_2 - 1) *((int *)result->norm.val) = 1;
+                if (val_1 >= val_2) *((int *)result->norm.val) = 1;
                 else *((int *)result->norm.val) = 0;
                 return;
             case _LTET:
                 result->norm.val = alloc(sizeof(int));
                 result->norm.datatype = _INT_;
-                if (val_1 <= val_2 - 1) *((int *)result->norm.val) = 1;
+                if (val_1 <= val_2) *((int *)result->norm.val) = 1;
                 else *((int *)result->norm.val) = 0;
                 return;
             case _EQUIV:
@@ -612,6 +612,7 @@ static inline void STO_SEQ_list_2(REG *m_reg, REG *s_reg, int seq_amnt, VAR *var
     list->norm.datatype = _VARLIST_;
     int list_id = 0;
     int list_size = 10;
+    list->norm.len = seq_amnt;
     printf("Created list: %s\n", var_name);
 
     for (int i = seq_amnt - 1; i >= 0; --i)
@@ -682,7 +683,7 @@ static inline void STO_SEQ_list_2(REG *m_reg, REG *s_reg, int seq_amnt, VAR *var
                         break;                  
                 }
         }
-    // m_reg->ptr -= seq_amnt + 1;
+    // m_reg->ptr -= seq_amnt;
 
     // printf("ACCESSING %s INDEX 0: %s\n", var_name, ((char *)((VAR *)varlist[index].norm.val)[1].norm.val));
 }
@@ -698,6 +699,8 @@ static inline void STO_SEQ_list(Hashmap *global, REG *m_reg, int seq_amnt, char 
     VAR *list = alloc(sizeof(VAR));
     list->norm.val = alloc(sizeof(VAR) * 10);
     list->norm.datatype = _VARLIST_;
+    printf("RIGHT HEREEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE %d %s\n", seq_amnt - 1, var_name);
+    list->norm.len = seq_amnt - 1;
 
     printf("seq amnt: %d\n", seq_amnt);
     for (int i = seq_amnt - 1; i >= 0; --i)
@@ -775,7 +778,11 @@ static inline void LOAD_SEQ_(Hashmap *global, REG *m_reg, REG *s_reg, int seq_am
             // a list of literals / variables
             VAR *m_reg_var = m_reg->arr[m_reg->ptr - 1];
             short int index = m_reg_var->norm.index;
+            printf("INDEXXXXXXXXXXXXXXXXXXXXXX %d >%d<\n", index, *((int *)m_reg_var->norm.val));
+            // printf("another index: %d\n", varlist[index].norm.index);
+            printf("idk man: %s\n", data_types[m_reg_var->norm.datatype]);
             VAR *list = &varlist[index];
+            printf("initial datatype: %s\n", data_types[list->norm.datatype]);
 
             for (int i = seq_amnt - 2; i >= 0; --i)
                 {
@@ -783,11 +790,11 @@ static inline void LOAD_SEQ_(Hashmap *global, REG *m_reg, REG *s_reg, int seq_am
                     int sub_index = *((int *)sub_var->norm.val);
                     printf("sub index: %d\n", sub_index);
                     list = &(((VAR *)list->norm.val)[sub_index]);
+                    debugp("here?");
                     printf("subsequent datatype: %s\n", data_types[list->norm.datatype]);
                 }
-            printf("THE TYPEEEE OF THE LOAD SEQ THINGY IS %s\n", data_types[list->norm.datatype]);
-            printf("the value is... %d\n", *((int *)list->norm.val));
-
+            // printf("THE TYPEEEE OF THE LOAD SEQ THINGY IS %s\n", data_types[list->norm.datatype]);
+            // printf("the value is... %d\n", *((int *)list->norm.val));
             sPUSH(s_reg, list);
         }
     else
@@ -822,7 +829,7 @@ static inline void LOAD_SEQ_(Hashmap *global, REG *m_reg, REG *s_reg, int seq_am
 
                                 debugp("inside str");
 
-                                printf("ITEM DATATYPE: %s\n", data_types[item->dtype]);
+                                // printf("ITEM DATATYPE: %s\n", data_types[item->dtype]);
                                 break;
                         }
                 }
@@ -859,6 +866,47 @@ static inline void LOAD_SEQ_(Hashmap *global, REG *m_reg, REG *s_reg, int seq_am
     m_reg->ptr -= seq_amnt;
 }
 
+static inline void LOAD_COPY_recur(VAR *var, VAR *m_reg_var)
+{
+    switch (m_reg_var->norm.datatype)
+        {
+            case _INT_:
+                var->norm.val = alloc(sizeof(int));
+                *((int *)var->norm.val) = *((int *)m_reg_var->norm.val);
+                var->norm.datatype = m_reg_var->norm.datatype;
+                printf("INT value: %d\n", *((int *)var->norm.val));
+                break;
+            case _FLOAT_:
+                var->norm.val = alloc(sizeof(float));
+                *((float *)var->norm.val) = *((float *)m_reg_var->norm.val);
+                var->norm.datatype = m_reg_var->norm.datatype;
+                break;
+            case _STRING_:
+                size_t len = strlen((char *)m_reg_var->norm.val) + 1;
+                var->norm.val = alloc(len);
+                memcpy((char *)var->norm.val, (char *)m_reg_var->norm.val, len);
+                var->norm.datatype = m_reg_var->norm.datatype;
+                break;
+            case _VARLIST_:
+                var->norm.len = m_reg_var->norm.len;
+                var->norm.datatype = m_reg_var->norm.datatype;
+                var->norm.index = m_reg_var->norm.index;
+
+                var->norm.val = alloc(sizeof(VAR) * m_reg_var->norm.len);
+                debugp("going into little loop");
+                printf("%d\n", m_reg_var->norm.len);
+                for (int i = 0; i < m_reg_var->norm.len; ++i)
+                    {
+                        LOAD_COPY_recur(&(((VAR *)var->norm.val)[i]), &((((VAR *)m_reg_var->norm.val)[i])));
+                        printf("value being stored %d\n", *((int *)((VAR *)m_reg_var->norm.val)[i].norm.val));
+                    }
+                // var->norm.index = m_reg_var->norm.index;
+                // printf("INSIDE LIST VALUE: %d\n\n\n\n\n\n\n", *((int *)(((VAR *)var->norm.val)[1].norm.val)));
+
+                break;
+        }
+}
+
 static inline void LOAD_COPY(REG *m_reg, REG *s_reg, VAR *varlist, int index, int m_reg_ptr_offset)
 {
     VAR *var = &varlist[index];
@@ -866,27 +914,11 @@ static inline void LOAD_COPY(REG *m_reg, REG *s_reg, VAR *varlist, int index, in
     VAR *m_reg_var = m_reg->arr[m_reg->ptr - 1];
 
     var->norm.datatype = m_reg_var->norm.datatype;
+    var->norm.index = index;
     
-    switch (m_reg_var->norm.datatype)
-        {
-            case _INT_:
-                var->norm.val = alloc(sizeof(int));
-                *((int *)var->norm.val) = *((int *)m_reg_var->norm.val);
-                break;
-            case _FLOAT_:
-                var->norm.val = alloc(sizeof(float));
-                *((float *)var->norm.val) = *((float *)m_reg_var->norm.val);
-                break;
-            case _STRING_:
-                size_t len = strlen((char *)m_reg_var->norm.val) + 1;
-                var->norm.val = alloc(len);
-                memcpy((char *)var->norm.val, (char *)m_reg_var->norm.val, len);
-                break;
-            case _VARLIST_:
-                var->norm.val = alloc(sizeof(VAR));
-                *((VAR *)var->norm.val) = *((VAR *)m_reg_var->norm.val);
-                break;
-        }
+    LOAD_COPY_recur(var, m_reg_var);
+    debugp("right before");
+    // printf("after load copy thingggggggyyyyyyyyyyyyy %s %d %d\n", data_types[var->norm.datatype], var->norm.len, *((int *)(((VAR *)var->norm.val)[0].norm.val)));
 
     m_reg->ptr -= 1;
 }
@@ -1029,6 +1061,7 @@ static inline void inherit_into_class(ByteStreamIndex *bsi, Hashmap *global, REG
     STORE_CLASS(bsi, main_class_hm, m_reg, s_reg, class_inhr_from_name);    
 }
 
+
 //static inline __attribute__((always_inline)) void cmd_proc(Hashmap *HM, REG *m_reg, REG *s_reg, CMD *cmd)
 void cmd_proc(Hashmap *global, VAR *varlist, REG *m_reg, REG *s_reg, ByteStream *bs, ByteStreamIndex *bsi, int *bytecode_address)
 {   
@@ -1165,18 +1198,19 @@ void cmd_proc(Hashmap *global, VAR *varlist, REG *m_reg, REG *s_reg, ByteStream 
                 break;
             
             case _INVERSE:
+                // INVERSE_(m_reg);
                 break;
                        
             case _JUMP_IF_TRUE:
                 // printf("INDEX i: %d\n", *((int *)varlist[5].norm.val));
-                JIFT(m_reg, s_reg, atoi(cmd_val) + 1, bytecode_address);
+                JIFT(m_reg, s_reg, atoi(cmd_val), bytecode_address);
                 break;
             case _JUMP_IF_FALSE:
                 // printf("CMD VAL: %d\n", *((int *)cmd_val));
-                JIFF(m_reg, s_reg, atoi(cmd_val) - 1, bytecode_address);
+                JIFF(m_reg, s_reg, atoi(cmd_val), bytecode_address);
                 break;
             case _JUMP:
-                J(*((int *)cmd_val), bytecode_address);
+                J(atoi((char *)cmd_val), bytecode_address);
                 break;
             
             case _CLASS_INIT:
@@ -1194,12 +1228,13 @@ void con_proc(Hashmap *global, VAR *varlist, REG *m_reg, REG *s_reg, ByteStream 
 {
     CON *con = &bs->stream[*bytecode_address].data.con;
     printf("CON hit con\n");
-    if (con->index > 0)
+    if (con->index > 0 && fetch(global, (char *)con->val, strlen((char *)con->val)) == NULL)
         {
             sPUSH(s_reg, &varlist[con->index]);
         }
     else
         {
+            // if (varlist[con->index].norm.val != NULL)  { sPUSH(s_reg, &varlist[con->index]); return; }
             VAR *var = alloc(sizeof(VAR));
             var->norm.datatype = con->datat;
             var->norm.val = con->val;
@@ -1293,7 +1328,7 @@ void pipeline(void *bytestream_bytestreamindex)
     // ID *item = fetch(global, "my_list", 7);
     // VAR *list = item->value;
     printf("\n");
-    printf("VAR a: %d\n", *((int *)varlist[2].norm.val));
+    printf("LOGGED: %d\n", *((int *)varlist[4].norm.val));
     for (int i = 0; i < 4; ++i)
         {
             VAR var = ((VAR *)_var.norm.val)[i];

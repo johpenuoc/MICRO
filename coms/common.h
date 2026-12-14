@@ -35,7 +35,7 @@ enum _FLAG_
     
     __FNCALL__, __CLCALL__, __CLFNCALL__, __INHERITS__,
     
-    __GIVETOCLASS__, __CLASSASSIGN__
+    __GIVETOCLASS__, __CLASSASSIGN__, __EMPTYBUFFER__
     
 };
 
@@ -94,7 +94,7 @@ enum _DATATYPE_
 {
     _INT_, _STRING_, _FLOAT_,
     
-    _LINKER_, _VAR_, _HM_, _VARLIST_
+    _LINKER_, _VAR_, _HM_, _VARLIST_, _EMPTYBUFFER_
 };
 
 typedef struct Token

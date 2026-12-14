@@ -49,6 +49,37 @@ c = b - a;
 
 ---
 
+### Lists
+
+Like any other variable-list, you simply do:
+
+```
+my_list = [1, 4, 0.5, "hello"];
+```
+
+However, at the moment, because 'lists' aren't technically a thing in my language, you can't initialize a list in the form:
+
+```
+my_list = [1, [9, 8], 2, 3];
+```
+
+Rather, you must:
+```
+_ = [9, 8];
+my_list = [1, _, 2, 3];
+```
+
+To then access element inside of a list, you write it in the form:
+
+```
+_ = [9, 8];
+my_list = [1, _, 2, 3];
+
+elem = my_list[1, 0];
+```
+
+---
+
 ### Loops
 To create a loop in MICRO, you simply write:
 
@@ -78,7 +109,7 @@ This would be the standard way to create a loop in MICRO.
 ---
 
 ### If statements
-If statements in MICRO are 1:1 how they are in C:
+If statements in MICRO are almost 1:1 how they are in C:
 
 ```
 if ((1 < 5) & (0.5 - 0.7 > 0.1))
@@ -94,6 +125,9 @@ else
   # code goes here
 };
 ```
+
+Also, just to note: after **every** brace comes a semicolon. It's unconditional. 
+
 ---
 
 ### Functions

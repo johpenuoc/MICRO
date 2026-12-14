@@ -17,6 +17,7 @@ typedef union
         enum _DATATYPE_ datatype;
         void *val;   
         short int index;
+        int len;
     } norm;
     
     enum _COMMAND_ cmdt;
