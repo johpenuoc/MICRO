@@ -97,6 +97,14 @@ enum _DATATYPE_
     _LINKER_, _VAR_, _HM_, _VARLIST_, _EMPTYBUFFER_
 };
 
+typedef struct
+{
+    int *line_nums;
+    int *token_cnt;
+    int size;
+    
+} LineMapping;
+
 typedef struct Token
 {
     enum _TYPE_ type;
@@ -109,6 +117,8 @@ typedef struct List
 {
     void *element;
     int length;
+
+    LineMapping *im_really_hungry_i_want_lasagne;
     
 } List;
 

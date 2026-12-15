@@ -3,9 +3,10 @@
 #include <stdio.h>
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdint.h>
 
 #include "parser.h"
-#include "err/rerr.h"
+#include "src/err/rerr.h"
 #include "coms/common.h"
 
 #define MEM_INIT_SIZE 100;
@@ -1274,7 +1275,7 @@ NodeMaster parse_class_init(Token *tokens, int *token_cnt, NodeMaster *mem, size
     return mstack;
 }
 
-NodeMaster stack(List *tokens)
+NodeMaster stack(List *tokens, LineMapping *line_info)
 {
     Token *_tokens = (Token *)tokens->element;
     int token_cnt = 0;
@@ -1302,7 +1303,6 @@ NodeMaster stack(List *tokens)
     Token next_token = _tokens[token_cnt + 1];
     
     //amem(&mem, &memsz, _tokens, ptoken_cnt);
-    debugp("the fuck");
     amem(&mem, &memsz, _tokens, ptoken_cnt);
     while (token_cnt < tokens->length - 2)
         {       
@@ -1320,7 +1320,7 @@ NodeMaster stack(List *tokens)
             // it will introduce another bug, but idk, good luck
             // future me 
             //amem(&mem, &memsz, _tokens, ptoken_cnt);
-            printf("TOKEN TYPE: %s\n", type_names[_tokens[token_cnt].type]);
+            // printf("TOKEN TYPE: %s\n", type_names[_tokens[token_cnt].type]);
             switch (TOKEN_TYPE)
             {
                 case IDENTIFIER:
@@ -1388,6 +1388,24 @@ NodeMaster stack(List *tokens)
                             sto_mstack(&_stack, &stacksz, &mstack);
                             
                             //token_cnt++;
+                        }
+                    else
+                        {
+                            char *args[4];
+                            args[0] = "Expected '(' or linker, but found ";
+                            char *found_token = alloc(strlen(_tokens[token_cnt + 1].stor) + 1);
+                            cinto_surr(_tokens[token_cnt + 1].stor, found_token, '\'');
+                            int token_num = token_cnt + 1;
+                            int err_line = line_of(&token_num, line_info);
+                            char cerr_line[6];
+                            snprintf(cerr_line, sizeof(cerr_line), "%d", err_line);
+                            
+                            args[1] = found_token;
+
+                            args[2] = " at line ";
+                            args[3] = cerr_line;
+                            raise(args, 4);
+
                         }
                     break;
                 case PACKAGE:

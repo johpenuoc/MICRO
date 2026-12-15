@@ -25,6 +25,6 @@ NodeMaster parse_metadata(Token *tokens, int *token_cnt, NodeMaster *mem, size_t
 NodeMaster parse_class(Token *tokens, int *token_cnt, NodeMaster *mem, size_t *memsz);
 NodeMaster parse_class_init(Token *tokens, int *token_cnt, NodeMaster *mem, size_t *memsz);
 
-NodeMaster stack(List *tokens);
+NodeMaster stack(List *tokens, LineMapping *line_info);
 
 #endif

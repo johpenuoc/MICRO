@@ -6,6 +6,19 @@
 
 #include "coms/common.h"
 
+static void append_lm(LineMapping *lm, int line_num, int token_cnt, int lm_index)
+{
+    if (lm_index >= lm->size)
+        {
+            lm->size *= 2;
+            lm->line_nums = ralloc(lm->line_nums, sizeof(int) * lm->size);
+            lm->token_cnt = ralloc(lm->token_cnt, sizeof(int) * lm->size);
+        }
+
+    lm->line_nums[lm_index] = line_num;
+    lm->token_cnt[lm_index] = token_cnt;
+}
+
 
 List preprocessor(FILE *file)
 {
@@ -15,10 +28,19 @@ List preprocessor(FILE *file)
     
     bool in_mode = false;
     char mode_type;
+
+    int line_cnt = 0;
+    int token_cnt = 0;
+    int lm_index = 0;
+    LineMapping *lm = alloc(sizeof(LineMapping));
+    lm->size = 20;
+    lm->line_nums = alloc(sizeof(int) * lm->size);
+    lm->token_cnt = alloc(sizeof(int) * lm->size);
     
     char c;
     while ((c = fgetc(file)) != EOF)
         {
+
             if (cnt >= char_max - 1)
                 {
                     char_max += 3;
@@ -30,6 +52,7 @@ List preprocessor(FILE *file)
                         }
                     buf = checker;
                 }
+            if(c == '\n') { append_lm(lm, line_cnt, token_cnt, lm_index); line_cnt++; token_cnt = 0; lm_index++; }
                 
             if (c == '\n' || c == '\t') continue;
             
@@ -41,43 +64,59 @@ List preprocessor(FILE *file)
                             mode_type = c;
                             
                             buf[cnt] = ' ';
+                            token_cnt++;
                             cnt++;
+
+                            // append_lm(lm, line_cnt, cnt, lm_index);
                         }
-                        
                     
                     bool is_term = is_in(TERM, c, 16);
                     if (!in_mode && is_term)
                         {   
                             buf[cnt] = ' ';
+                            token_cnt++;
                             cnt++;
+
+                            // append_lm(lm, line_cnt, cnt, lm_index);
                         }
                         
                     
 
                         buf[cnt] = c;
                         cnt++;
-                        
+                        // append_lm(lm, line_cnt, cnt, lm_index);
+
                         if (is_term)
                             {
                                 buf[cnt] = ' ';
+                                token_cnt++;
                                 cnt++;
+
+                                // append_lm(lm, line_cnt, cnt, lm_index);
                             }
                 }
             else
                 {              
                     buf[cnt] = c;
                     cnt++;   
+                    // append_lm(lm, line_cnt, cnt, lm_index);
                     
                     if (c == mode_type && !(buf[cnt - 2] == '\\'))
                         {
                             in_mode = false;
                             buf[cnt] = ' ';
+                            token_cnt++;
                             cnt++;
+
+                            // append_lm(lm, line_cnt, cnt, lm_index);
                         }
                 }
         }
+
+    // printf("Lines: %d\n", line_cnt);
+    // printf("Tokens: %d\n", cnt);
         
-    return (List){ .element = buf, .length = cnt };
+    return (List){ .element = buf, .length = cnt, .im_really_hungry_i_want_lasagne = lm };
 }
 
 char *incr(char *curr, int *len, char indv)
@@ -342,5 +381,5 @@ List tokenize(FILE *file)
     combine_tokens(tokens, token_cnt_ptr, COLON, EQUAL, CLASS);
         
     
-    return (List){ .element = tokens, .length = token_cnt};
+    return (List){ .element = tokens, .length = token_cnt, .im_really_hungry_i_want_lasagne = l.im_really_hungry_i_want_lasagne };
 }

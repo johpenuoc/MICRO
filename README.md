@@ -4,15 +4,9 @@ Despite how pretentious the name is, this is not a massively important coding re
 
 
 ## What is MICO?
-MICRO is a high-level, dynamically typed programming lanuage, meant to be a partner to C; I made MICRO, originally, to complete certain tasks that were a little bit of a hassle in C. Thus, my original intention was for MICRO to be a companion to a C developer.
+MICRO is a high-level, dynamically typed language written in C. It has had 1.5 months of development up until this point, so it's in its early years.
 
-MICRO is a side project which I endeveoured in my spare time. Though, within the beginning month of development, I had much time on my hands.
-
-MICRO is a general-purpose, high-level language. It is meant to be similar to Python, but with some slight changes, the biggest being the use of braces rather than indentation.
-
-At the current time, it has had about one and a half months of development. So it is very young and not incredibly powerful. But MICRO will, soon, be using C files and functions! Pre-written files in C will be able to be used in MICRO, and I will begin this work once MICRO has importing packages implemented (as it isn't implemented yet, that is the reason why there is still no 'print' function. It will be written in C and then imported into MICRO.).
-
-MICRO is meant to be easy to understand, familiar, simple, and to be used alongside C.
+MICRO is a side project for me that I find quite enjoyable. Nonetheless, I'm planning on making this a fully featured language, and with enough time I plan on making it similar to Python or Java, band with the plans I have in mind, it'll evolve into something very different than to what it is now.
 
 ## Syntax Guide
 The syntax is meant to be easy to understand and intuitive.
@@ -79,6 +73,21 @@ elem = my_list[1, 0];
 ```
 
 ---
+
+### Operations
+In MICRO, operations and conditions are pretty much the same as in any other language, with a few slight differences.
+
+To compute a greater/less than, greater/less than or equal to, equivalent, not equal to, is the same as many other languages:
+
+```
+a = ((b <= c) != 0);
+```
+
+To compute ands and ors, you simply use `& |`, so:
+
+```
+a = ((b | c) & d);
+```
 
 ### Loops
 To create a loop in MICRO, you simply write:

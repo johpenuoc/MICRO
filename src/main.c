@@ -83,14 +83,15 @@ int main(int argc, char **argv)
     
     List token_list = tokenize(file);
     Token *token = (Token *)(token_list.element);
+    LineMapping *line_info = token_list.im_really_hungry_i_want_lasagne;
     fclose(file);
     
-    for (int i = 0; i < token_list.length - 1; ++i)
-        {
-            printf("[%s] \t %s\n", type_names[token[i].type], token[i].stor);
-        }
+    // for (int i = 0; i < token_list.length - 1; ++i)
+        // {
+            // printf("[%s] \t %s\n", type_names[token[i].type], token[i].stor);
+        // }
     
-    NodeMaster _stack = stack(&token_list);
+    NodeMaster _stack = stack(&token_list, line_info);
     
     // this is just for printing
     int depth;

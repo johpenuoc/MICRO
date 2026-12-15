@@ -1976,3 +1976,14 @@ The problem? I was trying to convert a string directly to an integer, rather tha
 
 ### 17:30
 After going on a walk and then sitting down for the past hour to two hours, I've added in inverse operations, not-equal-tos, and a more robust system for conditions! Some other small bugs patched too.
+
+## 15/12/26
+### 13:01
+I leave to go home for Christmas in 2 days. Pretty excited.
+
+Next thing to code, however, is an error catcher! Because, atm, if you mistype and get some syntax wrong, it wont tell you. Which is generally not great for a language!
+
+Continuing development.
+
+### 14:13
+I need to study for my test tomorrow, so I'm going to make sure I know everything. However, I have implemented the first (technically second) error catching system; it will only tell you whenever theres a wrong token after an indetifier.
