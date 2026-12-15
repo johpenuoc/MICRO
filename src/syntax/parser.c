@@ -21,6 +21,13 @@
 // especially given that im not used to C
 // ==========================================
 
+LineMapping *line_info;
+
+
+static void unexpected_after_token(Token *_tokens, int token_cnt);
+static void expected_this_instead(int token_num, char *expected);
+static void general_err(char *errm);
+
 NodeMaster parse_return(Token *tokens, int *token_cnt, NodeMaster *mem, size_t *memsz);
 NodeMaster parse_list_acc(Token *tokens, int *token_cnt, NodeMaster *mem, size_t *memsz);
 NodeMaster parse_list(Token *tokens, int *token_cnt, NodeMaster *mem, size_t *memsz);
@@ -83,7 +90,6 @@ void amem(NodeMaster *mem, size_t *memsz, Token *tokens, int *token_cnt)
 NodeMaster parse_expr(Token *tokens, int *token_cnt, NodeMaster *mem, size_t *memsz)
 {
     Token token = tokens[*token_cnt];
-    
     // mstack --> ministack, like a branch in a tree 
     size_t mstacksz = MSTACK_SIZE;
     NodeMaster mstack;
@@ -114,6 +120,11 @@ NodeMaster parse_expr(Token *tokens, int *token_cnt, NodeMaster *mem, size_t *me
             else if (token.type == DECIMAL)
                 {
                     // parse_IDlinker expects to start on the DECIMAL
+                    if (tokens[*token_cnt - 1].type != IDENTIFIER)
+                        {
+                            char *expected = "IDENTIFIER before '.'";
+                            expected_this_instead(*token_cnt, expected);
+                        }
                     NodeMaster idlk = parse_IDlinker(tokens, token_cnt, mem, memsz);
                     umem(mem, &idlk, memsz);
                     
@@ -139,6 +150,7 @@ NodeMaster parse_expr(Token *tokens, int *token_cnt, NodeMaster *mem, size_t *me
             else if (token.type == LBRACKET && tokens[(*token_cnt) - 1].type != IDENTIFIER)
                 {
                     // basically, we're in a list
+                    debugp("must be here");
                     (*token_cnt)++;
                     NodeMaster list = parse_list(tokens, token_cnt, mem, memsz);
                     
@@ -171,6 +183,12 @@ NodeMaster parse_expr(Token *tokens, int *token_cnt, NodeMaster *mem, size_t *me
                     // if !(condition) {} 
                     // it will only invert what is 
                     // within [LPAREN] [expr] [RPAREN]
+
+                    if (tokens[*token_cnt + 1].type != LPAREN)
+                        {
+                            char *expected = "(";
+                            expected_this_instead(*token_cnt + 1, expected);
+                        }
                     
                     (*token_cnt) += 2;
                     
@@ -657,7 +675,7 @@ NodeMaster parse_meta_scope(Token *tokens, int *token_cnt, NodeMaster *mem, size
             // checking if any are terminal
             const enum _TYPE_ TOKEN_TYPE = token.type;
             const enum _TYPE_ NEXT_TOKEN_TYPE = next_token.type;
-            printf("in until: %s\n", type_names[tokens[*token_cnt].type]);            
+            // printf("in until: %s\n", type_names[tokens[*token_cnt].type]);            
             switch (TOKEN_TYPE)
             {
                 case RBRACE:
@@ -761,10 +779,15 @@ NodeMaster parse_meta_scope(Token *tokens, int *token_cnt, NodeMaster *mem, size
                         }
                     else if (NEXT_TOKEN_TYPE == ADD || NEXT_TOKEN_TYPE == SUB || NEXT_TOKEN_TYPE == STAR || NEXT_TOKEN_TYPE == DIV)
                         {
-                            NodeMaster mmstack = parse_expr(tokens, token_cnt, mem, memsz);
+                            // NodeMaster mmstack = parse_expr(tokens, token_cnt, mem, memsz);
                             
                             // append it to the stack       
-                            sto_mstack(&mstack, &mstacksz, &mmstack);
+                            // sto_mstack(&mstack, &mstacksz, &mmstack);
+                            unexpected_after_token(tokens, *token_cnt);
+                        }
+                    else
+                        {
+                            unexpected_after_token(tokens, *token_cnt);
                         }
                     break;
                 case DEF_FN:
@@ -957,10 +980,15 @@ NodeMaster parse_scope(Token *tokens, int *token_cnt, NodeMaster *mem, size_t *m
                         }
                     else if (NEXT_TOKEN_TYPE == ADD || NEXT_TOKEN_TYPE == SUB || NEXT_TOKEN_TYPE == STAR || NEXT_TOKEN_TYPE == DIV)
                         {
-                            NodeMaster mmstack = parse_expr(tokens, token_cnt, mem, memsz);
+                            // NodeMaster mmstack = parse_expr(tokens, token_cnt, mem, memsz);
                             
                             // append it to the stack       
-                            sto_mstack(&mstack, &mstacksz, &mmstack);
+                            // sto_mstack(&mstack, &mstacksz, &mmstack);
+                            unexpected_after_token(tokens, *token_cnt);
+                        }
+                    else
+                        {
+                            unexpected_after_token(tokens, *token_cnt);
                         }
                     break;
                 case DEF_FN:
@@ -1275,8 +1303,9 @@ NodeMaster parse_class_init(Token *tokens, int *token_cnt, NodeMaster *mem, size
     return mstack;
 }
 
-NodeMaster stack(List *tokens, LineMapping *line_info)
+NodeMaster stack(List *tokens, LineMapping *_line_info)
 {
+    line_info = _line_info;
     Token *_tokens = (Token *)tokens->element;
     int token_cnt = 0;
     int *ptoken_cnt = &token_cnt;
@@ -1376,10 +1405,11 @@ NodeMaster stack(List *tokens, LineMapping *line_info)
                         }
                     else if (NEXT_TOKEN_TYPE == ADD || NEXT_TOKEN_TYPE == SUB || NEXT_TOKEN_TYPE == STAR || NEXT_TOKEN_TYPE == DIV)
                         {                        
-                            NodeMaster mstack = parse_expr(_tokens, ptoken_cnt, &mem, &memsz);
+                            // NodeMaster mstack = parse_expr(_tokens, ptoken_cnt, &mem, &memsz);
                             
                             // append it to the stack       
-                            sto_mstack(&_stack, &stacksz, &mstack);
+                            // sto_mstack(&_stack, &stacksz, &mstack);
+                            unexpected_after_token(_tokens, token_cnt);
                         }
                     else if (NEXT_TOKEN_TYPE == CLASS)
                         {
@@ -1391,21 +1421,7 @@ NodeMaster stack(List *tokens, LineMapping *line_info)
                         }
                     else
                         {
-                            char *args[4];
-                            args[0] = "Expected '(' or linker, but found ";
-                            char *found_token = alloc(strlen(_tokens[token_cnt + 1].stor) + 1);
-                            cinto_surr(_tokens[token_cnt + 1].stor, found_token, '\'');
-                            int token_num = token_cnt + 1;
-                            int err_line = line_of(&token_num, line_info);
-                            char cerr_line[6];
-                            snprintf(cerr_line, sizeof(cerr_line), "%d", err_line);
-                            
-                            args[1] = found_token;
-
-                            args[2] = " at line ";
-                            args[3] = cerr_line;
-                            raise(args, 4);
-
+                            unexpected_after_token(_tokens, token_cnt);
                         }
                     break;
                 case PACKAGE:
@@ -1497,4 +1513,48 @@ NodeMaster stack(List *tokens, LineMapping *line_info)
         }
         
     return _stack;
+}
+
+static void unexpected_after_token(Token *_tokens, int token_cnt)
+{
+    char *args[4];
+    args[0] = "Expected '(', '=' or linker, but found ";
+    char *found_token = alloc(strlen(_tokens[token_cnt + 1].stor) + 1);
+    cinto_surr(_tokens[token_cnt + 1].stor, found_token, '\'');
+    int token_num = token_cnt + 1;
+    int err_line = line_of(&token_num, line_info);
+    char cerr_line[6];
+    snprintf(cerr_line, sizeof(cerr_line), "%d", err_line);
+    
+    args[1] = found_token;
+
+    args[2] = " at line ";
+    args[3] = cerr_line;
+    raise(args, 4);
+}
+
+
+static void expected_this_instead(int token_num, char *expected)
+{
+    char *errs[4];
+    char *errm = "Expected ";
+    errs[0] = errm; 
+
+    errs[1] = expected;
+
+    char *errm2 = " at line ";
+    errs[2] = errm2;
+
+    int err_line = line_of(&token_num, line_info);
+    char cerr_line[6];
+    snprintf(cerr_line, sizeof(cerr_line), "%d", err_line);
+    errs[3] = cerr_line;
+    raise(errs, 4);
+}
+
+static void general_err(char *errm)
+{
+    char *errs[1];
+    errs[0] = errm;
+    raise(errs, 1);
 }

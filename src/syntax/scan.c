@@ -38,6 +38,7 @@ List preprocessor(FILE *file)
     lm->token_cnt = alloc(sizeof(int) * lm->size);
     
     char c;
+    char prev;
     while ((c = fgetc(file)) != EOF)
         {
 
@@ -52,9 +53,9 @@ List preprocessor(FILE *file)
                         }
                     buf = checker;
                 }
-            if(c == '\n') { append_lm(lm, line_cnt, token_cnt, lm_index); line_cnt++; token_cnt = 0; lm_index++; }
+            if(c == '\n') { append_lm(lm, line_cnt, token_cnt, lm_index); line_cnt++; token_cnt = 0; lm_index++; continue; }
                 
-            if (c == '\n' || c == '\t') continue;
+            if (c == '\t') continue;
             
             if (!in_mode)
                 {   
@@ -70,7 +71,7 @@ List preprocessor(FILE *file)
                             // append_lm(lm, line_cnt, cnt, lm_index);
                         }
                     
-                    bool is_term = is_in(TERM, c, 16);
+                    bool is_term = is_in(TERM, c, 20);
                     if (!in_mode && is_term)
                         {   
                             buf[cnt] = ' ';
@@ -111,6 +112,8 @@ List preprocessor(FILE *file)
                             // append_lm(lm, line_cnt, cnt, lm_index);
                         }
                 }
+
+            prev = c;
         }
 
     // printf("Lines: %d\n", line_cnt);
@@ -379,6 +382,8 @@ List tokenize(FILE *file)
     combine_tokens(tokens, token_cnt_ptr, COLON, COLON, INHERIT);
     
     combine_tokens(tokens, token_cnt_ptr, COLON, EQUAL, CLASS);
+
+    
         
     
     return (List){ .element = tokens, .length = token_cnt, .im_really_hungry_i_want_lasagne = l.im_really_hungry_i_want_lasagne };

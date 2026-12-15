@@ -644,27 +644,29 @@ static inline void STO_SEQ_list_2(REG *m_reg, REG *s_reg, int seq_amnt, VAR *var
                             // char *key = atoi(*((int *)var->norm.val));
                             // printf("Storing %d at %s\n", key, *((int *)var->norm.val));
                             // store(list_hm, key, sizeof(VAR), (void *)var, _VAR_, 0);
-                            ((VAR *)list->norm.val)[list_id] = *var;
-                            printf("at index %d the number %d is stored\n", list_id, *((int *)var->norm.val));
-                            list_id++;
+
                             if (list_id >= list_size - 1)
                                 {
                                     list_size *= 2;
                                     list->norm.val = ralloc(list, sizeof(VAR) * list_size);
                                 }
+                            ((VAR *)list->norm.val)[list_id] = *var;
+                            printf("at index %d the number %d is stored\n", list_id, *((int *)var->norm.val));
+                            list_id++;
                             // printf("storing %d at index %d in list %s\n", *((int *)var->norm.val), list_id, var_name);
                         }
                         break;
 
                     case _FLOAT_:
                         {
-                            ((VAR *)list->norm.val)[list_id] = *var;
-                            list_id++;
+
                             if (list_id >= list_size - 1)
                                 {
                                     list_size *= 2;
                                     list->norm.val = ralloc(list, sizeof(VAR) * list_size);
                                 }
+                            ((VAR *)list->norm.val)[list_id] = *var;
+                            list_id++;
                             // float buf = *((float *)var->norm.val);
                             // int len = snprintf(NULL, 0, "%g", buf);
                             // char *key = alloc(len + 1);
@@ -675,16 +677,17 @@ static inline void STO_SEQ_list_2(REG *m_reg, REG *s_reg, int seq_amnt, VAR *var
 
                     case _STRING_:               
                         {
-                            char *key = (char *)var->norm.val;
-                            printf("STO SEQ %s\n", key);
-                            
-                            ((VAR *)list->norm.val)[list_id] = *var;
-                            list_id++;
+
                             if (list_id >= list_size - 1)
                                 {
                                     list_size *= 2;
                                     list->norm.val = ralloc(list, sizeof(VAR) * list_size);
                                 }
+                            char *key = (char *)var->norm.val;
+                            printf("STO SEQ %s\n", key);
+                            
+                            ((VAR *)list->norm.val)[list_id] = *var;
+                            list_id++;
                         }
                         break;
 
@@ -702,7 +705,7 @@ static inline void STO_SEQ_list_2(REG *m_reg, REG *s_reg, int seq_amnt, VAR *var
                         break;                  
                 }
         }
-    // m_reg->ptr -= seq_amnt;
+    m_reg->ptr -= seq_amnt;
 
     // printf("ACCESSING %s INDEX 0: %s\n", var_name, ((char *)((VAR *)varlist[index].norm.val)[1].norm.val));
 }
@@ -780,7 +783,7 @@ static inline void STO_SEQ_list(Hashmap *global, REG *m_reg, int seq_amnt, char 
 
     store(global, var_name, strlen(var_name), (void *)list, _VARLIST_, 0);
 
-    m_reg->ptr -= seq_amnt;
+    // m_reg->ptr -= seq_amnt;
 
     debugp("Saved to hashmapppp");
 }
@@ -800,7 +803,12 @@ static inline void LOAD_SEQ_(Hashmap *global, REG *m_reg, REG *s_reg, int seq_am
             printf("INDEXXXXXXXXXXXXXXXXXXXXXX %d >%d<\n", index, *((int *)m_reg_var->norm.val));
             // printf("another index: %d\n", varlist[index].norm.index);
             printf("idk man: %s\n", data_types[m_reg_var->norm.datatype]);
-            VAR *list = &varlist[index];
+            VAR *list;
+            if (m_reg_var->norm.datatype == _VARLIST_)
+                {
+                    list = m_reg_var;
+                }
+            else list = &varlist[index];
             printf("initial datatype: %s\n", data_types[list->norm.datatype]);
 
             for (int i = seq_amnt - 2; i >= 0; --i)
@@ -917,7 +925,16 @@ static inline void LOAD_COPY_recur(VAR *var, VAR *m_reg_var)
                 for (int i = 0; i < m_reg_var->norm.len; ++i)
                     {
                         LOAD_COPY_recur(&(((VAR *)var->norm.val)[i]), &((((VAR *)m_reg_var->norm.val)[i])));
-                        printf("value being stored %d\n", *((int *)((VAR *)m_reg_var->norm.val)[i].norm.val));
+                        switch (((VAR *)m_reg_var->norm.val)[i].norm.datatype)
+                            {
+                                case _VARLIST_:
+                                    printf("hit varlist\n");
+                                    break;
+                                default:
+                                    printf("value being stored %d\n", *((int *)((VAR *)m_reg_var->norm.val)[i].norm.val));
+                                    break;
+                            }
+                        // printf("value being stored %d\n", *((int *)((VAR *)m_reg_var->norm.val)[i].norm.val));
                     }
                 // var->norm.index = m_reg_var->norm.index;
                 // printf("INSIDE LIST VALUE: %d\n\n\n\n\n\n\n", *((int *)(((VAR *)var->norm.val)[1].norm.val)));
@@ -1382,14 +1399,14 @@ void pipeline(void *bytestream_bytestreamindex)
     vval = (uint8_t *)vval + sizeof(uint8_t);
     vval = con->val;*/
     
-    VAR _var = varlist[2];
+    VAR _var = varlist[4];
     enum _DATATYPE_ datatype = _var.norm.datatype;
     void *val = _var.norm.val;
     
     // ID *item = fetch(global, "my_list", 7);
     // VAR *list = item->value;
     printf("\n");
-    printf("LOGGED: %d\n", *((int *)varlist[3].norm.val));
+    printf("LOGGED: %d\n", *((int *)varlist[4].norm.val));
     for (int i = 0; i < 4; ++i)
         {
             VAR var = ((VAR *)_var.norm.val)[i];

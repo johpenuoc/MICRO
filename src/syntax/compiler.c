@@ -1199,7 +1199,7 @@ void bytecode_loop(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMaster *
     
     // we need to retrospecively go back and alter _JMP_IF_FALSE so
     // it knows how many lines, relatively, to jump forward
-    bs->stream[bs->streamln - (bs->streamln - buf) - 1].data.cmd.val = its(_address + 1);
+    bs->stream[bs->streamln - (bs->streamln - buf) - 1].data.cmd.val = its(_address);
     //debugp("here");
     
     // JMP_IF_FALSE (jump forward if the condition isnt true to begin with)
