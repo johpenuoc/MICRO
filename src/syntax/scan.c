@@ -6,17 +6,17 @@
 
 #include "coms/common.h"
 
-static void append_lm(LineMapping *lm, int line_num, int token_cnt, int lm_index)
+static void append_lm(LineMapping *lm, int line_num, int token__cnt, int *lm_index, int *master_token_cnt)
 {
-    if (lm_index >= lm->size)
+    if (*lm_index >= lm->size)
         {
             lm->size *= 2;
             lm->line_nums = ralloc(lm->line_nums, sizeof(int) * lm->size);
             lm->token_cnt = ralloc(lm->token_cnt, sizeof(int) * lm->size);
         }
-
-    lm->line_nums[lm_index] = line_num;
-    lm->token_cnt[lm_index] = token_cnt;
+    lm->line_nums[*lm_index] = line_num;
+    lm->token_cnt[*lm_index] = token__cnt;
+    (*lm_index)++;
 }
 
 
@@ -32,6 +32,7 @@ List preprocessor(FILE *file)
     int line_cnt = 0;
     int token_cnt = 0;
     int lm_index = 0;
+    int master_token_cnt = 0;
     LineMapping *lm = alloc(sizeof(LineMapping));
     lm->size = 20;
     lm->line_nums = alloc(sizeof(int) * lm->size);
@@ -53,7 +54,7 @@ List preprocessor(FILE *file)
                         }
                     buf = checker;
                 }
-            if(c == '\n') { append_lm(lm, line_cnt, token_cnt, lm_index); line_cnt++; token_cnt = 0; lm_index++; continue; }
+            if(c == '\n') { append_lm(lm, line_cnt, token_cnt, &lm_index, &master_token_cnt); line_cnt++; token_cnt = 0; lm_index++; continue; }
                 
             if (c == '\t') continue;
             
@@ -243,6 +244,280 @@ void combine_tokens(Token *tokens, int *token_cnt, enum _TYPE_ T1, enum _TYPE_ T
                     
                 }  
         }
+}
+
+static void index_string(char c, char **string, int *str_len)
+{
+    (*string)[*str_len] = c;
+    (*str_len)++;
+    *string = ralloc(*string, *str_len + 1);
+}
+
+static void reset_string(char **string, int *str_len)
+{
+    *string = alloc(1);
+    *str_len = 0;
+}
+
+static void index_tokens(Token **tokens, int *token_cnt, char *string, int *str_len, enum _TYPE_ type, int *master_token_cnt, int *token_list_size)
+{
+
+    if (*master_token_cnt >= *token_list_size)
+        {
+            *token_list_size *= 2;
+            *tokens = ralloc(*tokens, *token_list_size * sizeof(Token));
+            
+        } 
+        
+    string[*str_len] = '\0';
+    printf("Appending token %s to list\n", string);
+
+    (*tokens)[*master_token_cnt].stor = alloc(*str_len + 1);
+    memcpy((*tokens)[*master_token_cnt].stor, string, *str_len);
+    (*tokens)[*master_token_cnt].len = *str_len;
+    (*tokens)[*master_token_cnt].type = type;
+
+    reset_string(&string, str_len);
+
+    (*token_cnt)++;
+    (*master_token_cnt)++;
+   
+}
+
+List tokenize2(FILE *file)
+{
+    List l;
+
+    int token_list_size = 15;
+    Token *tokens = alloc(sizeof(Token) * token_list_size);
+    int token__cnt = 0;
+    int master_token_cnt = 0;
+
+    bool in_mode = false;
+    bool in_tmode = false;
+
+    int line_cnt = 0;
+    int lm_index = 0;
+    LineMapping *lm = alloc(sizeof(LineMapping));
+    lm->size = 20;
+    lm->line_nums = alloc(sizeof(int) * lm->size);
+    lm->token_cnt = alloc(sizeof(int) * lm->size);
+
+    char *tmp = alloc(1);
+    int tmp_len = 0;
+    char *string = alloc(1);
+    int str_len = 0;
+
+    bool id_mode = false;
+    char *term_ac = alloc(2);
+    int term_ac_id = 0;
+
+    char prev = '_';
+    char c;
+    while ((c = fgetc(file)) != EOF)
+        {
+            printf("Curr: %c\n", c);
+            if (c == '\n') { line_cnt++; append_lm(lm, line_cnt, token__cnt, &lm_index, &master_token_cnt); reset_string(&string, &str_len); token__cnt = 0; continue; }
+            if (c == '\t') continue;
+            
+            if (!in_mode && c == '"') { in_mode = true; reset_string(&string, &str_len); continue; }
+
+            if (in_mode && c == '"' && prev != '\\') { index_tokens(&tokens, &token__cnt, string, &str_len, STRING, &master_token_cnt, &token_list_size); in_mode = false; continue; }
+
+            if (in_mode) { index_string(c, &string, &str_len); prev = c; continue; }
+
+            enum _TYPE_ type = EMPTY;
+            if (c == '(') type = LPAREN;
+            else if (c == ')') type = RPAREN;
+            else if (c == '{') type = LBRACE;
+            else if (c == '}') type = RBRACE;
+            else if (c == '[') type = LBRACKET;
+            else if (c == ']') type = RBRACKET;
+            else if (c == ',') type = COMMA;
+            else if (c == '.') type = DECIMAL;
+            else if (c == ':') type = COLON;
+            else if (c == ';') type = SCOLON;
+            else if (c == '+') type = ADD;
+            else if (c == '-') type = SUB;
+            else if (c == '*') type = STAR;
+            else if (c == '/') type = DIV;
+            else if (c == '=') type = EQUAL;
+            else if (c == '^') type = POWER;
+            else if (c == '>') type = GTHAN;
+            else if (c == '<') type = LTHAN;
+            else if (c == '@') type = METADATA;
+            else if (c == '#') type = COMMENT;
+            else if (c == '&') type = AND;
+            else if (c == '|') type = OR;
+            else if (c == '!') type = NOT;
+
+            if (type != EMPTY)
+                {  
+                    if (str_len > 0)
+                        {
+                            enum _TYPE_ sub_type = IDENTIFIER;
+                            if (only_numbers(string, str_len)) sub_type = NUMBER;
+                            else if (strcmp(string, "goto") == 0) sub_type = GOTO;
+                            else if (strcmp(string, "while") == 0) sub_type = WHILE;
+                            else if (strcmp(string, "if") == 0) sub_type = IF;
+                            else if (strcmp(string, "else") == 0) sub_type = ELSE;
+                            else if (strcmp(string, "fn") == 0) sub_type = DEF_FN;
+                            else if (strcmp(string, "ret") == 0) sub_type = RETURN;
+                            else if (strcmp(string, "cls") == 0) sub_type = DEF_CLS;
+                            else if (strcmp(string, "_init") == 0) sub_type = INIT;
+                            else if (strcmp(string, "package") == 0) sub_type = PACKAGE;
+
+                            index_tokens(&tokens, &token__cnt, string, &str_len, sub_type, &master_token_cnt, &token_list_size);
+                            reset_string(&string, &str_len);
+                        }
+
+                    bool skip = false;
+                    if (!term_ac_id)
+                        {
+                            switch (c)
+                                {
+                                    case '+':
+                                    case '-':
+                                    case '*':
+                                    case '/':
+                                    case '=':
+                                    case ':':
+                                    case '>':
+                                    case '<':
+                                    case '!':
+                                        term_ac[0] = c;
+                                        term_ac_id++;
+                                        skip = true;
+                                        break;
+                                }
+                        }
+                    else
+                        {
+                            skip = true;
+                            term_ac[1] = c;
+                            enum _TYPE_ subb_type = EMPTY;
+                            switch (term_ac[0])
+                                {
+                                    case '+':
+                                        if (c == '=') subb_type = ADD_EQ;
+                                     
+                                    case '-':
+                                        if (c == '=') subb_type = SUB_EQ;
+
+                                    
+                                    case '*':
+                                        if (c == '=') subb_type = STAR_EQ;
+                                     
+                                    case '/':
+                                        if (c == '=') subb_type = DIV_EQ;
+
+                                    case '=':
+                                        if (c == '=') subb_type = EQUIVALENT;
+
+                                    case ':':
+                                        if (c == '=') subb_type = CLASS;
+
+                                    case '!':
+                                        if (c == '=') subb_type = NOT_EQUAL_TO;
+
+                                    case '>':
+                                        if (c == '=') subb_type = GTHAN_OR_EQUAL_TO;
+                                    
+                                    case '<':
+                                        if (c == '=') subb_type = LTHAN_OR_EQUAL_TO;
+                                }
+
+                            char *tmp_str = alloc(2);
+                            tmp_str[0] = term_ac[0];
+                            tmp_str[1] = term_ac[1];
+                            int tmp_size = 1;
+                            index_tokens(&tokens, &token__cnt, tmp_str, &tmp_size, type, &master_token_cnt, &token_list_size);
+
+                            term_ac_id = 0;
+                        }
+
+                    if (!skip)
+                        {
+                            char *tmp_str = alloc(2);
+                            tmp_str[0] = c;
+                            int tmp_size = 1;
+                            index_tokens(&tokens, &token__cnt, tmp_str, &tmp_size, type, &master_token_cnt, &token_list_size);
+
+                            term_ac_id = 0;
+                        }
+                    prev = c;
+                    continue;
+                }
+
+            if (term_ac_id && (c == ' ' || type == EMPTY))
+                {
+                    if (term_ac[0] == '(') type = LPAREN;
+                    else if (term_ac[0] == ')') type = RPAREN;
+                    else if (term_ac[0] == '{') type = LBRACE;
+                    else if (term_ac[0] == '}') type = RBRACE;
+                    else if (term_ac[0] == '[') type = LBRACKET;
+                    else if (term_ac[0] == ']') type = RBRACKET;
+                    else if (term_ac[0] == ',') type = COMMA;
+                    else if (term_ac[0] == '.') type = DECIMAL;
+                    else if (term_ac[0] == ':') type = COLON;
+                    else if (term_ac[0] == ';') type = SCOLON;
+                    else if (term_ac[0] == '+') type = ADD;
+                    else if (term_ac[0] == '-') type = SUB;
+                    else if (term_ac[0] == '*') type = STAR;
+                    else if (term_ac[0] == '/') type = DIV;
+                    else if (term_ac[0] == '=') type = EQUAL;
+                    else if (term_ac[0] == '^') type = POWER;
+                    else if (term_ac[0] == '>') type = GTHAN;
+                    else if (term_ac[0] == '<') type = LTHAN;
+                    else if (term_ac[0] == '@') type = METADATA;
+                    else if (term_ac[0] == '#') type = COMMENT;
+                    else if (term_ac[0] == '&') type = AND;
+                    else if (term_ac[0] == '|') type = OR;
+                    else if (term_ac[0] == '!') type = NOT;
+
+                    char *tmp_str = alloc(2);
+                    tmp_str[0] = term_ac[0];
+                    int tmp_size = 2;
+                    index_tokens(&tokens, &token__cnt, tmp_str, &tmp_size, type, &master_token_cnt, &token_list_size);
+                    term_ac_id = 0;
+                }
+
+            if (c == ' ')
+                {
+                    
+                    if (str_len > 0)
+                        {
+                            enum _TYPE_ sub_type = IDENTIFIER;
+                            if (only_numbers(string, str_len)) sub_type = NUMBER;
+                            else if (strcmp(string, "goto") == 0) sub_type = GOTO;
+                            else if (strcmp(string, "while") == 0) sub_type = WHILE;
+                            else if (strcmp(string, "if") == 0) sub_type = IF;
+                            else if (strcmp(string, "else") == 0) sub_type = ELSE;
+                            else if (strcmp(string, "fn") == 0) sub_type = DEF_FN;
+                            else if (strcmp(string, "ret") == 0) sub_type = RETURN;
+                            else if (strcmp(string, "cls") == 0) sub_type = DEF_CLS;
+                            else if (strcmp(string, "_init") == 0) sub_type = INIT;
+                            else if (strcmp(string, "package") == 0) sub_type = PACKAGE;
+
+                            index_tokens(&tokens, &token__cnt, string, &str_len, sub_type, &master_token_cnt, &token_list_size);
+                            reset_string(&string, &str_len);
+
+                            prev = c;
+                        }
+
+                    continue;
+                }
+
+            index_string(c, &string, &str_len);
+
+            prev = c;
+        }
+
+
+    l.element = tokens;
+    l.length = master_token_cnt;
+    l.im_really_hungry_i_want_lasagne = lm;                  
+    return l;
 }
 
 List tokenize(FILE *file)

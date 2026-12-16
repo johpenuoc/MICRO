@@ -1987,3 +1987,7 @@ Continuing development.
 
 ### 14:13
 I need to study for my test tomorrow, so I'm going to make sure I know everything. However, I have implemented the first (technically second) error catching system; it will only tell you whenever theres a wrong token after an indetifier.
+
+## 16/12/26
+### 15:40
+I could've sworn I made a log earlier... Well, anyways, I got my cybersecurity test done and finished, and for the past 2 hours, yes 2 hours, I redesigned the scanner so that its simplier and will work with line numbers muchhhh better. But still, I could've sworn I wrote here earlier today... Idk, maybe I didn't save it... I did close my terminal by accident once. Who knows.

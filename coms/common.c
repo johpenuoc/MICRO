@@ -17,7 +17,7 @@
 
 static long int heap_incr;
 
-const char *ALPHA = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_\"!=+-/*^&|@~<>";
+const char *ALPHA = " abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_\"!=+-/*^&|@~<>";
 const char *TERM = "(){}[],.:;+-*/=^><!?";
 const char *MODE = "\"#";
 
@@ -289,6 +289,7 @@ bool only_numbers(char *string, int string_length)
     if (string[string_length - 1] == '.') return false;
     
     // this wont stop floats because '.' isnt included in ALPHA
+    printf("num checking str: %s\n", string);
     for (int i = 0; i < string_length; ++i)
         {
             if (is_in(ALPHA, string[i], strlen(ALPHA)))

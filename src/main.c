@@ -81,15 +81,16 @@ int main(int argc, char **argv)
           
     // ============COMPILER STAGES============
     
-    List token_list = tokenize(file);
+    List token_list = tokenize2(file);
     Token *token = (Token *)(token_list.element);
     LineMapping *line_info = token_list.im_really_hungry_i_want_lasagne;
     fclose(file);
     
-    // for (int i = 0; i < token_list.length - 1; ++i)
-        // {
-            // printf("[%s] \t %s\n", type_names[token[i].type], token[i].stor);
-        // }
+    printf("\t\t>>>> %d\n", token_list.length);
+    for (int i = 0; i < token_list.length - 1; ++i)
+        {
+            printf("[%s] \t %s\n", type_names[token[i].type], token[i].stor);
+        }
     
     NodeMaster _stack = stack(&token_list, line_info);
     
