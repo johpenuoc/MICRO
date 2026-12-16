@@ -25,7 +25,7 @@ LineMapping *line_info;
 
 
 static void unexpected_after_token(Token *_tokens, int token_cnt);
-static void expected_this_instead(int token_num, char *expected);
+static void expected_this_instead(int token_num, char *expected, Token *tokens);
 static void general_err(char *errm);
 
 NodeMaster parse_return(Token *tokens, int *token_cnt, NodeMaster *mem, size_t *memsz);
@@ -123,7 +123,7 @@ NodeMaster parse_expr(Token *tokens, int *token_cnt, NodeMaster *mem, size_t *me
                     if (tokens[*token_cnt - 1].type != IDENTIFIER)
                         {
                             char *expected = "IDENTIFIER before '.'";
-                            expected_this_instead(*token_cnt, expected);
+                            expected_this_instead(*token_cnt, expected, tokens);
                         }
                     NodeMaster idlk = parse_IDlinker(tokens, token_cnt, mem, memsz);
                     umem(mem, &idlk, memsz);
@@ -187,7 +187,7 @@ NodeMaster parse_expr(Token *tokens, int *token_cnt, NodeMaster *mem, size_t *me
                     if (tokens[*token_cnt + 1].type != LPAREN)
                         {
                             char *expected = "(";
-                            expected_this_instead(*token_cnt + 1, expected);
+                            expected_this_instead(*token_cnt + 1, expected, tokens);
                         }
                     
                     (*token_cnt) += 2;
@@ -1530,11 +1530,11 @@ static void unexpected_after_token(Token *_tokens, int token_cnt)
 
     args[2] = " at line ";
     args[3] = cerr_line;
-    raise(args, 4);
+    raise(line_info, err_line, args, 4, token_cnt, _tokens);
 }
 
 
-static void expected_this_instead(int token_num, char *expected)
+static void expected_this_instead(int token_num, char *expected, Token *tokens)
 {
     char *errs[4];
     char *errm = "Expected ";
@@ -1549,12 +1549,13 @@ static void expected_this_instead(int token_num, char *expected)
     char cerr_line[6];
     snprintf(cerr_line, sizeof(cerr_line), "%d", err_line);
     errs[3] = cerr_line;
-    raise(errs, 4);
+    raise(line_info, err_line, errs, 4, token_num, tokens);
 }
 
 static void general_err(char *errm)
 {
     char *errs[1];
     errs[0] = errm;
-    raise(errs, 1);
+    Token empty;
+    raise(line_info, 0, errs, 1, 0, &empty);
 }

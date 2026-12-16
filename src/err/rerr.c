@@ -30,6 +30,7 @@ int line_of(int *token_num, LineMapping *line_info)
             line++;
         }
 
+    printf("line: %d\n", line);
     return line;
 }
 
@@ -44,11 +45,53 @@ void cinto_surr(char *copy_from, char *copy_into, char surr_with)
     copy_into[len] = '\'';
 }    
 
-void raise(char **errs, int argln)
+void raise(LineMapping *lm, int line_num, char **errs, int argln, int precise, Token *tokens)
 {
     printf("\n\033[33mError\033[0m");
     printf("\n--> ");
     for (int i = 0; i < argln; ++i) printf("%s", errs[i]);
+
+    if (precise)
+        {
+            // precise -= 1;
+            printf(":\n\n");
+            for (int i = 0; i < 6; ++i) printf("  ");
+            
+            int token_amnt = 0;
+            for (int i = 0; i < line_num - 1; ++i) token_amnt += lm->token_cnt[i];
+            for (int i = 0; i < token_amnt; ++i)
+                {
+                    Token token = tokens[token_amnt + i];
+
+                    printf("%s ", token.stor);
+                }
+
+            printf("\n ");
+            for (int i = 0; i < 6; ++i) printf("  ");
+
+            for (int i = 0; i < token_amnt; ++i)
+                {
+                    if (token_amnt + i == precise)
+                        {
+                            printf("^");
+                            break;
+                        }
+    
+                    printf("  ");
+               }
+            printf("\n");
+            for (int i = 0; i < 6; ++i) printf("  ");
+            for (int i = 0; i < token_amnt; ++i)
+                {
+                    if (token_amnt + i == precise)
+                        {
+                            printf(" |");
+                            break;
+                        }
+    
+                    printf("__");
+               }
+        }
     printf("\n\n");
 
     exit(1);

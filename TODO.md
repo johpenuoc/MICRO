@@ -1991,3 +1991,8 @@ I need to study for my test tomorrow, so I'm going to make sure I know everythin
 ## 16/12/26
 ### 15:40
 I could've sworn I made a log earlier... Well, anyways, I got my cybersecurity test done and finished, and for the past 2 hours, yes 2 hours, I redesigned the scanner so that its simplier and will work with line numbers muchhhh better. But still, I could've sworn I wrote here earlier today... Idk, maybe I didn't save it... I did close my terminal by accident once. Who knows.
+
+### 17:30
+It probably took a bit longer than it should've, but now, on errors, it draws a little arrow across to specifically where the syntax mistake was made.
+
+I'm yet to properly test it out, but if it's working then my error catching system will at least look helpful!
