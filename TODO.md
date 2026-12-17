@@ -1996,3 +1996,16 @@ I could've sworn I made a log earlier... Well, anyways, I got my cybersecurity t
 It probably took a bit longer than it should've, but now, on errors, it draws a little arrow across to specifically where the syntax mistake was made.
 
 I'm yet to properly test it out, but if it's working then my error catching system will at least look helpful!
+
+## 17/12/26
+### 14:17
+Gave a presentation this morning. Honestly, it went pretty alright. And tomorrow I go back home for christmas, which is pretty cool.
+
+I also fixed the error reporting function (raise). It has a little arrow thing which points to the specific token causing the error and it highlights that token as red. It also provides a line number.
+
+Over the holidays and at home, due to noise maybe and whatnot, I'm probably not going to get lots of coding done. I will, however, continue with the fairly straightforward error catching. It's pretty important and quite mundane, but it has to be done sooner or later...
+
+I will also be changing how the VM stores values; instead of using arenas, it'll just use malloc. The rest of the code -- the scanner, parser and compiler -- will all still use arenas because they're faster and more reliable. But continuing to use arenas for the VM is a bad idea; I can't delete variables off of memory... so it's basically impossible to manage memory, and the program will eventually eat up loads and loads of memory which obviously isn't good. So that'll be a change coming.
+
+Another development will be the addition of DEL: a new bytecode command! It'll just delete a specified variable from memory. I'll have something run through the bytecode (or, better yet, run through the bytecode as the bytecode is being generated) and slip into it some DEL commands whenever a variable is no longer being used. If a = 5 is at the top of the program, its called 100 lines later, and then never used again, we can slip in a DEL right after its last use. Though, we need to be carful of loops, so it'll only insert a DEL command in the main global scope. It won't insert any inside of loops, so it'll wait until scopes like that are ended. Same for if-statements too, tbh. Imagine you have an if and else statement. If 'a' is last used inside that if but not the else, and you insert a DEL command inside the if-scope, then if that code never enters the if and goes straight into the else, that 'a' will never get deleted. So it must be outside both of those scopes too. 
+

@@ -123,6 +123,7 @@ NodeMaster parse_expr(Token *tokens, int *token_cnt, NodeMaster *mem, size_t *me
                     if (tokens[*token_cnt - 1].type != IDENTIFIER)
                         {
                             char *expected = "IDENTIFIER before '.'";
+                            debugp("sadfgasdf");
                             expected_this_instead(*token_cnt, expected, tokens);
                         }
                     NodeMaster idlk = parse_IDlinker(tokens, token_cnt, mem, memsz);
@@ -984,10 +985,13 @@ NodeMaster parse_scope(Token *tokens, int *token_cnt, NodeMaster *mem, size_t *m
                             
                             // append it to the stack       
                             // sto_mstack(&mstack, &mstacksz, &mmstack);
+                            debugp("ffffffffffffff");
                             unexpected_after_token(tokens, *token_cnt);
                         }
                     else
                         {
+
+                            // debugp("ffffffffffffff");
                             unexpected_after_token(tokens, *token_cnt);
                         }
                     break;

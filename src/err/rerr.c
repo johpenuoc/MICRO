@@ -55,20 +55,42 @@ void raise(LineMapping *lm, int line_num, char **errs, int argln, int precise, T
         {
             // precise -= 1;
             printf(":\n\n");
-            for (int i = 0; i < 6; ++i) printf("  ");
+
             
+            printf("%5d|  ", line_num);
+
+            for (int i = 0; i < 4; ++i) printf(" ");
+
             int token_amnt = 0;
             for (int i = 0; i < line_num - 1; ++i) token_amnt += lm->token_cnt[i];
+            int char_cnt = 0;
             for (int i = 0; i < token_amnt; ++i)
                 {
                     Token token = tokens[token_amnt + i];
 
-                    printf("%s ", token.stor);
+                    if (token_amnt + i == precise)
+                        {
+                            printf("\033[31m%s\033[0m ", token.stor);
+                            char_cnt += token.len + 1;
+                        }
+                    else printf("%s ", token.stor);
                 }
 
-            printf("\n ");
-            for (int i = 0; i < 6; ++i) printf("  ");
+            printf("\n");
+            // for (int i = 0; i < 6; ++i) printf("  ");
 
+            // for (int i = 0; i < token_amnt; ++i)
+                // {
+                    // if (token_amnt + i == precise)
+                        // {
+                            // printf("^");
+                            // break;
+                        // }
+    
+                    // printf("  ");
+               // }
+            // printf("\n");
+            for (int i = 0; i < 12; ++i) printf("-");
             for (int i = 0; i < token_amnt; ++i)
                 {
                     if (token_amnt + i == precise)
@@ -77,19 +99,7 @@ void raise(LineMapping *lm, int line_num, char **errs, int argln, int precise, T
                             break;
                         }
     
-                    printf("  ");
-               }
-            printf("\n");
-            for (int i = 0; i < 6; ++i) printf("  ");
-            for (int i = 0; i < token_amnt; ++i)
-                {
-                    if (token_amnt + i == precise)
-                        {
-                            printf(" |");
-                            break;
-                        }
-    
-                    printf("__");
+                    printf("--");
                }
         }
     printf("\n\n");
