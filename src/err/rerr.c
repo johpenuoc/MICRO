@@ -61,17 +61,19 @@ void raise(LineMapping *lm, int line_num, char **errs, int argln, int precise, T
 
             for (int i = 0; i < 4; ++i) printf(" ");
 
-            int token_amnt = 0;
-            for (int i = 0; i < line_num - 1; ++i) token_amnt += lm->token_cnt[i];
+            int total_tokens_across_lines = 0;
+            for (int i = 0; i < line_num - 1; ++i) total_tokens_across_lines += lm->token_cnt[i];
+            int token_amnt = lm->token_cnt[line_num - 1];
+            // printf("%d\n", token_amnt);
             int char_cnt = 0;
             for (int i = 0; i < token_amnt; ++i)
                 {
-                    Token token = tokens[token_amnt + i];
+                    Token token = tokens[total_tokens_across_lines + i];
 
-                    if (token_amnt + i == precise)
+                    char_cnt += token.len + 1;
+                    if (total_tokens_across_lines + i == precise)
                         {
                             printf("\033[31m%s\033[0m ", token.stor);
-                            char_cnt += token.len + 1;
                         }
                     else printf("%s ", token.stor);
                 }
@@ -93,7 +95,7 @@ void raise(LineMapping *lm, int line_num, char **errs, int argln, int precise, T
             for (int i = 0; i < 12; ++i) printf("-");
             for (int i = 0; i < token_amnt; ++i)
                 {
-                    if (token_amnt + i == precise)
+                    if (total_tokens_across_lines + i == precise)
                         {
                             printf("^");
                             break;

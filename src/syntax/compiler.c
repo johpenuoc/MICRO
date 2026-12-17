@@ -1254,6 +1254,7 @@ void traverse(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMaster *genm,
             switch (stack_type)
                 {
                     case ASSIGNMENT:
+                        debugp("i dont know");
                         bytecode_assignment(&node_s, bs, gem, genm, bsi);
                         break;
                     case ID_LINKER:
@@ -1272,7 +1273,7 @@ void traverse(NodeMaster *stack, ByteStream *bs,  Genmem *gem, NodeMaster *genm,
                         bytecode_func(&node_s, bs, gem, genm, bsi);
                         break;
                     case SCOPE:                       
-                        traverse(node_s.UNION.Nodes.nodes, bs,  gem, genm, bsi);
+                        traverse(&node_s, bs,  gem, genm, bsi);
                         break;
                     case LOOP:
                         //debugp("hit loop");

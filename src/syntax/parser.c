@@ -170,6 +170,8 @@ NodeMaster parse_expr(Token *tokens, int *token_cnt, NodeMaster *mem, size_t *me
                 }
             else if (token.type == NOT)
                 {
+
+                    debugp("LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL");
                     // this is a mini-mini stack --> [OP][x][y]                
                     size_t mmstacksz = MSTACK_SIZE;
                     NodeMaster mmstack;
@@ -188,6 +190,8 @@ NodeMaster parse_expr(Token *tokens, int *token_cnt, NodeMaster *mem, size_t *me
                     if (tokens[*token_cnt + 1].type != LPAREN)
                         {
                             char *expected = "(";
+                            debugp("asjkdfhajkshdf");
+                            printf("%d\n", *token_cnt + 1);
                             expected_this_instead(*token_cnt + 1, expected, tokens);
                         }
                     
@@ -888,6 +892,7 @@ NodeMaster parse_scope(Token *tokens, int *token_cnt, NodeMaster *mem, size_t *m
                     mstack.UNION.Nodes.nodes[mstack.UNION.Nodes.nodeln] = mmstack;
                     mstack.UNION.Nodes.nodeln++;*/
                     (*token_cnt)++;
+                    debugp("RETURNING");
                     return mstack;
                 case RETURN:
                     {
@@ -902,10 +907,12 @@ NodeMaster parse_scope(Token *tokens, int *token_cnt, NodeMaster *mem, size_t *m
                 case LBRACKET:
                     {
                         (*token_cnt)--;
+                        debugp("asdfasdfdf");
                         NodeMaster mmstack = parse_list_acc(tokens, token_cnt, mem, memsz);
                         
                         // append it to the stack       
                         sto_mstack(&mstack, &mstacksz, &mmstack);
+                        debugp("asdfasdfadsf");
                     }
                     break;
                 case WHILE:
@@ -1039,8 +1046,14 @@ NodeMaster parse_scope(Token *tokens, int *token_cnt, NodeMaster *mem, size_t *m
                     break;
                 case SCOLON:
                 default:
+                    debugp("idk");
                      (*token_cnt)++;
+
+                    debugp("idk");
+                    printf("%d\n", *token_cnt);
                      amem(mem, memsz, tokens, token_cnt);
+
+                    debugp("idk");
                      break;
             }
             
@@ -1476,7 +1489,10 @@ NodeMaster stack(List *tokens, LineMapping *_line_info)
                     // parse_expr
                     break;
                 case LBRACE:
+                    debugp("going in");
+                    token_cnt++;
                     NodeMaster _mstack = parse_scope(_tokens, ptoken_cnt, &mem, &memsz);
+                    debugp("helloooo");
                     
                     // append it to the stack
                     debugp("going in");     

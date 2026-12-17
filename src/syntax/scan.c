@@ -119,6 +119,7 @@ List preprocessor(FILE *file)
 
     // printf("Lines: %d\n", line_cnt);
     // printf("Tokens: %d\n", cnt);
+
         
     return (List){ .element = buf, .length = cnt, .im_really_hungry_i_want_lasagne = lm };
 }
@@ -513,6 +514,7 @@ List tokenize2(FILE *file)
             prev = c;
         }
 
+    index_tokens(&tokens, &token__cnt, string, &str_len, SCOLON, &master_token_cnt, &token_list_size);
 
     l.element = tokens;
     l.length = master_token_cnt;
